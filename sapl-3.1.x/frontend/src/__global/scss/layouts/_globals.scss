@@ -1,0 +1,190 @@
+/* base.scss
+   Base global, tipografia, utilitários, ajustes gerais
+*/
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  min-height: 100%;
+  font-family: 'Inter', 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  background:
+    radial-gradient(1200px 600px at 20% 0%, rgba(2,186,242,.12), transparent 55%),
+    radial-gradient(900px 500px at 90% 20%, rgba(31,122,224,.10), transparent 55%),
+    #F6F8FB;
+  color: #1C2733;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Não zera tudo no tapa. Só o essencial */
+h1, h2, h3, h4, h5, h6 { margin: 0; }
+p { margin: .35rem 0; color: #314252; }
+img { max-width: 100%; height: auto; }
+
+/* Escala tipográfica moderna */
+h1, .h1 { font-size: clamp(1.6rem, 2.2vw, 2.1rem); font-weight: 800; letter-spacing: -.02em; }
+h2, .h2 { font-size: clamp(1.35rem, 1.8vw, 1.75rem); font-weight: 750; letter-spacing: -.015em; }
+h3, .h3 { font-size: 1.2rem; font-weight: 700; }
+h4, .h4 { font-size: 1.05rem; font-weight: 650; }
+h5, .h5 { font-size: .95rem; font-weight: 650; }
+h6, .h6 { font-size: .85rem; font-weight: 650; }
+
+a {
+  color: #1F7AE0;
+  text-decoration: none;
+  transition: color .18s ease, opacity .18s ease;
+}
+a:hover {
+  color: #0B3C5D;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 4px rgba(2,186,242,.25);
+  border-radius: 10px;
+}
+
+label {
+  margin-bottom: 0;
+  line-height: 1.2;
+  color: #233044;
+}
+
+input[type=checkbox],
+input[type=radio] {
+  margin: 0 8px 0 0;
+  position: relative;
+}
+
+ul {
+  margin: 0;
+  padding-left: 1.15rem;
+}
+
+.hidden { display: none !important; }
+
+/* Melhorando o que você já tem */
+.form-control-static {
+  padding: .35rem .75rem;
+  padding-left: .75rem;
+  background-color: rgba(255,255,255,.8);
+  border: 1px solid rgba(15, 23, 42, .08);
+  border-radius: 12px;
+
+  &:empty { display: none; }
+}
+
+.legend {
+  display: block;
+  width: 100%;
+  padding: 0 0 .75rem;
+  margin: 0 0 1rem;
+  font-size: 1.1rem;
+  line-height: inherit;
+  color: #0F172A;
+  border: 0;
+  border-bottom: 1px solid rgba(15, 23, 42, .10);
+  clear: both;
+  font-weight: 800;
+}
+
+.page-header {
+  margin: 18px 0 10px;
+}
+
+.caret.top { transform: rotate(180deg); }
+
+.lista-parlamentares .table td {
+  vertical-align: middle;
+}
+
+small { color: #667085; }
+
+/* Sidebar com cara atual sem destruir layout */
+.container-tabaux {
+  .sidebar-tabaux {
+    background: rgba(255,255,255,.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+
+    margin-top: -70px;
+    padding: 12px;
+    border: 1px solid rgba(15, 23, 42, .10);
+    border-radius: 16px;
+    box-shadow: 0 16px 46px rgba(15, 23, 42, .12);
+
+    .navbar-right { margin: 0; }
+
+    .nav-pills > li + li { margin-left: 0; }
+
+    li { width: 100%; }
+
+    span { display: none; }
+
+    .dropdown-menu {
+      padding: 0;
+      right: 10px;
+      margin-top: -5px;
+      overflow: hidden;
+
+      a { border: 0; }
+    }
+  }
+
+  ul { list-style: none; padding: 0; }
+
+  .list {
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+    font-size: 0;
+    display: table;
+    width: 100%;
+    margin: 0;
+
+    ul { display: table; width: 100%; margin: 0; }
+
+    li {
+      width: calc(50%);
+      display: inline-block;
+      position: relative;
+    }
+
+    & > li {
+      width: 100%;
+      border-bottom: 1px solid rgba(15, 23, 42, .08);
+      padding-bottom: 20px;
+      margin-bottom: 20px;
+    }
+
+    .head_title {
+      color: #0F172A;
+      font-size: 1.2rem;
+      font-weight: 800;
+      text-transform: none;
+      letter-spacing: -.01em;
+    }
+
+    a span { display: none; }
+  }
+}
+
+.mce-branding.mce-label { display: none; }
+
+.dont-break-out {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  word-break: break-word;
+}
+
+@media print {
+  a[href]:after { content: none !important; }
+}

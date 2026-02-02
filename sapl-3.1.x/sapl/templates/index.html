@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% load webpack_static from webpack_loader %}
+
+{% block title %}{% endblock title %}
+
+{% block base_content%}
+  <div class="container-home">
+    <div id="homeIndex">
+      <div class="homeBlock">
+        <div class="homeFront">
+          
+            <i class="fas fa-users" aria-hidden="true"></i>
+          
+          <h2>Mesa Diretora</h2>
+        </div>
+        <div class="homeContent">
+          <div class="homeTitle">
+            <i class="fas fa-users" aria-hidden="true"></i>
+            <h2>Mesa Diretora</h2>
+          </div>
+          <p>
+            Órgão colegiado, composto de no mínimo três membros efetivos - Presidente e 1° e 2° Secretários - a
+            quem cabe a direção dos trabalhos legislativos.
+          </p>
+        </div>
+        <a href="{% url 'sapl.parlamentares:mesa_diretora' %}"></a>
+      </div>
+
+      <div class="homeBlock">
+        <div class="homeFront">
+       
+            <i class="fas fa-project-diagram" aria-hidden="true"></i>
+          <h2>Comissões</h2>
+        </div>
+        <div class="homeContent">
+          <div class="homeTitle">
+            <i class="fas fa-project-diagram" aria-hidden="true"></i>
+            <h2>Comissões</h2>
+          </div>
+          <p>
+            Órgãos da Casa Legislativa, de natureza técnica especializada e que têm por objetivo prestar
+            melhores
+            esclarecimentos aos parlamentares para a tomada de decisões.
+          </p>
+        </div>
+        <a href="{% url 'sapl.comissoes:comissao_list' %}"></a>
+      </div>
+
+      <div class="homeBlock">
+        <div class="homeFront">
+       
+            <i class="fas fa-user-friends" aria-hidden="true"></i>
+          
+          <h2>Parlamentares</h2>
+        </div>
+        <div class="homeContent">
+          <div class="homeTitle">
+            <i class="fas fa-user-friends" aria-hidden="true"></i>
+            <h2>Parlamentares</h2>
+          </div>
+          <p>
+            Devem transformar os anseios de seus representados em ações diretas, na forma de leis ou
+            buscando junto do Executivo obras e atos que beneficiem a sua comunidade.
+          </p>
+        </div>
+        <a href="{% url 'sapl.parlamentares:parlamentar_list' %}"></a>
+      </div>
+
+      <div class="homeBlock">
+        <div class="homeFront">
+        
+            <i class="fas fa-list-alt" aria-hidden="true"></i>
+      
+          <h2>Pautas das Sessões</h2>
+        </div>
+        <div class="homeContent">
+          <div class="homeTitle">
+            <i class="fas fa-list-alt" aria-hidden="true"></i>
+            <h2>Pautas das<br>Sessões</h2>
+          </div>
+          <p>
+            Utilizadas para se determinar quais matérias serão discutidas e votadas. A responsabilidade pela
+            elaboração das Pautas, que incluem Expediente e Ordem do Dia.
+          </p>
+        </div>
+        <a href="{% url 'sapl.sessao:pauta_sessao' %}"></a>
+      </div>
+
+      <div class="homeBlock">
+        <div class="homeFront">
+        
+            <i class="fas fa-landmark" aria-hidden="true"></i>
+        
+          <h2>Sessão Plenária</h2>
+        </div>
+        <div class="homeContent">
+          <div class="homeTitle">
+            <i class="fas fa-landmark" aria-hidden="true"></i>
+            <h2>Sessão Plenária</h2>
+          </div>
+          <p>
+            Foro apropriado para a tomada de decisões sobre os projetos de lei e outras matérias legislativas
+            ou
+            administrativas, aprovadas ou rejeitadas em votação pelos parlamentares. 
+          </p>
+        </div>
+        <a href="{% url 'sapl.sessao:pesquisar_sessao' %}"></a>
+      </div>
+
+      <div class="homeBlock">
+        <div class="homeFront">
+        
+            <i class="fas fa-file-signature" aria-hidden="true"></i>
+          
+          <h2>Matérias Legislativas</h2>
+        </div>
+        <div class="homeContent">
+          <div class="homeTitle">
+            <i class="fas fa-file-signature" aria-hidden="true"></i>
+            <h2>Matérias<br>Legislativas</h2>
+          </div>
+          <p>
+            Na
+            apreciação de matérias, podem haver eventuais conflitos de interpretação ou de entendimento entre o
+            que
+            estabelece o Regimento Interno da Casa e a Lei Orgânica do Município. 
+          </p>
+        </div>
+        <a href="{% url 'sapl.materia:pesquisar_materia' %}"></a>
+      </div>
+
+      <div class="homeBlock">
+        <div class="homeFront">
+   
+            <i class="fas fa-gavel" aria-hidden="true"></i>
+
+          <h2>Normas Jurídicas</h2>
+        </div>
+        <div class="homeContent">
+          <div class="homeTitle">
+            <i class="fas fa-gavel" aria-hidden="true"></i>
+            <h2>Normas Jurídicas</h2>
+          </div>
+          <p>
+            Nos Municípios, referem-se às emendas à Lei Orgânica, às leis complementares, às leis ordinárias,
+            aos
+            decretos legislativos e às resoluções.
+          </p>
+        </div>
+        <a href="{% url 'sapl.norma:norma_pesquisa'%}"></a>
+      </div>
+
+      <div class="homeBlock">
+        <div class="homeFront">
+         
+            <i class="fas fa-chart-line" aria-hidden="true"></i>
+       
+          <h2>Relatórios</h2>
+        </div>
+        <div class="homeContent">
+          <div class="homeTitle">
+            <i class="fas fa-chart-line" aria-hidden="true"></i>
+            <h2>Relatórios</h2>
+          </div>
+          <p>
+            Contém informações estatísticas sobre a produção legislativa dos parlamentares e da Casa, dispostas
+            e
+            agrupadas de diferentes formas de acordo com parâmetros fornecidos.
+          </p>
+        </div>
+        <a href="/sistema/relatorios/"></a>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{% block extra_js %}
+  <script>
+    $(document).on('keyup', (e) => {
+      if (e.keyCode == 86){
+        window.open("{% url 'sapl.painel:voto_individual' %}",'Voto Individual','width=1000, height=800, scrollbars=yes');
+      };
+    });
+  </script>
+{% endblock %}

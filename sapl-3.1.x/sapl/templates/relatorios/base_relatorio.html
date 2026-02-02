@@ -1,0 +1,49 @@
+{% load i18n %}
+{% load crispy_forms_tags %}
+{% load common_tags %}
+{% load static %}
+
+
+<head>
+    <style>
+        @page{
+            @bottom-right {
+                content: "Página " counter(page);
+                height: 3cm;
+                font-size: 8pt;
+            }
+            @bottom-center {
+                border-top: 1px solid black;
+                font-size: 8pt;
+                height: 1cm;
+                content: "{{rodape|safe}}";
+                font-style:italic;
+            }
+            @bottom-left {
+                content: "{{data}}";
+                height: 3cm;
+                font-size: 8pt;
+            }
+            @top-center {
+                content:  string(title);
+            }
+            header {
+                width: 0;
+                height: 0;
+                visibility: hidden;
+                string-set: title content();
+            }
+        }
+        {% block head_extra_css %}
+        {% endblock head_extra_css %}
+    </style>
+    <link rel="stylesheet" href="{% static '/sapl/css/relatorio.css'%}">
+</head>
+
+<body>
+
+    {% block content %}
+
+    {% endblock content %}
+
+</body>

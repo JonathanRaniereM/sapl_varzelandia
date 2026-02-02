@@ -1,0 +1,78 @@
+{% load i18n %}
+
+AssuntoNormaRelationship:
+  {% trans 'Assunto Norma Jurídica' %}:
+    - assunto
+
+AssuntoNorma:
+  {% trans 'Assunto Norma Jurídica' %}:
+  - assunto  descricao
+
+TipoNormaJuridica:
+  {% trans 'Tipo Norma Jurídica' %}:
+  - descricao  sigla  equivalente_lexml
+
+NormaJuridica:
+  {% trans 'Identificação Básica' %}:
+  - orgao tipo:5  numero:2  ano:2
+  - data  esfera_federacao  complemento
+  - materia
+  - data_publicacao  veiculo_publicacao data_vigencia pagina_inicio_publicacao  pagina_fim_publicacao
+  - texto_integral
+  - ementa
+  - indexacao
+  - observacao
+  - assuntos
+
+AnexoNormaJuridica:
+  {% trans 'Adicionar Anexos à Norma Jurídica' %}:
+  - anexo_arquivo
+  - assunto_anexo
+  - norma
+
+NormaJuridicaCreate:
+  {% trans 'Identificação Básica' %}:
+  - orgao tipo:5 numero:2 ano:2
+  - data  esfera_federacao  complemento
+  - tipo_materia  numero_materia  ano_materia
+  - data_publicacao  veiculo_publicacao data_vigencia pagina_inicio_publicacao  pagina_fim_publicacao
+  - texto_integral
+  - ementa
+  - indexacao
+  - observacao
+  - assuntos
+
+LegislacaoCitada:
+  {% trans 'Legislação Citada' %}:
+  - tipo  numero  ano
+  - disposicoes  parte  livro  titulo
+  - capitulo  secao  subsecao  artigo
+  - paragrafo  inciso  alinea  item
+
+LegislacaoCitadaDetail:
+  {% trans 'Legislação Citada' %}:
+  - norma|fk_urlify_for_detail
+  - disposicoes  parte  livro  titulo
+  - capitulo  secao  subsecao  artigo
+  - paragrafo  inciso  alinea  item
+
+TipoVinculoNormaJuridica:
+  {% trans 'Tipo de Vínculo entre Normas Jurídicas' %}:
+  - sigla:2 descricao_ativa descricao_passiva revoga_integralmente
+
+NormaRelacionada:
+  {% trans 'Norma Relacionada' %}:
+  - orgao tipo:4 numero:3 ano:2
+  - tipo_vinculo
+  - ementa
+  - resumo
+
+NormaRelacionadaDetail:
+  {% trans 'Norma Relacionada' %}:
+  - norma_relacionada
+  - tipo_vinculo
+  - resumo
+
+AutoriaNorma:
+  {% trans 'Autoria' %}:
+  - autor primeiro_autor

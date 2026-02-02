@@ -1,0 +1,45 @@
+
+body {
+  font-family: 'Montserrat', sans-serif;
+  margin-bottom: 160px;
+}
+.footer {
+  font-family: 'Montserrat', sans-serif;
+  background: #eaf2f5;
+  color: white;
+  text-align: center;
+  align-items: center;
+  position: absolute;
+  width: 100%;
+  bottom: 0px;
+  
+  display: flex;
+  justify-content: center; /* Centraliza horizontalmente */
+  padding: 20px 0;
+}
+
+/* Para centralizar corretamente dentro da .container */
+.footer .container {
+  display: flex;
+  justify-content: center;
+}
+
+/* Garante que a row também fique centralizada */
+.footer .row {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+/* Centraliza o conteúdo do endereço */
+.footer .col-md-4 {
+  text-align: center;
+}
+
+/* Ajuste para mobile */
+@media (max-width: 991px) {
+  .footer {
+    position: relative;
+  }
+}
+

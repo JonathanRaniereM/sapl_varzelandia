@@ -1,0 +1,5 @@
+-r dev-requirements.txt
+GitPython
+mysqlclient==2.2.0
+pyaml
+texttable

@@ -1,0 +1,279 @@
+@import "~bootstrap/scss/variables";
+
+@font-face {
+  font-family: 'Montserrat';
+  src: url('~@/assets/fonts/Montserrat-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ========= NAVBAR “PRODUTO” (sem degradê, sem sombra pesada) =========
+   - Fundo “glass” (com fallback)
+   - Separação por borda + highlight superior
+   - Hover com underline animado (sem gradiente)
+   - Dropdown sempre acima da masthead (z-index + overflow)
+   - Mobile collapse vira “panel”
+*/
+
+$nav-bg: #116E9A;      // seu azul
+$nav-bg-deep: #116E9A; // seu azul escuro
+$nav-accent: #02baf2;  // ciano
+$nav-text: rgba(255, 255, 255, .92);
+
+.navbar {
+  font-family: 'Montserrat', sans-serif;
+
+  /* Importante: masthead tá em z-index ~1030. Navbar precisa ganhar. */
+  position: sticky;  /* se não quiser sticky, pode trocar pra relative */
+  top: 0;
+  z-index: 1100;
+
+  padding: .55rem 0;
+
+  /* Sem degradê: cor sólida + vidro */
+  background: rgba($nav-bg, .92);
+  border-bottom: 1px solid rgba(255, 255, 255, .14);
+
+  /* “acabamento” premium: linha de acento no topo */
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: rgba($nav-accent, .95);
+    opacity: .9;
+  }
+
+  /* Glass (com fallback) */
+  @supports ((-webkit-backdrop-filter: blur(10px)) or (backdrop-filter: blur(10px))) {
+    background: rgba($nav-bg-deep, .58);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    backdrop-filter: blur(10px) saturate(140%);
+    border-bottom: 1px solid rgba(255, 255, 255, .18);
+  }
+
+  /* Dropdown não pode ser “cortado” */
+  overflow: visible;
+
+  .container,
+  .navbar-collapse,
+  .navbar-nav,
+  .nav-item.dropdown {
+    overflow: visible;
+  }
+
+  /* Toggler bonito e visível (mesmo sem navbar-dark) */
+  .navbar-toggler {
+    border: 1px solid rgba(255, 255, 255, .22);
+    border-radius: 12px;
+    padding: .35rem .55rem;
+    outline: none;
+
+    &:focus {
+      box-shadow: 0 0 0 .22rem rgba($nav-accent, .28);
+    }
+  }
+
+  .navbar-toggler-icon {
+    width: 1.25em;
+    height: 1.25em;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(255,255,255,0.92)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  }
+}
+
+.navbar-nav {
+  flex-basis: 100%;
+  align-items: center;
+
+  /* não depender de gap (Bootstrap 4 às vezes sofre). */
+  > .nav-item { margin: 0 .12rem; }
+
+  a,
+  a:not([href]):not([tabindex]) {
+    color: $nav-text;
+  }
+
+  .nav-link {
+    position: relative;
+    white-space: nowrap;
+
+    color: $nav-text;
+    font-weight: 800;
+    letter-spacing: .2px;
+
+    /* Adeus “tijolo” */
+    line-height: 1.1;
+    padding: .62rem .85rem;
+
+    border-radius: 999px;
+    transition: background-color .16s ease, color .16s ease, transform .16s ease;
+
+    /* underline “produto” (sem gradiente) */
+    &::after {
+      content: "";
+      position: absolute;
+      left: .85rem;
+      right: .85rem;
+      bottom: .42rem;
+      height: 2px;
+      background: rgba($nav-accent, .95);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform .16s ease;
+      opacity: .95;
+      border-radius: 99px;
+    }
+
+    &:hover,
+    &:focus {
+      text-decoration: none;
+      color: #fff;
+      background: rgba(255, 255, 255, .10);
+      transform: translateY(-1px);
+
+      &::after { transform: scaleX(1); }
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 .22rem rgba($nav-accent, .28);
+    }
+
+    &.active,
+    &[aria-current="page"] {
+      background: rgba($nav-accent, .14);
+
+      &::after { transform: scaleX(1); }
+    }
+  }
+
+  .dropdown-toggle::after {
+    margin-left: .35rem;
+    vertical-align: .12em;
+    opacity: .9;
+  }
+
+  /* Dropdown “menu card” limpo (sem sombra exagerada) */
+  .dropdown-menu {
+    margin: .55rem 0 0;
+    padding: .45rem;
+    border-radius: 14px;
+
+    background: rgba(255, 255, 255, .94);
+    border: 1px solid rgba(15, 23, 42, .10);
+
+    /* sombra mínima só pra separar do fundo (nada de “tampa de caixão”) */
+    box-shadow: 0 10px 26px rgba(15, 23, 42, .10);
+
+    /* acima do masthead (e da maioria dos overlays) */
+    z-index: 2000;
+
+    @supports ((-webkit-backdrop-filter: blur(10px)) or (backdrop-filter: blur(10px))) {
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+    }
+  }
+
+  .dropdown-item {
+    padding: 0;
+    border-radius: 10px;
+
+    a {
+      display: block;
+      min-width: 15rem;
+      padding: .62rem .8rem;
+
+      text-decoration: none;
+      color: rgba(15, 23, 42, .86);
+      font-weight: 700;
+      border-radius: 10px;
+
+      transition: background-color .14s ease, transform .14s ease;
+    }
+
+    &:hover,
+    &:focus-within {
+      background: transparent;
+
+      a {
+        background: rgba($nav-accent, .14);
+        color: rgba(11, 60, 93, 1);
+        transform: translateX(2px);
+      }
+    }
+
+    &.active,
+    &:active {
+      a {
+        background: rgba($nav-accent, .18);
+        color: rgba(11, 60, 93, 1);
+      }
+    }
+  }
+
+  /* seu bloco de pesquisa */
+  .pesquisa .dropdown-menu { min-width: 15rem; }
+  .search-form { padding: calc(#{$grid-gutter-width} / 3); min-width: 20%; }
+
+  /* auth à direita */
+  &.justify-content-end {
+    margin-left: auto;
+
+    .dropdown-menu { left: auto; right: 0; }
+  }
+}
+
+/* ========= Responsivo ========= */
+@media (max-width: 1091px) {
+  .navbar-expand-lg .navbar-nav .nav-link {
+    font-size: .95rem;
+    padding: .58rem .7rem;
+  }
+}
+
+@media (max-width: 991px) {
+  .navbar { padding: .5rem 0; }
+
+  /* collapse vira panel */
+  .navbar-collapse {
+    margin-top: .6rem;
+    padding: .55rem;
+
+    border-radius: 16px;
+    background: rgba($nav-bg-deep, .92);
+    border: 1px solid rgba(255, 255, 255, .12);
+
+    /* sem sombra pesada */
+    box-shadow: 0 12px 28px rgba(15, 23, 42, .14);
+  }
+
+  .navbar-nav {
+    align-items: stretch;
+
+    > .nav-item { margin: .12rem 0; }
+
+    .nav-link {
+      width: 100%;
+      text-align: left;
+      border-radius: 12px;
+    }
+  }
+
+  .navbar-nav.justify-content-end {
+    flex-direction: row;
+    justify-content: flex-start !important;
+
+    > li { display: inline-block; }
+  }
+}
+
+/* Respeita quem odeia animação */
+@media (prefers-reduced-motion: reduce) {
+  .navbar,
+  .navbar-nav .nav-link,
+  .navbar-nav .nav-link::after,
+  .navbar-nav .dropdown-item a {
+    transition: none !important;
+  }
+}

@@ -1,0 +1,222 @@
+/* Home – identidade institucional e moderna (sem firula) */
+
+.container-home {
+  font-family: $font-family-sans-serif;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 28px 16px 18px;
+
+
+}
+
+#homeIndex {
+  /* tira o "catálogo centralizado" */
+  text-align: left;
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+/* ===== Card ===== */
+.homeBlock {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 230px;
+
+  background: #fff;
+  border: 1px solid rgba(15, 23, 42, .10);
+  border-radius: 16px;
+  overflow: hidden;
+
+  box-shadow: 0 10px 26px rgba(15, 23, 42, .08);
+  transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+
+  /* mata a gambiarra antiga de alinhamento vertical */
+  &::after { content: none !important; }
+
+  /* barra institucional no topo */
+  &::before {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    height: 4px;
+    background: linear-gradient(90deg, $secondary, $info);
+    opacity: .95;
+  }
+
+  &:hover,
+  &:focus-within {
+    transform: translateY(-2px);
+    border-color: rgba($secondary, .28);
+    box-shadow: 0 16px 44px rgba(15, 23, 42, .12);
+  }
+
+  /* link full-card */
+  > a {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+  }
+
+  > a:focus-visible {
+    outline: 3px solid rgba($info, .38);
+    outline-offset: -3px;
+    border-radius: 16px;
+  }
+}
+
+/* ===== Cabeçalho do card (ícone + título) ===== */
+.homeFront {
+  position: relative !important;
+  top: auto !important;
+  transform: none !important;
+
+  width: 100%;
+  padding: 18px 16px 10px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  /* desfaz o font-size:0 antigo */
+  font-size: 1rem !important;
+  text-align: left;
+
+  /* seta discreta “acessar” */
+  &::after {
+    content: "→";
+    margin-left: auto;
+
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+
+    display: grid;
+    place-items: center;
+
+    color: rgba($primary, .70);
+    background: rgba($secondary, .08);
+    border: 1px solid rgba(15, 23, 42, .10);
+
+    transition: transform .16s ease, background-color .16s ease;
+  }
+}
+
+.homeBlock:hover .homeFront::after,
+.homeBlock:focus-within .homeFront::after {
+  transform: translateX(2px);
+  background: rgba($secondary, .12);
+}
+
+/* Ícone em “badge” institucional */
+.homeFront i {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+
+  display: grid;
+  place-items: center;
+
+  background: rgba($secondary, .10);
+  border: 1px solid rgba($secondary, .18);
+  box-shadow: 0 8px 18px rgba(15, 23, 42, .08);
+
+  font-size: 20px;
+  color: $primary;
+}
+
+/* Título (remove posicionamento absoluto antigo) */
+.homeFront h2 {
+  position: static !important;
+  margin: 0 !important;
+  padding: 0 !important;
+
+  font-size: 1.06rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+
+  color: $primary !important;
+}
+
+/* ===== Corpo (descrição sempre visível, sem overlay escuro) ===== */
+.homeContent {
+  position: static !important;
+  inset: auto !important;
+
+  width: auto !important;
+  height: auto !important;
+
+  padding: 0 16px 16px;
+
+  background: transparent !important;
+  color: rgba(15, 23, 42, .78) !important;
+
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+
+  display: block !important;
+}
+
+/* some com o título duplicado dentro do conteúdo (fica só o do topo) */
+.homeContent .homeTitle {
+  display: none !important;
+}
+
+.homeContent p {
+  margin: 0;
+
+  color: rgba(15, 23, 42, .72);
+  font-size: .93rem;
+  line-height: 1.5;
+
+  /* elegante: truncado no estado normal */
+  max-height: 4.6em; /* ~3 linhas */
+  overflow: hidden;
+  transition: max-height .18s ease;
+
+  padding-right: 10px;
+}
+
+.homeBlock:hover .homeContent p,
+.homeBlock:focus-within .homeContent p {
+  max-height: 9.2em; /* expande no hover/focus */
+}
+
+/* ===== Responsivo ===== */
+@media (max-width: 1200px) {
+  #homeIndex { grid-template-columns: repeat(3, minmax(220px, 1fr)); }
+}
+
+@media (max-width: 992px) {
+  #homeIndex { grid-template-columns: repeat(2, minmax(220px, 1fr)); }
+}
+
+@media (max-width: 576px) {
+  #homeIndex {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .homeBlock { min-height: auto; }
+
+  .homeFront {
+    padding: 16px 14px 8px;
+  }
+
+  .homeContent {
+    padding: 0 14px 14px;
+  }
+
+  /* no mobile, deixa 4 linhas fixas (sem depender de hover) */
+  .homeContent p {
+    max-height: 6.2em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .homeBlock, .homeFront::after, .homeContent p { transition: none !important; }
+}
