@@ -166,9 +166,23 @@ class UserAdminForm(ModelForm):
 
         self.fields['groups'].widget = forms.CheckboxSelectMultiple()
 
-        self.fields['parlamentar'].choices = [('', '---------')] + [
-            (p.id, p) for p in parlamentares_ativos(timezone.now())
-        ]
+        # --- Parlamentar votante: lista por mandato vigente; se não tiver, cai pra "ativo=True"
+        today = timezone.localdate()  # date, não datetime
+        qs_parl = parlamentares_ativos(today)
+
+        # Se não houver mandato vigente HOJE, ao menos liste parlamentares marcados como ativos
+        if not qs_parl.exists():
+            qs_parl = Parlamentar.objects.filter(ativo=True)
+
+        # Em edição: garante que o parlamentar já associado apareça mesmo se estiver fora do filtro
+        if self.instance and self.instance.pk:
+            votante_tmp = self.instance.votante_set.first()
+            if votante_tmp and votante_tmp.parlamentar_id:
+                qs_parl = (qs_parl | Parlamentar.objects.filter(pk=votante_tmp.parlamentar_id)).distinct()
+
+        self.fields['parlamentar'].queryset = qs_parl.order_by('nome_parlamentar')
+        self.fields['parlamentar'].empty_label = '---------'
+
 
         if not self.instance.pk:
             self.fields['groups'].choices = [

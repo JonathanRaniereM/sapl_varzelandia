@@ -118,32 +118,59 @@ class AutoresPossiveisFilterSet(SaplFilterSetMixin):
         return getattr(self, filter_for_model)(qs, data_relativa).distinct()
 
     def filter_parlamentar(self, queryset, data_relativa):
-        # não leva em conta afastamentos
+        # garante date (às vezes vem datetime)
+        try:
+            data_relativa = data_relativa.date()
+        except Exception:
+            pass
+
         legislatura_relativa = Legislatura.objects.filter(
             data_inicio__lte=data_relativa,
-            data_fim__gte=data_relativa).first()
+            data_fim__gte=data_relativa
+        ).order_by('-data_inicio').first()
 
-        q = Q(
-            parlamentar_set__mandato__data_inicio_mandato__lte=data_relativa,
-            parlamentar_set__mandato__data_fim_mandato__isnull=True) | Q(
-            parlamentar_set__mandato__data_inicio_mandato__lte=data_relativa,
-            parlamentar_set__mandato__data_fim_mandato__gte=data_relativa)
+        # 1) Regra principal: mandato vinculado à legislatura da data informada
+        q_por_legislatura = Q(pk__in=[])
+        if legislatura_relativa:
+            q_por_legislatura = Q(
+                parlamentar_set__mandato__legislatura=legislatura_relativa
+            )
 
-        if legislatura_relativa.atual():
-            q = q & Q(parlamentar_set__ativo=True)
+        # 2) Fallback: mandato válido por datas (caso não use/tenha legislatura bem amarrada)
+        q_por_datas = (
+            Q(parlamentar_set__mandato__data_inicio_mandato__lte=data_relativa) &
+            (
+                Q(parlamentar_set__mandato__data_fim_mandato__isnull=True) |
+                Q(parlamentar_set__mandato__data_fim_mandato__gte=data_relativa)
+            )
+        )
 
-        legislatura_anterior = self.request.GET.get(
-            'legislatura_anterior', 'False')
-        if legislatura_anterior.lower() == 'true':
+        # 3) Cadastro incompleto: mandato SEM datas, mas com legislatura (te salva do “tá vinculado mas não aparece”)
+        q_sem_datas = Q(pk__in=[])
+        if legislatura_relativa:
+            q_sem_datas = Q(
+                parlamentar_set__mandato__legislatura=legislatura_relativa,
+                parlamentar_set__mandato__data_inicio_mandato__isnull=True,
+                parlamentar_set__mandato__data_fim_mandato__isnull=True,
+            )
+
+        q = (q_por_legislatura | q_por_datas | q_sem_datas)
+
+        # normalmente SAPL considera só parlamentar ativo
+        q &= Q(parlamentar_set__ativo=True)
+
+        # Mantém sua opção de legislatura anterior (sem mexer muito)
+        legislatura_anterior = (self.request.GET.get('legislatura_anterior', 'False') or '').lower()
+        if legislatura_anterior == 'true':
             legislaturas = Legislatura.objects.filter(
-                data_fim__lte=data_relativa).order_by('-data_fim')[:2]
+                data_fim__lte=data_relativa
+            ).order_by('-data_fim')[:2]
             if len(legislaturas) == 2:
                 _, leg_anterior = legislaturas
-                q = q | Q(
-                    parlamentar_set__mandato__data_inicio_mandato__gte=leg_anterior.data_inicio)
+                q |= Q(parlamentar_set__mandato__data_inicio_mandato__gte=leg_anterior.data_inicio)
 
-        qs = queryset.filter(q)
-        return qs
+        return queryset.filter(q).distinct()
+
 
     def filter_comissao(self, queryset, data_relativa):
         return queryset.filter(

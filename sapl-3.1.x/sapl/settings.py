@@ -29,6 +29,10 @@ host = socket.gethostbyname_ex(socket.gethostname())[0]
 BASE_DIR = Path(__file__).ancestor(1)
 PROJECT_DIR = Path(__file__).ancestor(2)
 
+SAPL_INTEGRATION_KEY = config('SAPL_INTEGRATION_KEY', default='1234')
+
+
+
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = config('SECRET_KEY', default='32jk1h412l3kjh421lkj4hlkj234')
 # SECURITY WARNING: don't run with debug turned on in production!

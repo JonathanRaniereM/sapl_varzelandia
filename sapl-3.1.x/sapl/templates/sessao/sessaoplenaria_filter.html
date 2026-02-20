@@ -69,37 +69,83 @@
 
 {% block extra_js %}
 
+
+
 <script type="text/javascript">
-  var querystring = "{{filter_url|safe}}"
+(function () {
+  var querystring = "{{ filter_url|safe }}";
+  if (!querystring || querystring.length === 0) return;
 
-  // Esse IF garante que já existe uma querystring, ou seja, algo já foi pesquisado
-  if(querystring.length != 0){
-    $('#id_data_inicio__year').on({
-      change: function(){
-        window.location.search = $.query.set("data_inicio__year", $('#id_data_inicio__year').val());
-      }
-    })
+  function parseQS(search) {
+    var out = {};
+    if (!search) return out;
 
-    $('#id_data_inicio__month').on({
-      change: function(){
-        window.location.search = $.query.set("data_inicio__month", $('#id_data_inicio__month').val());
-      }
-    })
+    var s = (search.charAt(0) === '?') ? search.slice(1) : search;
+    if (!s) return out;
 
-    $('#id_data_inicio__day').on({
-      change: function(){
-        window.location.search = $.query.set("data_inicio__day", $('#id_data_inicio__day').val());
-      }
-    })
+    s.split('&').forEach(function (part) {
+      if (!part) return;
+      var idx = part.indexOf('=');
+      var k = idx >= 0 ? part.slice(0, idx) : part;
+      var v = idx >= 0 ? part.slice(idx + 1) : '';
+      k = decodeURIComponent(k.replace(/\+/g, ' '));
+      v = decodeURIComponent(v.replace(/\+/g, ' '));
+      if (k) out[k] = v;
+    });
 
-    $('#id_tipo').on({
-      change: function(){
-        window.location.search = $.query.set("tipo", $('#id_tipo').val());
-      }
-    })
+    return out;
   }
 
+  function buildQS(params) {
+    var parts = [];
+    for (var k in params) {
+      if (!Object.prototype.hasOwnProperty.call(params, k)) continue;
+      var v = params[k];
+      if (v === undefined || v === null) v = '';
+      parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(String(v)));
+    }
+    return parts.length ? '?' + parts.join('&') : '';
+  }
 
+  function go(patch) {
+    var params = parseQS(window.location.search);
+
+    // mudou filtro => reset paginação (evita cair em página inexistente)
+    delete params.page;
+
+    for (var k in patch) {
+      if (!Object.prototype.hasOwnProperty.call(patch, k)) continue;
+      params[k] = patch[k];
+    }
+
+    window.location.href =
+      window.location.pathname + buildQS(params) + window.location.hash;
+  }
+
+  $('#id_data_inicio__year').on('change', function () {
+    go({
+      data_inicio__year: $('#id_data_inicio__year').val() || '',
+      data_inicio__month: '',
+      data_inicio__day: ''
+    });
+  });
+
+  $('#id_data_inicio__month').on('change', function () {
+    go({
+      data_inicio__month: $('#id_data_inicio__month').val() || '',
+      data_inicio__day: ''
+    });
+  });
+
+  $('#id_data_inicio__day').on('change', function () {
+    go({
+      data_inicio__day: $('#id_data_inicio__day').val() || ''
+    });
+  });
+
+  $('#id_tipo').on('change', function () {
+    go({ tipo: $('#id_tipo').val() || '' });
+  });
+})();
 </script>
-
 {% endblock %}

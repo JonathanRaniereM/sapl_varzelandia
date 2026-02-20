@@ -1282,3 +1282,5 @@ class ConfigEtiquetaMateriaLegislativa(models.Model):
     def save(self, *args, **kwargs):
         self.id = 1
         return super().save(*args, **kwargs)
+
+from .models_integracao import *  # noqa

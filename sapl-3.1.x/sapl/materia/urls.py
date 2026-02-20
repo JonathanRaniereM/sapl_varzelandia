@@ -36,6 +36,7 @@ from sapl.norma.views import NormaPesquisaSimplesView
 from sapl.protocoloadm.views import (
     FichaPesquisaAdmView, FichaSelecionaAdmView
 )
+from sapl.materia.views_integracao import ExportarResultadosView
 
 from .apps import AppConfig
 
@@ -190,5 +191,13 @@ urlpatterns_sistema = [
     url(r'^sistema/materia/config-etiqueta-materia-legislativas/',configEtiquetaMateriaLegislativaCrud, name="configEtiquetaMateriaLegislativaCrud"),
 ]
 
+
+
 urlpatterns = urlpatterns_impressos + urlpatterns_materia + \
     urlpatterns_proposicao + urlpatterns_sistema
+    
+urlpatterns += [
+    url(r'^materia/api/integracao/v1/exportar-resultados/$', ExportarResultadosView.as_view(),
+        name='exportar_resultados_integracao'),
+]
+
