@@ -37,7 +37,7 @@ from sapl.protocoloadm.views import (
     FichaPesquisaAdmView, FichaSelecionaAdmView
 )
 from sapl.materia.views_integracao import ExportarResultadosView
-
+from sapl.materia.views_ai import GerarDocumentoIAView, ConfirmarDocumentoIAView
 from .apps import AppConfig
 
 app_name = AppConfig.name
@@ -201,3 +201,7 @@ urlpatterns += [
         name='exportar_resultados_integracao'),
 ]
 
+urlpatterns += [
+    url(r"^materia/gerar-documento-ia$", GerarDocumentoIAView.as_view(), name="gerar_documento_ia"),
+    url(r"^materia/gerar-documento-ia/confirmar$", ConfirmarDocumentoIAView.as_view(), name="confirmar_documento_ia"),
+]

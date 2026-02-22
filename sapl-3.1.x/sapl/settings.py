@@ -16,11 +16,13 @@ See https://docs.djangoproject.com/en/1.8/howto/deployment/checklist/
 import logging
 import socket
 import sys
+import os
 
 from decouple import config
 from dj_database_url import parse as db_url
 from easy_thumbnails.conf import Settings as thumbnail_settings
 from unipath import Path
+
 
 logging.captureWarnings(True)
 
@@ -31,7 +33,22 @@ PROJECT_DIR = Path(__file__).ancestor(2)
 
 SAPL_INTEGRATION_KEY = config('SAPL_INTEGRATION_KEY', default='1234')
 
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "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")
+OPENAI_WORKFLOW_ID = os.environ.get("OPENAI_WORKFLOW_ID", "wf_6998d37a28408190ac57a9ea9ee3819b03ad728520620afb")
 
+
+CAMARA_NOME = "CÂMARA MUNICIPAL DE VARZELÂNDIA"
+
+
+MEDIA_ROOT = Path(r"C:\media")  # garanta que é Path, não string
+
+CAMARA_LOGO_PATH = str(
+    MEDIA_ROOT.child(
+        "sapl", "public", "casa", "logotipo", "ChatGPT_Image_5_02_2026_17_31_05.png"
+    )
+)
+CAMARA_RODAPE_LINHA_1 = "Rua X, nº Y - Centro - CEP 39.330-000"
+CAMARA_RODAPE_LINHA_2 = "Brasília de Minas/MG - Telefone: (38) xxxx-xxxx"
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = config('SECRET_KEY', default='32jk1h412l3kjh421lkj4hlkj234')

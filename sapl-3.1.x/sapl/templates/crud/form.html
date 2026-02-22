@@ -2,5 +2,13 @@
 {% load i18n crispy_forms_tags %}
 
 {% block base_content %}
+  {# espaço para alertas/modais/HTML acima do form #}
+  {% block extra_msg %}{% endblock extra_msg %}
+
   {% crispy form %}
 {% endblock base_content %}
+
+{# espaço para scripts no final da página (se base.html tiver esse bloco) #}
+{% block extra_js %}
+  {{ block.super }}
+{% endblock extra_js %}
