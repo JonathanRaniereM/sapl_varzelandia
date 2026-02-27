@@ -21,6 +21,7 @@
     "lodash": "^4.17.21",
     "moment": "^2.29.4",
     "moment-locales-webpack-plugin": "^1.2.0",
+    "pdfjs-dist": "^5.4.624",
     "popper.js": "^1.16.1",
     "tinymce": "^7.2.0",
     "vue": "^2.7.9"

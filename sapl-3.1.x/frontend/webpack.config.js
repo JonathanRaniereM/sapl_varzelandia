@@ -2,8 +2,8 @@
 const path = require('path');
 
 module.exports = {
-  mode: 'development',
-  entry: './src/__apps/index.js', // ajuste conforme necessário
+  mode: 'production',
+  entry: './src/__global/main.js', // ajuste conforme necessário
   output: {
     filename: 'bundle.js',
     path: path.resolve(__dirname, 'dist'),

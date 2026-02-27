@@ -48,19 +48,27 @@
     background: rgba(0,0,0,.06);
   }
 
-  .ai-preview-frame{
-  border: 1px solid rgba(0,0,0,.10);
-  border-radius: 14px;
-  overflow: hidden;
+.ai-preview-frame{
+  height: 58vh;              /* ocupa o espaço do preview */
+}
+
+.ai-pdfjs-wrap{
+  height: 100%;              /* agora ocupa 100% do frame */
+  overflow: auto;
   background: #fff;
-  box-shadow: 0 18px 35px rgba(0,0,0,.12);
+  padding: 0;                /* sem “bordas” internas */
+  -webkit-overflow-scrolling: touch;
 }
-.ai-preview-frame iframe{
-  width: 100%;
-  height: 58vh;
-  border: 0;
+
+.ai-pdfjs-canvas{
   display:block;
+  width: 100%;               /* ocupa toda a largura */
+  height: auto;
+  margin: 0;                 /* sem margem que “encolhe” */
+  box-shadow: 0 8px 18px rgba(0,0,0,.10);
+  border-radius: 8px;
 }
+
 .ai-btn-approve{
   border-radius: 999px;
   font-weight: 800;
@@ -229,6 +237,15 @@
   line-height: 1.45;
   color: rgba(0,0,0,.85);
 }
+
+.ai-preview-frame iframe{
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display:block;
+}
+
+
 </style>
 
 {# “template” do bloco que vai entrar acima do Texto Original #}
@@ -330,7 +347,15 @@
         </div>
 
           <div class="ai-preview-frame">
-            <iframe id="aiPdfFrame" title="Prévia do PDF"></iframe>
+            <div id="aiPdfJsWrap" class="ai-pdfjs-wrap" style="display:none;"></div>
+
+            <iframe id="aiPdfFrame" title="Prévia do PDF" style="display:block;"></iframe>
+
+            <div id="aiPdfFallback" style="display:none; padding:10px; text-align:center;">
+              <a id="aiPdfOpenLink" class="btn btn-primary" target="_blank" rel="noopener">
+                Abrir PDF
+              </a>
+            </div>
           </div>
 
           <div style="margin-top:10px; font-size:13px; opacity:.8;">
@@ -401,6 +426,34 @@
 
 {{ block.super }}
 
+{% load static %}
+<script id="pdfjs-loader">
+(function(){
+  if (window.__pdfjsReady) return;
+
+  const src = "{% static 'vendor/pdfjs/pdf.min.js' %}";
+  const worker = "{% static 'vendor/pdfjs/pdf.worker.min.js' %}";
+
+  window.__pdfjsReady = new Promise((resolve, reject)=>{
+    if (window.pdfjsLib) {
+      try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = worker; } catch(e){}
+      return resolve(window.pdfjsLib);
+    }
+
+    const s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    s.onload = ()=>{
+      try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = worker; } catch(e){}
+      resolve(window.pdfjsLib);
+    };
+    s.onerror = ()=> reject(new Error("Falha ao carregar PDF.js (local)"));
+    document.head.appendChild(s);
+  })
+  // evita “unhandled rejection” em overlay chato
+  .catch(err => { console.warn(err); return null; });
+})();
+</script>
 {# --- mantenha seu JS atual aqui --- #}
   <script language="Javascript">
     function recuperar_numero_ano() {
@@ -572,6 +625,88 @@ function legalToHtml(text){
   }
   const el = (id)=>document.getElementById(id);
 
+
+  let pdfRenderToken = 0;
+
+    function isAndroidCoarse(){
+      const ua = navigator.userAgent || "";
+      const isAndroid = /Android/i.test(ua);
+      const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      return isAndroid && coarse; // tablet/celular android
+    }
+
+    function clearPdfPreview(){
+      pdfRenderToken++;
+      const wrap = el("aiPdfJsWrap");
+      if (wrap){
+        wrap.innerHTML = "";
+        wrap.style.display = "none";
+      }
+      const fb = el("aiPdfFallback");
+      if (fb) fb.style.display = "none";
+    }
+
+    async function renderPdfFirstPage(blob){
+      const token = ++pdfRenderToken;
+
+      const wrap = el("aiPdfJsWrap");
+      const frame = el("aiPdfFrame");
+      if (!wrap) return false;
+
+      let pdfjs;
+      try { pdfjs = await window.__pdfjsReady; } catch(e){ return false; }
+      if (!pdfjs) return false;
+
+      wrap.style.display = "block";
+      wrap.innerHTML = "";
+      if (frame) frame.style.display = "none";
+
+      // garante layout calculado
+      await new Promise(r => requestAnimationFrame(r));
+
+      const ab = await blob.arrayBuffer();
+      if (token !== pdfRenderToken) return true;
+
+      const pdf = await pdfjs.getDocument({ data: new Uint8Array(ab) }).promise;
+      if (token !== pdfRenderToken) return true;
+
+      const page = await pdf.getPage(1);
+      if (token !== pdfRenderToken) return true;
+
+      const rect = wrap.getBoundingClientRect();
+      const targetCssWidth = Math.max(320, Math.floor(rect.width)); // agora pega a largura REAL
+
+      const viewport1 = page.getViewport({ scale: 1 });
+      const scaleCss = targetCssWidth / viewport1.width;
+      const viewport = page.getViewport({ scale: scaleCss });
+
+      // HiDPI (limita pra não explodir memória)
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const canvas = document.createElement("canvas");
+      canvas.className = "ai-pdfjs-canvas";
+      const ctx = canvas.getContext("2d");
+
+      // tamanho “visual”
+      canvas.style.width = `${Math.floor(viewport.width)}px`;
+      canvas.style.height = `${Math.floor(viewport.height)}px`;
+
+      // tamanho “real” (pixels)
+      canvas.width = Math.floor(viewport.width * dpr);
+      canvas.height = Math.floor(viewport.height * dpr);
+
+      wrap.appendChild(canvas);
+
+      const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null;
+
+      await page.render({
+        canvasContext: ctx,
+        viewport,
+        transform
+      }).promise;
+
+      return true;
+    }
   function getSelectedText(selectId){
     const s = document.getElementById(selectId);
     if (!s) return "";
@@ -1031,25 +1166,39 @@ async function submitGenerate(){
     el('aiLegalText').innerHTML = legalToHtml(legalText);
 
     // preview estável
-    // (B) Preview do PDF: NÃO use data URL direto no iframe
-    const dataUrl = "data:application/pdf;base64," + data.pdf_base64;
+    const previewUrl = data.preview_url || (`/materia/gerar-documento-ia/preview/${previewId}.pdf`);
+    const bust = (previewUrl.includes("?") ? "&" : "?") + "v=" + Date.now();
 
-    // blob real
-    pdfBlob = await (await fetch(dataUrl)).blob();
+    const fullUrl = previewUrl + bust;
 
-    // usa blob url no iframe (bem mais estável)
-    const blobUrl = URL.createObjectURL(pdfBlob);
-    el('aiPdfFrame').src = blobUrl;
+    // Link de fallback sempre disponível
+    const openLink = el("aiPdfOpenLink");
+    if (openLink) openLink.href = fullUrl;
 
-    // quando fechar o modal, limpe
-    $('#modalGerarMateriaIA').on('hidden.bs.modal', function(){
-      try { URL.revokeObjectURL(blobUrl); } catch(e){}
-      stopLoading();
-      resetPreviewState();
+    // baixa o blob (pra aprovar/anexar e pro pdfjs)
+    pdfBlob = await fetch(fullUrl, { credentials: "same-origin" }).then(r => {
+      if (!r.ok) throw new Error("Falha ao baixar o PDF de prévia.");
+      return r.blob();
     });
 
+    // Chrome Android: PDF.js. Desktop: iframe normal.
     stopLoading();
     goStep("preview");
+
+    // dá 2 frames pro layout do modal “assentar”
+    await new Promise(r => requestAnimationFrame(r));
+    await new Promise(r => requestAnimationFrame(r));
+
+    clearPdfPreview();
+
+    if (isAndroidCoarse()){
+      const ok = await renderPdfFirstPage(pdfBlob);
+      if (!ok) el("aiPdfFallback").style.display = "block";
+    } else {
+      const frame = el("aiPdfFrame");
+      frame.style.display = "block";
+      frame.src = fullUrl + "#toolbar=0&navpanes=0";
+    }
 
     console.log(data.pdf_base64.length)
 
@@ -1179,6 +1328,7 @@ async function submitGenerate(){
     });
 
     $('#modalGerarMateriaIA').on('hidden.bs.modal', function(){
+      clearPdfPreview();
       stopLoading();
       resetPreviewState();
     });
@@ -1210,6 +1360,8 @@ if (mic){
 
 })();
 </script>
+
+
 
 {% endblock %}
 

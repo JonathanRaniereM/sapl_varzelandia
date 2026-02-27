@@ -1,57 +1,1154 @@
 {% extends "crud/form.html" %}
 {% load i18n %}
 {% load crispy_forms_tags %}
+
+{# =========================
+   Modal + estilos (IA) - igual ao da Matéria
+   ========================= #}
+{% block extra_msg %}
+<style>
+  .ai-gen-card{
+    border: 1px solid rgba(0,0,0,.08);
+    border-radius: 14px;
+    padding: 14px 14px;
+    margin-bottom: 14px;
+    background: linear-gradient(180deg, rgba(0,123,255,.08), rgba(0,0,0,0));
+  }
+  .ai-gen-title{
+    font-weight: 800;
+    letter-spacing: .2px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom: 4px;
+  }
+  .ai-gen-sub{
+    opacity:.75;
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+  .ai-gen-btn{
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-weight: 700;
+    box-shadow: 0 10px 25px rgba(0,0,0,.12);
+  }
+  .ai-gen-btn i{ margin-right: 8px; }
+
+  .ai-modal-header{
+    display:flex; align-items:center; gap:10px;
+  }
+  .ai-pill{
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(0,0,0,.06);
+  }
+
+  .ai-preview-frame{
+    border: 1px solid rgba(0,0,0,.10);
+    border-radius: 14px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 18px 35px rgba(0,0,0,.12);
+  }
+  .ai-preview-frame iframe{
+    width: 100%;
+    height: 58vh;
+    border: 0;
+    display:block;
+  }
+  .ai-btn-approve{
+    border-radius: 999px;
+    font-weight: 800;
+    padding: 10px 18px;
+    box-shadow: 0 10px 25px rgba(0,0,0,.12);
+  }
+  .ai-btn-reject{
+    border-radius: 999px;
+    font-weight: 800;
+    padding: 10px 16px;
+  }
+
+  .ai-rec-wrap{
+    border: 1px solid rgba(0,0,0,.08);
+    border-radius: 16px;
+    padding: 14px;
+    background: rgba(0,0,0,.02);
+  }
+
+  .ai-mic-row{
+    display:flex;
+    align-items:center;
+    gap: 14px;
+  }
+  .ai-mic-btn{
+    width: 62px;
+    height: 62px;
+    border-radius: 999px;
+    border: none;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 22px;
+    color: #fff;
+    background: #007bff;
+    box-shadow: 0 12px 25px rgba(0,123,255,.25);
+    position: relative;
+    outline:none;
+    user-select:none;
+    touch-action: none;
+  }
+  .ai-mic-btn.is-rec{
+    background: #dc3545;
+    box-shadow: 0 12px 25px rgba(220,53,69,.22);
+  }
+  .ai-mic-btn.is-rec::after{
+    content:"";
+    position:absolute;
+    inset:-10px;
+    border-radius:999px;
+    border: 2px solid rgba(220,53,69,.35);
+    animation: aiPulse 1.2s ease-in-out infinite;
+  }
+  @keyframes aiPulse{
+    0% { transform: scale(.92); opacity: .85; }
+    100% { transform: scale(1.10); opacity: 0; }
+  }
+
+  .ai-wave{
+    width: 100%;
+    height: 70px;
+    border-radius: 12px;
+    background: rgba(0,0,0,.04);
+  }
+
+  .ai-rec-meta{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-top: 10px;
+    font-size: 13px;
+    opacity: .85;
+  }
+  .ai-dot{
+    display:inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #dc3545;
+    margin-right: 8px;
+    animation: aiBlink 1.1s ease-in-out infinite;
+  }
+  @keyframes aiBlink{ 0%,100%{opacity:.35} 50%{opacity:1} }
+
+  .ai-loading{
+    display:none;
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(0,0,0,.03);
+    border: 1px solid rgba(0,0,0,.06);
+  }
+  .ai-spinner{
+    width: 20px; height: 20px;
+    border-radius: 999px;
+    border: 2px solid rgba(0,0,0,.18);
+    border-top-color: rgba(0,0,0,.55);
+    animation: aiSpin .9s linear infinite;
+    margin-right: 10px;
+  }
+  @keyframes aiSpin{ to{ transform: rotate(360deg);} }
+
+  .ai-fade{ transition: opacity .25s ease; }
+
+  .ai-legal-btn{
+    border-radius: 999px;
+    font-weight: 800;
+    padding: 9px 14px;
+    box-shadow: 0 10px 25px rgba(0,0,0,.10);
+  }
+  .ai-legal-box{
+    border: 1px solid rgba(0,0,0,.10);
+    border-radius: 14px;
+    background: rgba(0,0,0,.02);
+    padding: 12px;
+  }
+  .ai-legal-pre{
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: rgba(0,0,0,.85);
+  }
+  .ai-legal-hr{
+    height: 1px;
+    background: rgba(0,0,0,.08);
+    margin: 10px 0;
+  }
+  .ai-legal-badge{
+    display:inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(0,123,255,.12);
+    font-weight: 800;
+    font-size: 11px;
+  }
+  .ai-legal-warn{ background: rgba(220,53,69,.12); }
+</style>
+
+<template id="tpl-ai-materia-gen">
+  <div id="ai-materia-gen-card" class="ai-gen-card">
+    <div class="ai-gen-title">
+      <i class="fa fa-magic"></i>
+      <span>Gerar Documento da Proposição com IA</span>
+      <span class="ai-pill">beta</span>
+    </div>
+    <div class="ai-gen-sub">
+      Grave um áudio (estilo WhatsApp) ou descreva em poucas palavras — eu gero a minuta e anexo no “Texto Original”.
+    </div>
+    <button type="button" class="btn btn-primary ai-gen-btn" id="btn-abrir-gerar-ia">
+      <i class="fa fa-bolt"></i> Gerar
+    </button>
+  </div>
+</template>
+
+{# Modal principal IA #}
+<div class="modal fade" id="modalGerarMateriaIA" tabindex="-1" role="dialog" aria-labelledby="modalGerarMateriaIALabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-content" style="border-radius:16px; overflow:hidden;">
+      <div class="modal-header">
+        <div class="ai-modal-header">
+          <i class="fa fa-microphone"></i>
+          <div>
+            <h5 class="modal-title" id="modalGerarMateriaIALabel" style="margin:0;">Gerar Documento da Proposição</h5>
+            <div style="font-size:12px; opacity:.75;">Resumo + tipo/ano/número (auto) → PDF de prévia → aprovar e anexar.</div>
+          </div>
+        </div>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div id="aiStepInput">
+          <div class="form-group">
+            <label style="font-weight:700;">Resumo (opcional)</label>
+            <textarea id="aiPrompt" class="form-control" rows="3" placeholder="Ex.: Proposição para criar pet places em praças e parques..."></textarea>
+            <small style="opacity:.75;">Se gravar áudio, pode deixar vazio.</small>
+          </div>
+
+          <div class="ai-rec-wrap">
+            <div style="font-weight:800; margin-bottom:8px;">
+              <i class="fa fa-wave-square-o"></i> Áudio
+              <small style="font-weight:600; opacity:.7;">(segure para gravar, solte para parar)</small>
+            </div>
+
+            <div class="ai-mic-row">
+              <button type="button" class="ai-mic-btn" id="aiMicBtn" aria-label="Gravar áudio">
+                <i class="fa fa-microphone"></i>
+              </button>
+              <canvas class="ai-wave" id="aiWave"></canvas>
+            </div>
+
+            <div class="ai-rec-meta">
+              <div id="aiRecState"><span style="opacity:.7;">Pronto para gravar.</span></div>
+              <div id="aiRecTime">00:00</div>
+            </div>
+
+            <div style="margin-top:10px; display:none;" id="aiPreviewWrap">
+              <audio id="aiAudioPreview" controls style="width:100%;"></audio>
+            </div>
+
+            <div class="ai-loading ai-fade" id="aiLoading">
+              <div style="display:flex; align-items:center;">
+                <div class="ai-spinner"></div>
+                <div>
+                  <div style="font-weight:800;">Gerando…</div>
+                  <div id="aiLoadingText" style="opacity:.8;">Preparando…</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="aiError" class="alert alert-danger" style="display:none; margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <div id="aiStepPreview" style="display:none;">
+          <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; margin-bottom:10px;">
+            <div style="font-weight:900; font-size:14px;">
+              <i class="fa fa-file-pdf-o"></i> Prévia do documento
+            </div>
+
+            <div style="display:flex; gap:10px; align-items:center;">
+              <button type="button" class="btn btn-outline-primary ai-legal-btn" id="aiOpenLegalBtn" disabled>
+                <i class="fa fa-balance-scale"></i> Fundamentação legal
+              </button>
+              <span class="ai-pill" id="aiPreviewTag">preview</span>
+            </div>
+          </div>
+
+          <div class="ai-preview-frame">
+            <iframe id="aiPdfFrame" title="Prévia do PDF"></iframe>
+          </div>
+
+          <div style="margin-top:10px; font-size:13px; opacity:.8;">
+            Se estiver ok, clique <b>Aprovar</b> para anexar no “Texto Original”. Se ficou ruim, clique <b>Refazer</b>.
+          </div>
+
+          <div id="aiApproveError" class="alert alert-danger" style="display:none; margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal" id="aiCancelBtn">Cancelar</button>
+
+        <button type="button" class="btn btn-primary" id="aiGerarBtn">
+          <i class="fa fa-magic"></i> Gerar
+        </button>
+
+        <button type="button" class="btn btn-outline-dark ai-btn-reject" id="aiRefazerBtn" style="display:none;">
+          <i class="fa fa-refresh"></i> Refazer
+        </button>
+
+        <button type="button" class="btn btn-success ai-btn-approve" id="aiAprovarBtn" style="display:none;">
+          <i class="fa fa-check"></i> Aprovar e anexar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# Modal Fundamentação legal #}
+<div class="modal fade" id="modalFundamentacaoLegal" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-content" style="border-radius:18px; overflow:hidden;">
+      <div class="modal-header" style="background: linear-gradient(180deg, rgba(0,123,255,.12), rgba(0,0,0,0));">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <i class="fa fa-balance-scale"></i>
+          <div>
+            <h5 style="margin:0; font-weight:900;">Fundamentação legal</h5>
+            <div style="font-size:12px; opacity:.75;">Diagnóstico, fundamentos e pendências usados pra montar a minuta.</div>
+          </div>
+        </div>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="ai-legal-box">
+          <pre id="aiLegalText" class="ai-legal-pre"></pre>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="display:flex; justify-content:space-between;">
+        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Fechar</button>
+        <button type="button" class="btn btn-outline-primary" id="aiCopyLegalBtn">
+          <i class="fa fa-copy"></i> Copiar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+
+{# =========================
+   JS (o seu original + IA)
+   ========================= #}
 {% block extra_js %}
-   <script type="text/javascript">
+{{ block.super }}
 
-    $(document).ready(function(){
+<script type="text/javascript">
+  $(document).ready(function(){
 
-    	$("input[name=tipo_texto]").change(function(event) {
-        if (this.value == 'D' && this.checked)
-          $("#div_id_texto_original").removeClass('hidden');
-        else if (this.value == 'T' && this.checked)
-          $("#div_id_texto_original").addClass('hidden');
-      });
+    $("input[name=tipo_texto]").change(function(event) {
+      if (this.value == 'D' && this.checked)
+        $("#div_id_texto_original").removeClass('hidden');
+      else if (this.value == 'T' && this.checked)
+        $("#div_id_texto_original").addClass('hidden');
+    });
 
-      $("select[name=tipo]").change(function(event) {
+    $("select[name=tipo]").change(function(event) {
 
-        if (this.selectedOptions[0].getAttribute('data-has-perfil') === "True") {
-          $("input[name=tipo_texto]").closest('label').removeClass('disabled');
-          $("input[name=tipo_texto]").closest('.form-group').parent().removeClass('hidden');
-          $("input[name=tipo_texto]").prop('disabled', false);
-        }
-        else {
-            $("input[name=tipo_texto]").closest('label').addClass('disabled');
-            $("input[name=tipo_texto]").closest('.form-group').parent().addClass('hidden');
-            $("input[name=tipo_texto]").prop('disabled', true);
-        }
-        if ($("input[name=tipo_texto]:checked").length == 0) {
-          $("input[name=tipo_texto]").first().prop('checked', true);
-          $("input[name=tipo_texto]").first().closest('label').addClass('checked');          
-        }
-
-      });
-
-      $("select[name=tipo_materia], input[name=numero_materia], input[name=ano_materia]").change(function(event) {
-        var url = '{% url 'sapl.api:materialegislativa-list'%}'
-
-        var formData = {
-              'tipo'   : $("select[name=tipo_materia]").val(),
-              'ano'    : $("input[name=ano_materia]").val(),
-              'numero' : $("input[name=numero_materia]").val(),
-        }
-        if (formData.tipo == '' || formData.ano == '' || formData.numero == '')
-          return;
-        $.get(url, formData).done(function(data) {
-          if (data.pagination.total_entries == 1)
-            $(".ementa_materia").html(data.results[0].ementa).removeClass('hidden');
-          else
-            $(".ementa_materia").html('').addClass('hidden');
-        });
-  		});
-
-      $("input[name=tipo_texto], select[name=tipo_materia], select[name=tipo]").trigger('change');
+      if (this.selectedOptions[0].getAttribute('data-has-perfil') === "True") {
+        $("input[name=tipo_texto]").closest('label').removeClass('disabled');
+        $("input[name=tipo_texto]").closest('.form-group').parent().removeClass('hidden');
+        $("input[name=tipo_texto]").prop('disabled', false);
+      }
+      else {
+        $("input[name=tipo_texto]").closest('label').addClass('disabled');
+        $("input[name=tipo_texto]").closest('.form-group').parent().addClass('hidden');
+        $("input[name=tipo_texto]").prop('disabled', true);
+      }
+      if ($("input[name=tipo_texto]:checked").length == 0) {
+        $("input[name=tipo_texto]").first().prop('checked', true);
+        $("input[name=tipo_texto]").first().closest('label').addClass('checked');
+      }
 
     });
-	</script>
+
+    $("select[name=tipo_materia], input[name=numero_materia], input[name=ano_materia]").change(function(event) {
+      var url = '{% url "sapl.api:materialegislativa-list" %}'
+
+      var formData = {
+        'tipo'   : $("select[name=tipo_materia]").val(),
+        'ano'    : $("input[name=ano_materia]").val(),
+        'numero' : $("input[name=numero_materia]").val(),
+      }
+      if (formData.tipo == '' || formData.ano == '' || formData.numero == '')
+        return;
+      $.get(url, formData).done(function(data) {
+        if (data.pagination.total_entries == 1)
+          $(".ementa_materia").html(data.results[0].ementa).removeClass('hidden');
+        else
+          $(".ementa_materia").html('').addClass('hidden');
+      });
+    });
+
+    $("input[name=tipo_texto], select[name=tipo_materia], select[name=tipo]").trigger('change');
+
+  });
+</script>
+
+<script>
+(function(){
+  function getCookie(name){
+    const v = `; ${document.cookie}`;
+    const parts = v.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return '';
+  }
+  const el = (id)=>document.getElementById(id);
+
+  // ---------- helpers de campo (proposição) ----------
+  function byName(name){
+    return document.querySelector(`[name="${name}"]`);
+  }
+  function getSelectedTextByName(name){
+    const s = byName(name);
+    if (!s) return "";
+    const opt = s.options?.[s.selectedIndex];
+    return opt ? (opt.text || "").trim() : "";
+  }
+  function getSelectedValueByName(name){
+    const s = byName(name);
+    return s ? (s.value || "").trim() : "";
+  }
+  function getInputValueByName(name){
+    const i = byName(name);
+    return i ? (i.value || "").trim() : "";
+  }
+  function setInputValueByName(name, value){
+    const i = byName(name);
+    if (i) i.value = value;
+  }
+
+  // ---------- UI steps ----------
+  function goStep(step){
+    const isInput = step === "input";
+    el('aiStepInput').style.display = isInput ? 'block' : 'none';
+    el('aiStepPreview').style.display = isInput ? 'none' : 'block';
+
+    el('aiGerarBtn').style.display = isInput ? 'inline-block' : 'none';
+    el('aiRefazerBtn').style.display = isInput ? 'none' : 'inline-block';
+    el('aiAprovarBtn').style.display = isInput ? 'none' : 'inline-block';
+  }
+
+  function showError(msg){
+    const e = el('aiError');
+    e.textContent = msg;
+    e.style.display = 'block';
+  }
+
+  // ---------- loading ----------
+  const loadingTexts = [
+    'Transcrevendo o áudio…',
+    'Validando viabilidade…',
+    'Extraindo fundamentação…',
+    'Gerando corpo do texto…',
+    'Montando PDF de prévia…',
+    'Últimos ajustes…'
+  ];
+  let loadingTimer = null;
+  let loadingIdx = 0;
+
+  function startLoading(){
+    const box = el('aiLoading');
+    box.style.display = 'block';
+    loadingIdx = 0;
+    el('aiLoadingText').textContent = loadingTexts[0];
+
+    if (loadingTimer) clearInterval(loadingTimer);
+    loadingTimer = setInterval(()=>{
+      loadingIdx = (loadingIdx + 1) % loadingTexts.length;
+      el('aiLoadingText').style.opacity = '0.2';
+      setTimeout(()=>{
+        el('aiLoadingText').textContent = loadingTexts[loadingIdx];
+        el('aiLoadingText').style.opacity = '1';
+      }, 180);
+    }, 1100);
+  }
+  function stopLoading(){
+    el('aiLoading').style.display = 'none';
+    if (loadingTimer) clearInterval(loadingTimer);
+    loadingTimer = null;
+  }
+
+  // ---------- preview state ----------
+  let previewId = null;
+  let pdfBlob = null;
+  let pdfFilename = null;
+  let legalText = "";
+  let pdfBlobUrl = null;
+
+  function resetPreviewState(){
+    previewId = null;
+    pdfBlob = null;
+    pdfFilename = null;
+    legalText = "";
+
+    if (pdfBlobUrl){
+      try { URL.revokeObjectURL(pdfBlobUrl); } catch(e){}
+      pdfBlobUrl = null;
+    }
+
+    el('aiPdfFrame').src = "about:blank";
+    el('aiOpenLegalBtn').disabled = true;
+    el('aiOpenLegalBtn').title = '';
+    el('aiLegalText').textContent = "";
+  }
+
+  // ---------- fundamentação modal ----------
+  function escapeHtml(s){
+    return (s || "")
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;')
+      .replace(/'/g,'&#039;');
+  }
+
+  function legalToHtml(text){
+    const lines = (text || "").replace(/\r\n/g,"\n").split("\n");
+    let html = "";
+    let inUl = false;
+
+    const closeUl = ()=>{ if(inUl){ html += "</ul>"; inUl = false; } };
+
+    for (const raw of lines){
+      const line = raw.replace(/\s+$/,"");
+
+      const h = line.match(/^\s*##\s*\d+\)\s*(.+)\s*$/);
+      if (h){
+        closeUl();
+        if (html) html += `<div class="ai-legal-hr"></div>`;
+        html += `<div style="font-weight:900; margin:8px 0 6px;">${escapeHtml(h[1])}</div>`;
+        continue;
+      }
+
+      const b = line.match(/^\s*-\s+(.*)$/);
+      if (b){
+        if(!inUl){ html += "<ul>"; inUl = true; }
+        let item = escapeHtml(b[1]);
+        item = item.replace(/\bPEND[ÊE]NCIA\b:?/gi, '<span class="ai-legal-badge ai-legal-warn">PENDÊNCIA</span>');
+        item = item.replace(/\[([^\]]+)\]/g, '<span class="ai-legal-badge">$1</span>');
+        html += `<li>${item}</li>`;
+        continue;
+      }
+
+      if (!line.trim()){
+        closeUl();
+        html += `<div style="height:6px;"></div>`;
+        continue;
+      }
+
+      closeUl();
+      let p = escapeHtml(line.trim());
+      p = p.replace(/\bPEND[ÊE]NCIA\b:?/gi, '<span class="ai-legal-badge ai-legal-warn">PENDÊNCIA</span>');
+      p = p.replace(/\[([^\]]+)\]/g, '<span class="ai-legal-badge">$1</span>');
+      html += `<div style="margin:0 0 8px;">${p}</div>`;
+    }
+
+    closeUl();
+    return html || "<div>Sem fundamentação legal disponível.</div>";
+  }
+
+  // ---------- gravação de áudio (segurar/soltar) ----------
+  let audioBlob = null;
+
+  let mediaStream = null;
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let recTimer = null;
+  let recStartTs = 0;
+
+  let audioCtx = null;
+  let analyser = null;
+  let dataArray = null;
+  let rafId = null;
+
+  let pendingStop = false;
+  let audioPreviewUrl = null;
+
+  function fmtTime(ms){
+    const s = Math.max(0, Math.floor(ms/1000));
+    const mm = String(Math.floor(s/60)).padStart(2,"0");
+    const ss = String(s%60).padStart(2,"0");
+    return `${mm}:${ss}`;
+  }
+
+  function setRecUI(isRec){
+    const btn = el("aiMicBtn");
+    if (!btn) return;
+    btn.classList.toggle("is-rec", !!isRec);
+
+    const st = el("aiRecState");
+    if (st){
+      st.innerHTML = isRec
+        ? `<span class="ai-dot"></span><b>Gravando…</b> (solte para parar)`
+        : `<span style="opacity:.7;">Pronto para gravar.</span>`;
+    }
+  }
+
+  function clearWave(){
+    const cv = el("aiWave");
+    if(!cv) return;
+    const ctx = cv.getContext("2d");
+    if(!ctx) return;
+    ctx.clearRect(0,0,cv.width,cv.height);
+  }
+
+  function ensureCanvasSize(){
+    const cv = el("aiWave");
+    if(!cv) return;
+    const w = cv.clientWidth || 300;
+    const h = cv.clientHeight || 70;
+    if (cv.width !== w) cv.width = w;
+    if (cv.height !== h) cv.height = h;
+  }
+
+  function drawWave(){
+    const cv = el("aiWave");
+    if(!cv || !analyser || !dataArray) return;
+
+    ensureCanvasSize();
+    const ctx = cv.getContext("2d");
+    const W = cv.width, H = cv.height;
+
+    analyser.getByteTimeDomainData(dataArray);
+
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.fillStyle = "rgba(0,0,0,0.03)";
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(0,0,0,0.15)";
+    ctx.beginPath();
+    ctx.moveTo(0, H/2);
+    ctx.lineTo(W, H/2);
+    ctx.stroke();
+
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "rgba(0,123,255,0.9)";
+    ctx.beginPath();
+
+    const slice = W / dataArray.length;
+    let x = 0;
+    for (let i=0; i<dataArray.length; i++){
+      const v = dataArray[i] / 128.0;
+      const y = v * (H/2);
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+      x += slice;
+    }
+    ctx.lineTo(W, H/2);
+    ctx.stroke();
+
+    rafId = requestAnimationFrame(drawWave);
+  }
+
+  function pickMime(){
+    const candidates = [
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/ogg;codecs=opus",
+      "audio/ogg"
+    ];
+    for (const m of candidates){
+      if (window.MediaRecorder?.isTypeSupported?.(m)) return m;
+    }
+    return "";
+  }
+
+  function stopTimer(){
+    if (recTimer){ clearInterval(recTimer); recTimer = null; }
+  }
+  function startTimer(){
+    recStartTs = Date.now();
+    el("aiRecTime").textContent = "00:00";
+    stopTimer();
+    recTimer = setInterval(()=>{
+      el("aiRecTime").textContent = fmtTime(Date.now() - recStartTs);
+    }, 200);
+  }
+
+  function cleanupStream(){
+    if (mediaStream){
+      mediaStream.getTracks().forEach(t => t.stop());
+    }
+    mediaStream = null;
+  }
+  function cleanupWave(){
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = null;
+    clearWave();
+  }
+
+  function setAudioPreview(blob){
+    const wrap = el("aiPreviewWrap");
+    const aud = el("aiAudioPreview");
+    if (!wrap || !aud) return;
+
+    wrap.style.display = "block";
+
+    if (audioPreviewUrl){
+      try{ URL.revokeObjectURL(audioPreviewUrl); }catch(e){}
+    }
+    audioPreviewUrl = URL.createObjectURL(blob);
+    aud.src = audioPreviewUrl;
+  }
+
+  function isProbablySecureContext(){
+    return window.isSecureContext || location.hostname === "localhost";
+  }
+
+  async function startRecording(){
+    if (!isProbablySecureContext()){
+      showError("Microfone só funciona em HTTPS (ou localhost). Abra pelo domínio com SSL.");
+      return;
+    }
+
+    pendingStop = false;
+    audioChunks = [];
+
+    try{
+      mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") await audioCtx.resume();
+
+      const source = audioCtx.createMediaStreamSource(mediaStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      dataArray = new Uint8Array(analyser.fftSize);
+      source.connect(analyser);
+
+      const mimeType = pickMime();
+      mediaRecorder = new MediaRecorder(mediaStream, mimeType ? { mimeType } : undefined);
+
+      mediaRecorder.ondataavailable = (e)=>{
+        if (e.data && e.data.size > 0) audioChunks.push(e.data);
+      };
+
+      mediaRecorder.onstop = ()=>{
+        stopTimer();
+
+        const type = mediaRecorder?.mimeType || "audio/webm";
+        const blob = new Blob(audioChunks, { type });
+
+        // evita enviar “arquivo lixo”
+        if (!blob || blob.size < 12000) {
+          audioBlob = null;
+          showError("Áudio muito curto. Segure por 1–2 segundos.");
+          cleanupStream();
+          cleanupWave();
+          setRecUI(false);
+          return;
+        }
+
+        audioBlob = blob;
+        setAudioPreview(blob);
+
+        cleanupStream();
+        cleanupWave();
+        setRecUI(false);
+      };
+
+      setRecUI(true);
+      startTimer();
+
+      mediaRecorder.start(250);
+
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(drawWave);
+
+      if (pendingStop){
+        pendingStop = false;
+        stopRecording();
+      }
+
+    }catch(err){
+      cleanupStream();
+      cleanupWave();
+      setRecUI(false);
+
+      if (err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError"){
+        showError("Microfone bloqueado/negado. Libere nas permissões do navegador.");
+      } else if (err?.name === "NotFoundError"){
+        showError("Nenhum microfone encontrado.");
+      } else if (err?.name === "NotReadableError"){
+        showError("Microfone ocupado por outro app. Feche e tente de novo.");
+      } else {
+        showError("Falha ao acessar microfone: " + (err?.message || err));
+      }
+    }
+  }
+
+  function stopRecording(){
+    try{
+      if (!mediaRecorder){
+        pendingStop = true;
+        setRecUI(false);
+        return;
+      }
+      if (mediaRecorder.state === "recording"){
+        if (typeof mediaRecorder.requestData === "function"){
+          try{ mediaRecorder.requestData(); }catch(e){}
+        }
+        mediaRecorder.stop();
+      } else {
+        setRecUI(false);
+      }
+    }catch(e){
+      setRecUI(false);
+    }
+  }
+
+  // ---------- auto ano/numero (sem inputs visíveis) ----------
+async function fetchNextNumeroMateria(tipoMateriaId, ano){
+  const qs = new URLSearchParams({ tipo: tipoMateriaId, ano });
+  const resp = await fetch(`/materia/recuperar-materia?${qs.toString()}`, { credentials: "same-origin" });
+  if (!resp.ok) {
+    const t = await resp.text();
+    throw new Error(`Falha ao recuperar numeração. status=${resp.status} url=${resp.url} body=${t.slice(0,120)}`);
+  }
+  return await safeJson(resp);
+}
+
+async function ensureNumeroAno(){
+  // ✅ Proposição: o tipo principal é select[name="tipo"]
+const tipoPropId = getSelectedValueByName("tipo");
+const tipoPropLabel = getSelectedTextByName("tipo");
+
+const tipoMateriaId = getSelectedValueByName("tipo_materia");      // <- ID real de TipoMateriaLegislativa
+const tipoMateriaLabel = getSelectedTextByName("tipo_materia");
+
+// label do documento: usa o tipo da proposição (o que você “já setou”)
+const tipoLabel = tipoPropLabel || tipoMateriaLabel;
+const tipoIdDoc = tipoPropId || tipoMateriaId;
+
+if (!tipoIdDoc || !tipoLabel || tipoLabel.includes("----")){
+  throw new Error("Selecione o Tipo da Proposição antes de gerar.");
+}
+
+let ano = getInputValueByName("ano_materia");
+if (!ano){
+  ano = String(new Date().getFullYear());
+  setInputValueByName("ano_materia", ano);
+}
+
+let numero = getInputValueByName("numero_materia");
+if (!numero){
+  // ✅ numeração: usa SOMENTE tipo_materia (TipoMateriaLegislativa)
+  if (!tipoMateriaId){
+    throw new Error("Não consigo calcular o número automaticamente aqui porque não existe tipo_materia (TipoMateriaLegislativa) nesta tela.");
+  }
+  const data = await fetchNextNumeroMateria(tipoMateriaId, ano);
+  numero = String(data.numero || "").trim();
+  if (!numero) throw new Error("SAPL não retornou número para esse tipo/ano.");
+  setInputValueByName("numero_materia", numero);
+}
+
+const tituloDoc = `${tipoLabel} nº ${numero} de ${ano}`;
+
+return {
+  tipo_id: tipoIdDoc,
+  tipo_label: tipoLabel,
+  ano,
+  numero,
+  titulo_doc: tituloDoc,
+  user_id: getInputValueByName("user") || "",
+};
+}
+
+async function safeJson(resp){
+  const ct = (resp.headers.get("content-type") || "").toLowerCase();
+  const txt = await resp.text();
+
+  if (!ct.includes("application/json")){
+    // aqui você vê exatamente qual URL tá devolvendo HTML
+    throw new Error(
+      `Esperava JSON, veio HTML. status=${resp.status} url=${resp.url}\n` +
+      `Primeiros chars: ${txt.slice(0,80)}`
+    );
+  }
+
+  try { return JSON.parse(txt); }
+  catch(e){
+    throw new Error(`JSON inválido (status=${resp.status} url=${resp.url}): ${txt.slice(0,200)}`);
+  }
+}
+
+  // ---------- IA submit ----------
+  async function submitGenerate(){
+    el('aiError').style.display = 'none';
+
+    const prompt = (el('aiPrompt').value || '').trim();
+    if (!audioBlob && !prompt){
+      showError('Digite um resumo ou grave um áudio.');
+      return;
+    }
+
+    let meta;
+    try{
+      meta = await ensureNumeroAno();
+    }catch(e){
+      showError(e.message || String(e));
+      return;
+    }
+
+    el('aiGerarBtn').disabled = true;
+    el('aiMicBtn').disabled = true;
+    startLoading();
+
+    try{
+      const fd = new FormData();
+      fd.append('prompt', prompt);
+      fd.append('tipo_materia', meta.tipo_label);
+
+      fd.append("form_state", JSON.stringify({
+        numero: meta.numero,
+        ano: meta.ano,
+        titulo_doc: meta.titulo_doc,
+        tipo_label: meta.tipo_label,
+        tipo_id: meta.tipo_id,
+        user_id: meta.user_id
+      }));
+
+      if (audioBlob){
+        const t = (audioBlob.type || "").toLowerCase();
+        const ext = t.includes("ogg") ? "ogg" : "webm";
+        fd.append("audio", audioBlob, `audio_proposicao.${ext}`);
+      }
+
+      // ENDPOINT (mantive o seu)
+      const resp = await fetch('/materia/gerar-documento-ia', {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCookie('csrftoken') },
+        body: fd
+      });
+
+      const data = await await safeJson(resp);
+      if (!resp.ok || !data.ok){
+        throw new Error(data.error || 'Falha ao gerar documento');
+      }
+
+      previewId = data.preview_id || null;
+      pdfFilename = data.filename || (meta.titulo_doc + ".pdf");
+
+      legalText = (data.fundamentacao_legal || '').trim();
+      const btnLegal = el('aiOpenLegalBtn');
+      btnLegal.style.display = 'inline-block';
+      btnLegal.disabled = !legalText;
+      btnLegal.title = legalText ? '' : 'Sem fundamentação legal gerada nessa prévia.';
+
+      el('aiLegalText').innerHTML = legalText ? legalToHtml(legalText) : "Sem fundamentação legal.";
+
+      // PDF preview estável via blob url
+      const dataUrl = "data:application/pdf;base64," + data.pdf_base64;
+      pdfBlob = await (await fetch(dataUrl)).blob();
+      pdfBlobUrl = URL.createObjectURL(pdfBlob);
+      el('aiPdfFrame').src = pdfBlobUrl;
+
+      stopLoading();
+      goStep("preview");
+
+    }catch(err){
+      stopLoading();
+      showError(err.message || String(err));
+    }finally{
+      el('aiGerarBtn').disabled = false;
+      el('aiMicBtn').disabled = false;
+    }
+  }
+
+  async function approve(){
+    if (!pdfBlob){
+      showError("PDF inválido. Gere novamente.");
+      goStep("input");
+      return;
+    }
+
+    // Garante que tipo_texto = 'D' pra mostrar/anexar Texto Original
+    const rD = document.querySelector('input[name="tipo_texto"][value="D"]');
+    if (rD){
+      rD.checked = true;
+      try { $(rD).trigger('change'); } catch(e){}
+    }
+
+    const fileInput = document.getElementById('id_texto_original') || byName('texto_original');
+    if (fileInput){
+      const file = new File([pdfBlob], pdfFilename, { type: "application/pdf" });
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      fileInput.files = dt.files;
+    }
+
+    // best-effort limpa cache do preview
+    if (previewId){
+      fetch('/materia/gerar-documento-ia/confirmar', {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken'),
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ preview_id: previewId, action: 'discard' })
+      }).catch(()=>{});
+    }
+
+    $('#modalGerarMateriaIA').modal('hide');
+  }
+
+  async function reject(){
+    if (previewId){
+      fetch('/materia/gerar-documento-ia/confirmar', {
+        method: 'POST',
+        headers: {
+          'X-CSRFToken': getCookie('csrftoken'),
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ preview_id: previewId, action: 'reject' })
+      }).catch(()=>{});
+    }
+    resetPreviewState();
+    goStep("input");
+  }
+
+  // ---------- injeta card acima do Texto Original ----------
+  function mountAICard(){
+    const tpl = document.getElementById('tpl-ai-materia-gen');
+    if (!tpl) return;
+
+    // âncora: acima do texto_original
+    const input = document.getElementById('id_texto_original') || byName('texto_original');
+    const target =
+      document.getElementById('div_id_texto_original') ||
+      (input ? input.closest('.form-group, .form-row, .row, .col, .controls, .control-group') : null) ||
+      (input ? input.parentElement : null);
+
+    if (!target) return;
+    if (document.getElementById('ai-materia-gen-card')) return;
+
+    const node = tpl.content.cloneNode(true);
+    target.parentNode.insertBefore(node, target);
+  }
+
+  function bindUI(){
+    // abrir modal principal
+    document.addEventListener('click', async (ev)=>{
+      const t = ev.target.closest('#btn-abrir-gerar-ia');
+      if (!t) return;
+
+      resetPreviewState();
+
+      el('aiError').style.display = 'none';
+      el('aiPrompt').value = '';
+
+      audioBlob = null;
+      const wrap = el("aiPreviewWrap");
+      const aud = el("aiAudioPreview");
+      if (wrap) wrap.style.display = "none";
+      if (aud) aud.src = "";
+
+      clearWave();
+      el("aiRecTime").textContent = "00:00";
+      setRecUI(false);
+
+      // tenta auto preencher ano/numero antes mesmo de gerar (se tipo_materia já estiver escolhido)
+      try{
+        await ensureNumeroAno();
+      }catch(e){ /* não trava abrir modal */ }
+
+      goStep("input");
+      $('#modalGerarMateriaIA').modal({ backdrop: 'static', keyboard: false });
+    });
+
+    el('aiGerarBtn')?.addEventListener('click', submitGenerate);
+    el('aiRefazerBtn')?.addEventListener('click', reject);
+    el('aiAprovarBtn')?.addEventListener('click', approve);
+
+    el('aiOpenLegalBtn')?.addEventListener('click', ()=>{
+      if (!legalText) return;
+      $('#modalFundamentacaoLegal').modal('show');
+    });
+
+    el('aiCopyLegalBtn')?.addEventListener('click', async ()=>{
+      try{
+        await navigator.clipboard.writeText(legalText || "");
+        el('aiCopyLegalBtn').innerHTML = '<i class="fa fa-check"></i> Copiado';
+        setTimeout(()=> el('aiCopyLegalBtn').innerHTML = '<i class="fa fa-copy"></i> Copiar', 1200);
+      }catch(e){
+        alert("Não consegui copiar. Selecione e copie manualmente.");
+      }
+    });
+
+    $('#modalGerarMateriaIA').on('hidden.bs.modal', function(){
+      stopLoading();
+      resetPreviewState();
+    });
+
+    // mic: segurar para gravar / soltar para parar
+    const mic = el("aiMicBtn");
+    if (mic){
+      mic.addEventListener("pointerdown", (e)=>{
+        e.preventDefault();
+        mic.setPointerCapture?.(e.pointerId);
+        startRecording();
+      });
+      mic.addEventListener("pointerup", (e)=>{
+        e.preventDefault();
+        stopRecording();
+      });
+      mic.addEventListener("pointercancel", stopRecording);
+      mic.addEventListener("lostpointercapture", stopRecording);
+    }
+
+    // quando muda tipo_materia, tenta preencher numero/ano automaticamente
+async function onTipoChange(){
+  try{
+    const ano = getInputValueByName("ano_materia");
+    if (!ano) setInputValueByName("ano_materia", String(new Date().getFullYear()));
+    setInputValueByName("numero_materia", ""); // força buscar de novo
+    await ensureNumeroAno();
+  }catch(e){}
+}
+
+const selTipoProp = byName("tipo");
+if (selTipoProp) selTipoProp.addEventListener("change", onTipoChange);
+
+const selTipoMateria = byName("tipo_materia");
+if (selTipoMateria) selTipoMateria.addEventListener("change", onTipoChange);
+  }
+
+  $(document).ready(function(){
+    mountAICard();
+    bindUI();
+  });
+
+})();
+</script>
 {% endblock %}

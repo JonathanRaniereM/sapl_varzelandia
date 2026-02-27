@@ -21,6 +21,42 @@ import json
 import re
 import datetime as dt
 
+import base64
+from django.http import HttpResponse, Http404
+
+
+class PreviewDocumentoIAView(LoginRequiredMixin, View):
+    def get(self, request, preview_id, *args, **kwargs):
+        data = load_preview(preview_id)
+        if not data:
+            raise Http404("Preview inexistente ou expirado")
+
+        # Segurança: garante que o preview é do mesmo usuário
+        if str(data.get("user_scope")) != str(getattr(request.user, "pk", "")):
+            return HttpResponse(status=403)
+
+        b64 = data.get("pdf_base64") or ""
+        if not b64:
+            raise Http404("PDF não encontrado")
+
+        try:
+            pdf_bytes = base64.b64decode(b64)
+        except Exception:
+            raise Http404("PDF inválido")
+
+        filename = _safe_filename(data.get("filename") or "Documento.pdf")
+        if not filename.lower().endswith(".pdf"):
+            filename += ".pdf"
+
+        resp = HttpResponse(pdf_bytes, content_type="application/pdf")
+        resp["Content-Disposition"] = f'inline; filename="{filename}"'
+        resp["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        resp["Pragma"] = "no-cache"
+        resp["Content-Length"] = str(len(pdf_bytes))
+        resp["X-Frame-Options"] = "SAMEORIGIN"
+        resp["Content-Security-Policy"] = "frame-ancestors 'self'"
+        return resp
+
 def _safe_filename(name: str) -> str:
     name = re.sub(r'[\\/:*?"<>|]+', "-", name)
     name = re.sub(r"\s+", " ", name).strip()
@@ -95,6 +131,7 @@ class GerarDocumentoIAView(LoginRequiredMixin, View):
             )
 
             preview_id = save_preview({
+                "user_scope": user_scope,  # <- ADD
                 "filename": filename,
                 "pdf_base64": preview["pdf_base64"],
                 "fundamentacao_legal": (preview.get("fundamentacao_legal") or "").strip(),
@@ -107,10 +144,11 @@ class GerarDocumentoIAView(LoginRequiredMixin, View):
             return JsonResponse({
                 "ok": True,
                 "preview_id": preview_id,
+                "preview_url": f"/materia/gerar-documento-ia/preview/{preview_id}.pdf",  # <- ADD
                 "transcript": transcript,
                 "fundamentacao_legal": preview.get("fundamentacao_legal") or "",
                 "corpo_documento": preview.get("corpo_documento") or "",
-                "pdf_base64": preview["pdf_base64"],
+                "pdf_base64": preview["pdf_base64"],  # pode manter por enquanto
                 "filename": filename,
                 "titulo_doc": titulo_doc,
             })

@@ -33,7 +33,7 @@ PROJECT_DIR = Path(__file__).ancestor(2)
 
 SAPL_INTEGRATION_KEY = config('SAPL_INTEGRATION_KEY', default='1234')
 
-OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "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")
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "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")
 OPENAI_WORKFLOW_ID = os.environ.get("OPENAI_WORKFLOW_ID", "wf_6998d37a28408190ac57a9ea9ee3819b03ad728520620afb")
 
 

@@ -37,7 +37,7 @@ from sapl.protocoloadm.views import (
     FichaPesquisaAdmView, FichaSelecionaAdmView
 )
 from sapl.materia.views_integracao import ExportarResultadosView
-from sapl.materia.views_ai import GerarDocumentoIAView, ConfirmarDocumentoIAView
+from sapl.materia.views_ai import GerarDocumentoIAView, ConfirmarDocumentoIAView, PreviewDocumentoIAView
 from .apps import AppConfig
 
 app_name = AppConfig.name
@@ -204,4 +204,5 @@ urlpatterns += [
 urlpatterns += [
     url(r"^materia/gerar-documento-ia$", GerarDocumentoIAView.as_view(), name="gerar_documento_ia"),
     url(r"^materia/gerar-documento-ia/confirmar$", ConfirmarDocumentoIAView.as_view(), name="confirmar_documento_ia"),
+    url(r"^materia/gerar-documento-ia/preview/(?P<preview_id>[0-9a-f-]+)\.pdf$", PreviewDocumentoIAView.as_view(), name="preview_documento_ia"),
 ]
