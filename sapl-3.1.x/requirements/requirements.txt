@@ -30,12 +30,11 @@ PyPDF4==1.27.0
 #pyoai==2.5.1
 #git+https://github.com/infrae/pyoai@5ff2f15e869869e70d8139e4c37b7832854d7049
 Unidecode==1.1.1
+pyoai
 whitenoise==5.1.0
 kazoo==2.8.0
 django-prometheus==2.2.0
-python-magic-bin==0.4.14
 openai==2.2.0
-
 python-decouple==3.1
 dj-database-url==0.5.0
 easy-thumbnails==2.8.5
