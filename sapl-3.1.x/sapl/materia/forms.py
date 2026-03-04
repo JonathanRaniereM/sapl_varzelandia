@@ -17,7 +17,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import ugettext_lazy as _
 import django_filters
-
+from django import forms
 from sapl.base.models import AppConfig as BaseAppConfig, Autor, TipoAutor
 from sapl.comissoes.models import Comissao, Composicao, Participacao
 from sapl.compilacao.models import (STATUS_TA_IMMUTABLE_PUBLIC,
@@ -48,6 +48,14 @@ from .models import (AcompanhamentoMateria, Anexada, Autoria,
                      DespachoInicial, DocumentoAcessorio, Numeracao,
                      Proposicao, Relatoria, TipoMateriaLegislativa,
                      Tramitacao, UnidadeTramitacao)
+
+from django.core.cache import cache
+from crispy_forms.layout import Field, Fieldset
+
+_QR_TTL = 60 * 60 * 24 * 365 * 5
+def _qr_key(token: str) -> str: return f"ai_qr:{token}"
+def _qr_prop_key(pk: int) -> str: return f"ai_qr:prop:{pk}"
+
 
 
 def CHOICE_TRAMITACAO():
@@ -1875,6 +1883,7 @@ class ProposicaoForm(FileFieldCheckMixin, forms.ModelForm):
         queryset=TipoMateriaLegislativa.objects.all(),
         empty_label='Selecione')
 
+    ai_qr_token = forms.CharField(required=False, widget=forms.HiddenInput())
     numero_materia = forms.CharField(
         label='Número', required=False)
 
@@ -1976,10 +1985,13 @@ class ProposicaoForm(FileFieldCheckMixin, forms.ModelForm):
                                 ('ano_materia', 6)]),
                     ), 12)),
         )
+        super(ProposicaoForm, self).__init__(*args, **kwargs)
+
         self.helper = SaplFormHelper()
         self.helper.layout = SaplFormLayout(*fields)
 
-        super(ProposicaoForm, self).__init__(*args, **kwargs)
+        
+        self.helper.layout.append(Field("ai_qr_token"))
 
         if self.instance.pk:
             self.fields['tipo_texto'].initial = ''
@@ -2066,6 +2078,12 @@ class ProposicaoForm(FileFieldCheckMixin, forms.ModelForm):
 
         return cd
 
+    def _persist_qr_token_cache(self, inst):
+        token = (self.cleaned_data.get("ai_qr_token") or "").strip()
+        if not token or not getattr(inst, "pk", None):
+            return
+        cache.set(_qr_key(token), {"proposicao_pk": inst.pk}, _QR_TTL)
+        cache.set(_qr_prop_key(inst.pk), token, _QR_TTL)
     def save(self, commit=True):
         cd = self.cleaned_data
         inst = self.instance
@@ -2086,7 +2104,9 @@ class ProposicaoForm(FileFieldCheckMixin, forms.ModelForm):
                         inst.texto_original.delete()
             self.gerar_hash(inst, receber_recibo)
 
-            return super().save(commit)
+            obj = super().save(commit)
+            self._persist_qr_token_cache(obj)
+            return obj
 
         inst.ano = timezone.now().year
         sequencia_numeracao = BaseAppConfig.attr(
@@ -2105,6 +2125,8 @@ class ProposicaoForm(FileFieldCheckMixin, forms.ModelForm):
         self.gerar_hash(inst, receber_recibo)
 
         inst.save()
+        
+        self._persist_qr_token_cache(inst)
 
         return inst
 

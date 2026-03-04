@@ -47,12 +47,104 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.cache import cache
 
 from .ai_geracao import load_preview, update_preview, render_pdf_from_preview_data
+from django.urls import reverse
 
 
 from restpki_client import PadesSignatureStarter, PadesSignatureFinisher, StandardSignaturePolicies
 
+from django.contrib.contenttypes.models import ContentType
+from django.db import transaction
 from .ai_geracao import load_preview, update_preview  # você já tem
 from .restpki_utils import get_rest_pki_client, get_security_context_id
+
+
+
+from django.core.cache import cache
+from django.http import HttpResponse
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.views import View
+from sapl.materia.models import Proposicao, MateriaLegislativa, TipoProposicao, TipoMateriaLegislativa, RegimeTramitacao
+
+_QR_TTL = 60 * 60 * 24 * 365 * 5  # 5 anos (ajuste)
+def _qr_key(token: str) -> str:
+    return f"ai_qr:{token}"
+
+
+def _qr_prop_key(pk: int) -> str:
+    return f"ai_qr:prop:{pk}"
+
+
+
+@transaction.atomic
+def criar_materia_proposicao(proposicao):
+    tipo_materia = TipoMateriaLegislativa.objects.get(
+        descricao=proposicao.tipo.descricao
+    )
+
+    # número seguro
+    last = (MateriaLegislativa.objects
+            .filter(tipo=tipo_materia, ano=proposicao.ano)
+            .order_by('numero')
+            .last())
+    numero = (last.numero + 1) if last else 1
+
+    regime = RegimeTramitacao.objects.get(descricao='Normal')
+
+    materia = MateriaLegislativa.objects.create(
+        tipo=tipo_materia,
+        ano=proposicao.ano,
+        numero=numero,
+        data_apresentacao=timezone.now(),
+        regime_tramitacao=regime,
+        em_tramitacao=True,
+        ementa=proposicao.descricao,
+        texto_original=proposicao.texto_original
+    )
+
+    # 🔥 AQUI É O VÍNCULO (Proposicao → Materia)
+    proposicao.content_type = ContentType.objects.get_for_model(MateriaLegislativa)
+    proposicao.object_id = materia.pk
+    proposicao.data_recebimento = timezone.now()
+    proposicao.status = 'I'  # incorporada
+
+    update_fields = ['content_type', 'object_id', 'data_recebimento', 'status']
+
+    # se existir campo FK materia na Proposicao, já seta também (sem quebrar)
+    if hasattr(proposicao, 'materia_id'):
+        proposicao.materia = materia
+        update_fields.append('materia')
+
+    proposicao.save(update_fields=update_fields)
+    
+    token = cache.get(_qr_prop_key(proposicao.pk))
+    if token:
+        cache.set(_qr_key(token), {"proposicao_pk": proposicao.pk, "materia_pk": materia.pk}, _QR_TTL)
+
+    return materia
+
+class PublicQrResolveView(View):
+    authentication_classes = []
+    permission_classes = []
+
+    def get(self, request, token, *args, **kwargs):
+        data = cache.get(_qr_key(token)) or {}
+
+        materia_pk = data.get("materia_pk")
+        if materia_pk:
+            return redirect(reverse("sapl.materia:materialegislativa_detail", kwargs={"pk": materia_pk}))
+
+        proposicao_pk = data.get("proposicao_pk")
+        if proposicao_pk:
+            # ainda não incorporou: página simples
+            return HttpResponse(
+                "<h3>Proposição ainda não incorporada.</h3>"
+                "<p>Quando virar Matéria Legislativa, este QR vai abrir direto a Matéria.</p>",
+                content_type="text/html; charset=utf-8",
+                status=200,
+            )
+
+        return HttpResponse("QR inválido ou expirado.", status=404, content_type="text/plain; charset=utf-8")
 
 _ICP_TTL = 10 * 60  # 10 min
 
@@ -486,6 +578,11 @@ class GerarDocumentoIAView(LoginRequiredMixin, View):
             user_text = "\n\n".join(parts)
 
             user_scope = str(getattr(request.user, "pk", "") or request.user.get_username() or "user")
+            
+            qr_token = uuid.uuid4().hex
+            public_url = request.build_absolute_uri(
+                reverse("sapl.materia:ai_qr_resolve", kwargs={"token": qr_token})
+            )
 
             preview = gerar_preview_por_workflow(
                 user_scope=user_scope,
@@ -494,6 +591,7 @@ class GerarDocumentoIAView(LoginRequiredMixin, View):
                 titulo_doc=titulo_doc,
                 autor_nome=autor_nome,
                 data_doc=data_ap,
+                public_url=public_url,   # <<< NOVO
             )
 
             preview_id = save_preview({
@@ -507,11 +605,18 @@ class GerarDocumentoIAView(LoginRequiredMixin, View):
                 "autor_nome": autor_nome,
                 "autor_id": autor_id,  # opcional (pra auditoria)
                 "data_doc": data_ap.isoformat(),
+                
+                "qr_token": qr_token,
+                "public_url": public_url,
             })
 
             return JsonResponse({
                 "ok": True,
                 "preview_id": preview_id,
+                
+                "qr_token": qr_token,          # <<< NOVO
+                "public_url": public_url,      # <<< NOVO
+                
                 "preview_url": f"/materia/gerar-documento-ia/preview/{preview_id}.pdf",
                 "transcript": transcript,
                 "fundamentacao_legal": preview.get("fundamentacao_legal") or "",

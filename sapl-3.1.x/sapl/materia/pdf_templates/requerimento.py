@@ -12,6 +12,48 @@ from reportlab.lib.utils import ImageReader
 
 from .base import Branding, DocMeta, render_pdf_bytes, _wrap_to_width
 
+# ==== QR helpers (mesmo padrão do outro arquivo) ====
+from reportlab.graphics.barcode import qr as rl_qr
+from reportlab.graphics.shapes import Drawing
+from reportlab.graphics import renderPDF
+
+
+def draw_qr(
+    c,
+    value: str,
+    x: float,
+    y: float,
+    qr_cm: float = 1.35,
+    quiet_cm: float = 0.14,
+    fg: str = "#111827",
+):
+    """
+    qr_cm: tamanho do QR “útil”
+    quiet_cm: margem branca em volta (quiet zone)
+    """
+    qr_inner = qr_cm * cm
+    total = (qr_cm + 2 * quiet_cm) * cm
+
+    widget = rl_qr.QrCodeWidget(value)
+    fgcol = colors.HexColor(fg)
+
+    # cores
+    widget.barFillColor = fgcol
+    # NÃO usar None aqui (ReportLab dá erro). Faz stroke = fill e width 0.
+    widget.barStrokeColor = fgcol
+    widget.barStrokeWidth = 0
+
+    bounds = widget.getBounds()
+    bw = bounds[2] - bounds[0]
+    bh = bounds[3] - bounds[1]
+    scale = qr_inner / max(bw, bh)
+
+    # desloca pelo quiet zone pra ter “margem branca”
+    d = Drawing(total, total, transform=[scale, 0, 0, scale, quiet_cm * cm, quiet_cm * cm])
+    d.add(widget)
+
+    renderPDF.draw(d, c, x, y)
+
 
 def draw_header_footer(c: canvas.Canvas, meta: DocMeta, branding: Branding):
     w, h = A4
@@ -41,6 +83,73 @@ def draw_header_footer(c: canvas.Canvas, meta: DocMeta, branding: Branding):
 
     c.setFont("Helvetica", 9)
     c.drawString(x_text, h - 2.1 * cm, "Secretaria Legislativa")
+
+    # ===== QR único e clean (topo direito) — mesmo padrão do outro arquivo =====
+    if getattr(meta, "public_url", None):
+        # 1) TAMANHO do QR (aumenta/diminui aqui)
+        qr_cm = 1.75  # <-- mexa aqui
+
+        # 2) Quiet zone (margem branca “dentro” do QR)
+        quiet_cm = 0.06  # <-- mexa aqui
+
+        # 3) Padding do card (margem entre QR e borda do card)
+        pad_cm = 0.08  # <-- mexa aqui
+
+        # 4) Altura reservada pro label
+        label_cm = 0.20  # <-- mexa aqui
+
+        # 5) Sobe/Desce o QR DENTRO do card
+        qr_lift_cm = 0.12  # <-- mexa aqui (positivo sobe)
+
+        # tamanho total do desenho do QR (inclui quiet zone)
+        qr_total_cm = qr_cm + 2 * quiet_cm
+        qr_total = qr_total_cm * cm
+
+        # tamanho do card (inclui: padding + QR total + label)
+        box_w = (qr_total_cm + 2 * pad_cm) * cm
+        box_h = (qr_total_cm + 2 * pad_cm + label_cm) * cm
+
+        # posição do card no topo direito
+        box_x = (w - right) - box_w
+        box_y = h - 3.02 * cm  # <-- mexa aqui pra subir/descer o CARD inteiro
+
+        c.saveState()
+
+        # card
+        c.setFillColor(colors.white)
+        c.setStrokeColor(colors.HexColor("#E5E7EB"))
+        c.setLineWidth(0.6)
+        c.roundRect(box_x, box_y, box_w, box_h, 0.16 * cm, stroke=1, fill=1)
+
+        # QR CENTRALIZADO no espaço acima do label
+        qr_x = box_x + (box_w - qr_total) / 2
+        qr_y = (
+            box_y
+            + label_cm * cm
+            + ((box_h - label_cm * cm) - qr_total) / 2
+            + qr_lift_cm * cm
+        )
+
+        draw_qr(
+            c,
+            meta.public_url,
+            qr_x,
+            qr_y,
+            qr_cm=qr_cm,
+            quiet_cm=quiet_cm,
+            fg="#111827"
+        )
+
+        # label
+        c.setFillColor(colors.HexColor("#6B7280"))
+        c.setFont("Helvetica", 6.2)  # <-- mexa aqui se quiser fonte maior
+        c.drawCentredString(
+            box_x + box_w / 2,
+            box_y + 0.11 * cm,  # <-- mexa aqui pra subir/descer o texto
+            "Ver Matéria"
+        )
+
+        c.restoreState()
 
     # linha
     c.setStrokeColor(colors.grey)

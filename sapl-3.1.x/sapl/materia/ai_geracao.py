@@ -79,6 +79,7 @@ def render_pdf_from_preview_data(*, preview: Dict[str, Any], signature_png: byte
         autor_nome=(preview.get("autor_nome") or signer_name or ""),
         data_doc=data_doc_dt,
         template_name="Projeto" if is_projeto else "Requerimento/Outros",
+        public_url=preview.get("public_url"),
     )
 
     corpo = (preview.get("corpo_documento") or "").strip()
@@ -420,6 +421,7 @@ def gerar_preview_por_workflow(
     titulo_doc: str,
     autor_nome: str,
     data_doc: dt.date,
+    public_url: str | None = None
 ) -> dict:
     client_secret = chatkit_create_session(user_scope=user_scope, tipo_materia=tipo_materia)
     thread_id, texto_completo = chatkit_run_thread_create(client_secret=client_secret, user_text=prompt_text)
@@ -433,6 +435,7 @@ def gerar_preview_por_workflow(
         titulo=titulo_doc,
         autor_nome=autor_nome,
         data_doc=data_doc,
+        public_url=public_url,
         template_name="Projeto" if is_projeto else "Requerimento/Outros",
     )
 

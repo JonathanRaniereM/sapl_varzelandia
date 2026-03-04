@@ -37,7 +37,7 @@ from sapl.protocoloadm.views import (
     FichaPesquisaAdmView, FichaSelecionaAdmView
 )
 from sapl.materia.views_integracao import ExportarResultadosView
-from sapl.materia.views_ai import GerarDocumentoIAView, ConfirmarDocumentoIAView, PreviewDocumentoIAView,ProposicaoNextNumeroView, AssinaturaValidarSenhaView, AssinaturaAplicarView,ICPBrasilStartView, ICPBrasilCompleteView, ICPBrasilStartView,ICPBrasilCompleteView, ICPBrasilStartView, ICPBrasilCompleteView
+from sapl.materia.views_ai import GerarDocumentoIAView, ConfirmarDocumentoIAView, PreviewDocumentoIAView,ProposicaoNextNumeroView, AssinaturaValidarSenhaView, AssinaturaAplicarView,ICPBrasilStartView, ICPBrasilCompleteView, ICPBrasilStartView,ICPBrasilCompleteView, ICPBrasilStartView, ICPBrasilCompleteView, PublicQrResolveView
 from .apps import AppConfig
 from .views_docx import DocxConvertView, DocxPreviewView, DocxConfirmView
 
@@ -219,9 +219,12 @@ urlpatterns += [
     url(r"^materia/ai/icpbrasil/start/$", ICPBrasilStartView.as_view(), name="ai_icp_start"),
     url(r"^materia/ai/icpbrasil/complete/$", ICPBrasilCompleteView.as_view(), name="ai_icp_complete"),
     
-    
-    
+     url(r"^materia/q/(?P<token>[0-9a-f]{32})/$", PublicQrResolveView.as_view(), name="ai_qr_resolve"),
 ]
+    
+    
+    
+
 
 
 urlpatterns += [
