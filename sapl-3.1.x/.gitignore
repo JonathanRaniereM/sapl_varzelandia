@@ -110,3 +110,8 @@ media/*
 !media/.gitkeep
 
 restauracoes/*
+.venv/
+*.pyc
+__pycache__/
+sapl/static/sapl/frontend/
+frontend/webpack-stats.json
