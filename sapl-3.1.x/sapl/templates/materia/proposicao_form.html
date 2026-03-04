@@ -630,7 +630,6 @@
 
 
 <script src="{% static 'vendor/signature_pad/signature_pad.umd.min.js' %}"></script>
-<script>
 
 <script id="pdfjs-loader">
 (function(){
@@ -657,6 +656,8 @@
   }).catch(err => { console.warn(err); return null; });
 })();
 </script>
+
+<script>
 (function(){
   // ========= config =========
   const ENDPOINT_GERAR = "/materia/gerar-documento-ia";          // ajuste se necessário
