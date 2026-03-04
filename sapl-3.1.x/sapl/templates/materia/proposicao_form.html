@@ -8,6 +8,50 @@
    ========================= #}
 {% block extra_msg %}
 <style>
+
+    /* ===== Preview expandido e limpo ===== */
+  .ai-preview-frame{
+    height: 70vh; /* era 58vh no iframe; no tablet precisa mais */
+  }
+
+  .ai-pdfjs-wrap{
+    height: 100%;
+    overflow: auto;
+    background: #fff;
+    padding: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ai-pdfjs-page{
+    padding: 10px;
+  }
+
+  .ai-pdfjs-canvas{
+    display:block;
+    width: 100%;
+    height: auto;
+    margin: 0 auto 14px auto;
+    box-shadow: 0 10px 25px rgba(0,0,0,.10);
+    border-radius: 10px;
+  }
+
+  /* ===== Modal mais “full” no tablet ===== */
+  @media (max-width: 1024px){
+    .modal-dialog.modal-lg{
+      max-width: 96vw;
+      margin: 8px auto;
+    }
+    .ai-preview-frame{
+      height: 78vh;
+    }
+  }
+
+  /* ===== Tablet: mata long-press/copy/paste no mic ===== */
+  .ai-mic-btn{
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
   .ai-gen-card{
     border: 1px solid rgba(0,0,0,.08);
     border-radius: 14px;
@@ -276,7 +320,18 @@
           </div>
 
           <div class="ai-preview-frame">
-            <iframe id="aiPdfFrame" title="Prévia do PDF"></iframe>
+            <!-- Android/Tablet: PDF.js -->
+            <div id="aiPdfJsWrap" class="ai-pdfjs-wrap" style="display:none;"></div>
+
+            <!-- Desktop: iframe -->
+            <iframe id="aiPdfFrame" title="Prévia do PDF" style="display:block;"></iframe>
+
+            <!-- Fallback: botão abrir -->
+            <div id="aiPdfFallback" style="display:none; padding:10px; text-align:center;">
+              <a id="aiPdfOpenLink" class="btn btn-primary" target="_blank" rel="noopener">
+                Abrir PDF
+              </a>
+            </div>
           </div>
 
           <div style="margin-top:10px; font-size:13px; opacity:.8;">
@@ -576,6 +631,32 @@
 
 <script src="{% static 'vendor/signature_pad/signature_pad.umd.min.js' %}"></script>
 <script>
+
+<script id="pdfjs-loader">
+(function(){
+  if (window.__pdfjsReady) return;
+
+  const src = "{% static 'vendor/pdfjs/pdf.min.js' %}";
+  const worker = "{% static 'vendor/pdfjs/pdf.worker.min.js' %}";
+
+  window.__pdfjsReady = new Promise((resolve, reject)=>{
+    if (window.pdfjsLib) {
+      try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = worker; } catch(e){}
+      return resolve(window.pdfjsLib);
+    }
+
+    const s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    s.onload = ()=>{
+      try { window.pdfjsLib.GlobalWorkerOptions.workerSrc = worker; } catch(e){}
+      resolve(window.pdfjsLib);
+    };
+    s.onerror = ()=> reject(new Error("Falha ao carregar PDF.js (local)"));
+    document.head.appendChild(s);
+  }).catch(err => { console.warn(err); return null; });
+})();
+</script>
 (function(){
   // ========= config =========
   const ENDPOINT_GERAR = "/materia/gerar-documento-ia";          // ajuste se necessário
@@ -599,6 +680,114 @@
     return '';
   }
   const el = (id)=>document.getElementById(id);
+
+  let pdfRenderToken = 0;
+
+  function isCoarseTouch(){
+    const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    return coarse;
+  }
+
+  function isAndroid(){
+    return /Android/i.test(navigator.userAgent || "");
+  }
+
+  function usePdfJsPreview(){
+    // Android + touch: usa PDF.js
+    return isAndroid() && isCoarseTouch();
+  }
+
+  function clearPdfPreview(){
+    pdfRenderToken++;
+    const wrap = el("aiPdfJsWrap");
+    if (wrap){
+      wrap.innerHTML = "";
+      wrap.style.display = "none";
+    }
+    const frame = el("aiPdfFrame");
+    if (frame) frame.style.display = "none";
+
+    const fb = el("aiPdfFallback");
+    if (fb) fb.style.display = "none";
+  }
+
+  async function renderPdfAllPages(blob){
+    const token = ++pdfRenderToken;
+
+    const pdfjs = await window.__pdfjsReady;
+    if (!pdfjs) return false;
+
+    const wrap = el("aiPdfJsWrap");
+    if (!wrap) return false;
+
+    wrap.style.display = "block";
+    wrap.innerHTML = "";
+
+    // garante layout calculado (largura real do modal)
+    await new Promise(r => requestAnimationFrame(r));
+    await new Promise(r => requestAnimationFrame(r));
+
+    const ab = await blob.arrayBuffer();
+    if (token !== pdfRenderToken) return true;
+
+    const pdf = await pdfjs.getDocument({ data: new Uint8Array(ab) }).promise;
+    if (token !== pdfRenderToken) return true;
+
+    const rect = wrap.getBoundingClientRect();
+    const targetCssWidth = Math.max(320, Math.floor(rect.width));
+
+    // DPR alto, mas sem explodir memória no tablet
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    // render progressivo página a página
+    for (let p=1; p<=pdf.numPages; p++){
+      if (token !== pdfRenderToken) return true;
+
+      const page = await pdf.getPage(p);
+      const viewport1 = page.getViewport({ scale: 1 });
+      const scaleCss = targetCssWidth / viewport1.width;
+      const viewport = page.getViewport({ scale: scaleCss });
+
+      const holder = document.createElement("div");
+      holder.className = "ai-pdfjs-page";
+      wrap.appendChild(holder);
+
+      const canvas = document.createElement("canvas");
+      canvas.className = "ai-pdfjs-canvas";
+      holder.appendChild(canvas);
+
+      canvas.style.width = `${Math.floor(viewport.width)}px`;
+      canvas.style.height = `${Math.floor(viewport.height)}px`;
+
+      canvas.width = Math.floor(viewport.width * dpr);
+      canvas.height = Math.floor(viewport.height * dpr);
+
+      const ctx = canvas.getContext("2d");
+      const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null;
+
+      await page.render({ canvasContext: ctx, viewport, transform }).promise;
+    }
+
+    return true;
+  }
+
+  async function showPdfPreview({ pdfBlob, previewUrlForOpen }){
+    clearPdfPreview();
+
+    const openLink = el("aiPdfOpenLink");
+    if (openLink) openLink.href = previewUrlForOpen || "#";
+
+    if (usePdfJsPreview()){
+      const ok = await renderPdfAllPages(pdfBlob);
+      if (!ok){
+        el("aiPdfFallback").style.display = "block";
+      }
+    } else {
+      // desktop: iframe com blobURL
+      el("aiPdfFrame").style.display = "block";
+      el("aiPdfFrame").src = pdfBlobUrl; // você já cria pdfBlobUrl hoje
+    }
+  }
 
   function byName(name){ return document.querySelector(`[name="${name}"]`); }
   function getSelectedTextByName(name){
@@ -1004,10 +1193,22 @@
     const wrap = el("aiPreviewWrap");
     const aud = el("aiAudioPreview");
     if (!wrap || !aud) return;
-    wrap.style.display = "block";
-    if (audioPreviewUrl){ try{ URL.revokeObjectURL(audioPreviewUrl); }catch(e){} }
+
+    // para o anterior e zera
+    try { aud.pause(); } catch(e){}
+    aud.removeAttribute("src");
+    aud.load();
+
+    // revoga URL antiga
+    if (audioPreviewUrl){
+      try { URL.revokeObjectURL(audioPreviewUrl); } catch(e){}
+    }
+
     audioPreviewUrl = URL.createObjectURL(blob);
     aud.src = audioPreviewUrl;
+    aud.load();
+
+    wrap.style.display = "block";
   }
 
   function isProbablySecureContext(){
@@ -1015,6 +1216,8 @@
   }
 
   async function startRecording(){
+    audioChunks = [];
+    audioBlob = null; // importante: não reaproveitar blob antigo
     if (!isProbablySecureContext()){
       showError("Microfone só funciona em HTTPS (ou localhost). Abra pelo domínio com SSL.");
       return;
@@ -1263,11 +1466,19 @@ async function ensureNumeroAno(){
       // preview via blob url
       const dataUrl = "data:application/pdf;base64," + data.pdf_base64;
       pdfBlob = await (await fetch(dataUrl)).blob();
+
+      if (pdfBlobUrl){
+        try { URL.revokeObjectURL(pdfBlobUrl); } catch(e){}
+      }
       pdfBlobUrl = URL.createObjectURL(pdfBlob);
-      el('aiPdfFrame').src = pdfBlobUrl;
 
       stopLoading();
       goStep("preview");
+
+      // URL pra "Abrir PDF"
+      const previewUrlForOpen = (data.preview_url ? (data.preview_url + (data.preview_url.includes("?") ? "&" : "?") + "v=" + Date.now()) : pdfBlobUrl);
+
+      await showPdfPreview({ pdfBlob, previewUrlForOpen });
 
     }catch(err){
       stopLoading();
@@ -1360,10 +1571,25 @@ async function ensureNumeroAno(){
       el('aiPrompt').value = '';
 
       audioBlob = null;
+
       const wrap = el("aiPreviewWrap");
-      const aud = el("aiAudioPreview");
       if (wrap) wrap.style.display = "none";
-      if (aud) aud.src = "";
+
+      // ✅ limpa o player direito (para não “segurar” o áudio antigo)
+      try {
+        const aud = el("aiAudioPreview");
+        if (aud) {
+          aud.pause();
+          aud.removeAttribute("src");
+          aud.load();
+        }
+      } catch(e){}
+
+      // ✅ revoga URL antiga (não vaza memória / não reaproveita áudio velho)
+      if (audioPreviewUrl){
+        try { URL.revokeObjectURL(audioPreviewUrl); } catch(e){}
+        audioPreviewUrl = null;
+      }
 
       clearWave();
       el("aiRecTime").textContent = "00:00";
@@ -1648,19 +1874,36 @@ async function ensureNumeroAno(){
     // mic: segurar para gravar / soltar para parar
     const mic = el("aiMicBtn");
     if (mic){
-      mic.addEventListener("pointerdown", (e)=>{
-        e.preventDefault();
-        mic.setPointerCapture?.(e.pointerId);
-        startRecording();
-      });
-      mic.addEventListener("pointerup", (e)=>{
-        e.preventDefault();
-        stopRecording();
-      });
-      mic.addEventListener("pointercancel", stopRecording);
-      mic.addEventListener("lostpointercapture", stopRecording);
-    }
+      // mata menu de contexto (segurar)
+      mic.addEventListener("contextmenu", (e)=>{ e.preventDefault(); });
 
+      if (usePdfJsPreview()) {
+        // Tablet/Android: toque = alterna gravação
+        mic.addEventListener("click", async (e)=>{
+          e.preventDefault();
+          if (!mediaRecorder || mediaRecorder.state !== "recording"){
+            await startRecording();
+          } else {
+            stopRecording();
+          }
+        });
+      } else {
+        // Desktop/mobile normal: segurar
+        mic.addEventListener("pointerdown", (e)=>{
+          e.preventDefault();
+          mic.setPointerCapture?.(e.pointerId);
+          startRecording();
+        }, { passive:false });
+
+        mic.addEventListener("pointerup", (e)=>{
+          e.preventDefault();
+          stopRecording();
+        }, { passive:false });
+
+        mic.addEventListener("pointercancel", stopRecording);
+        mic.addEventListener("lostpointercapture", stopRecording);
+      }
+    }
     // mudança do tipo da proposição: força recalcular numero/ano
     const selTipoProp = byName("tipo");
     if (selTipoProp){
