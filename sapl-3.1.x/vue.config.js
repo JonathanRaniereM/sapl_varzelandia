@@ -1,4 +1,4 @@
-const HOST_NAME = '172.20.10.9'
+const HOST_NAME = 'localhost'
 const dotenv = require('dotenv')
 
 const path = require('path')

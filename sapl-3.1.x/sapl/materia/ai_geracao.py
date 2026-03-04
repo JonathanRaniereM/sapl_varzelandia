@@ -6,6 +6,7 @@ import json
 import re
 import textwrap
 import uuid
+import datetime as dt
 from typing import Optional, Tuple, Dict, Any
 
 import requests
@@ -25,6 +26,7 @@ PREVIEW_TTL_SECONDS = 15 * 60  # 15 min
 
 class AIError(RuntimeError):
     pass
+
 
 
 def _require_env():
@@ -50,6 +52,52 @@ def load_preview(preview_id: str) -> Optional[Dict[str, Any]]:
 
 def delete_preview(preview_id: str) -> None:
     cache.delete(_cache_key(preview_id))
+    
+def update_preview(preview_id: str, preview: Dict[str, Any]) -> None:
+    cache.set(_cache_key(preview_id), preview, PREVIEW_TTL_SECONDS)
+    
+def render_pdf_from_preview_data(*, preview: Dict[str, Any], signature_png: bytes, signer_name: str = "") -> bytes:
+    # decide template
+    tipo_materia = (preview.get("tipo_materia") or preview.get("tipo_materia_label") or "").strip()
+    if not tipo_materia:
+        # fallback: título "X nº N de A"
+        titulo = (preview.get("titulo_doc") or "").strip()
+        tipo_materia = titulo.split(" nº ")[0].strip() if " nº " in titulo else "Documento"
+
+    is_projeto = "projeto" in tipo_materia.lower()
+
+    branding = _branding_from_sapl_db()
+
+    data_doc = preview.get("data_doc") or dt.date.today().isoformat()
+    try:
+        data_doc_dt = dt.date.fromisoformat(str(data_doc))
+    except Exception:
+        data_doc_dt = dt.date.today()
+
+    meta = DocMeta(
+        titulo=(preview.get("titulo_doc") or "Documento"),
+        autor_nome=(preview.get("autor_nome") or signer_name or ""),
+        data_doc=data_doc_dt,
+        template_name="Projeto" if is_projeto else "Requerimento/Outros",
+    )
+
+    corpo = (preview.get("corpo_documento") or "").strip()
+
+    sig = {
+        "png_bytes": signature_png,
+        "signer_name": (signer_name or preview.get("autor_nome") or "").strip(),
+    }
+
+    pdf_bytes = (
+        tpl_projeto.render(meta, branding, corpo, signature=sig)
+        if is_projeto
+        else tpl_requerimento.render(meta, branding, corpo, signature=sig)
+    )
+
+    if not pdf_bytes.startswith(b"%PDF"):
+        raise AIError("PDF assinado inválido (não começa com %PDF).")
+
+    return pdf_bytes
 
 
 def transcrever_audio_openai(file_obj) -> str:
@@ -234,12 +282,31 @@ _RE_HEADER_TRASH = re.compile(
     re.MULTILINE
 )
 
+_RE_MD = re.compile(r"(\*\*|__|`{1,3})")
+_RE_RULE = re.compile(r"(?m)^\s*---+\s*$")
+
+# NOVOS
+_RE_MD_HEAD = re.compile(r"(?m)^\s*#{1,6}\s*")                 # remove ### no começo da linha
+_RE_SECNUM = re.compile(r"(?m)^\s*\d+(?:\.\d+)*\)\s*")         # remove 4.1) / 4.2) etc
+
 def sanitize_body_text(txt: str) -> str:
     txt = (txt or "").replace("\r\n", "\n").replace("\r", "\n")
+
+    # remove separadores e markdown
     txt = _RE_RULE.sub("", txt)
-    txt = _RE_MD.sub("", txt)                 # tira ** __ ``
-    txt = _RE_HEADER_TRASH.sub("", txt)       # tira “Autor/Data/Ementa/Corpo do Projeto”
-    # remove múltiplas linhas vazias
+    txt = _RE_MD.sub("", txt)
+    txt = _RE_MD_HEAD.sub("", txt)
+    txt = _RE_SECNUM.sub("", txt)
+
+    # limpa labels ruins (vira algo apresentável)
+    txt = re.sub(r"(?im)\bcorpo\s+do\s+documento\b\s*:?\s*", "CORPO: ", txt)
+    txt = re.sub(r"(?im)^\s*justificativa\b\s*:?\s*", "JUSTIFICATIVA: ", txt)
+
+    # remove lixo de header (que o agente às vezes repete)
+    txt = re.sub(r"(?im)^\s*p[áa]gina\s+\d+\s+de\s+\d+\s*$", "", txt)
+    txt = re.sub(r"(?im)^\s*data:\s*\d{2}/\d{2}/\d{4}\s*$", "", txt)
+
+    # compacta vazios
     txt = re.sub(r"\n{3,}", "\n\n", txt).strip()
     return txt
 

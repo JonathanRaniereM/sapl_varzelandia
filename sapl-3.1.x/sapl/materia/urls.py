@@ -37,8 +37,9 @@ from sapl.protocoloadm.views import (
     FichaPesquisaAdmView, FichaSelecionaAdmView
 )
 from sapl.materia.views_integracao import ExportarResultadosView
-from sapl.materia.views_ai import GerarDocumentoIAView, ConfirmarDocumentoIAView, PreviewDocumentoIAView
+from sapl.materia.views_ai import GerarDocumentoIAView, ConfirmarDocumentoIAView, PreviewDocumentoIAView,ProposicaoNextNumeroView, AssinaturaValidarSenhaView, AssinaturaAplicarView,ICPBrasilStartView, ICPBrasilCompleteView, ICPBrasilStartView,ICPBrasilCompleteView, ICPBrasilStartView, ICPBrasilCompleteView
 from .apps import AppConfig
+from .views_docx import DocxConvertView, DocxPreviewView, DocxConfirmView
 
 app_name = AppConfig.name
 
@@ -203,6 +204,28 @@ urlpatterns += [
 
 urlpatterns += [
     url(r"^materia/gerar-documento-ia$", GerarDocumentoIAView.as_view(), name="gerar_documento_ia"),
+    
+    url(r"^materia/ai/proposicao/next-numero/$", 
+        ProposicaoNextNumeroView.as_view(), 
+        name="ai_proposicao_next_numero"
+    ),
     url(r"^materia/gerar-documento-ia/confirmar$", ConfirmarDocumentoIAView.as_view(), name="confirmar_documento_ia"),
     url(r"^materia/gerar-documento-ia/preview/(?P<preview_id>[0-9a-f-]+)\.pdf$", PreviewDocumentoIAView.as_view(), name="preview_documento_ia"),
+    
+     url(r"^materia/ai/assinatura/validar-senha/$", AssinaturaValidarSenhaView.as_view(), name="ai_assinatura_validar_senha"),
+    url(r"^materia/ai/assinatura/aplicar/$", AssinaturaAplicarView.as_view(), name="ai_assinatura_aplicar"),
+
+    # ICP-Brasil (stub)
+    url(r"^materia/ai/icpbrasil/start/$", ICPBrasilStartView.as_view(), name="ai_icp_start"),
+    url(r"^materia/ai/icpbrasil/complete/$", ICPBrasilCompleteView.as_view(), name="ai_icp_complete"),
+    
+    
+    
+]
+
+
+urlpatterns += [
+    url(r"^materia/docx/convert/$", DocxConvertView.as_view(), name="docx_convert"),
+    url(r"^materia/docx/preview/(?P<preview_id>[0-9a-f-]+)/$", DocxPreviewView.as_view(), name="docx_preview"),
+    url(r"^materia/docx/confirm/$", DocxConfirmView.as_view(), name="docx_confirm"),
 ]

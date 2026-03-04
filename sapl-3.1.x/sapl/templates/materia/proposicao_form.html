@@ -1,9 +1,10 @@
 {% extends "crud/form.html" %}
 {% load i18n %}
 {% load crispy_forms_tags %}
+{% load static %}  {# NOVO #}
 
 {# =========================
-   Modal + estilos (IA) - igual ao da Matéria
+   Modal + estilos (IA) - Proposição
    ========================= #}
 {% block extra_msg %}
 <style>
@@ -22,11 +23,7 @@
     gap:10px;
     margin-bottom: 4px;
   }
-  .ai-gen-sub{
-    opacity:.75;
-    font-size: 13px;
-    margin-bottom: 10px;
-  }
+  .ai-gen-sub{ opacity:.75; font-size: 13px; margin-bottom: 10px; }
   .ai-gen-btn{
     border-radius: 999px;
     padding: 10px 16px;
@@ -35,9 +32,7 @@
   }
   .ai-gen-btn i{ margin-right: 8px; }
 
-  .ai-modal-header{
-    display:flex; align-items:center; gap:10px;
-  }
+  .ai-modal-header{ display:flex; align-items:center; gap:10px; }
   .ai-pill{
     font-size: 12px;
     padding: 3px 10px;
@@ -52,12 +47,8 @@
     background: #fff;
     box-shadow: 0 18px 35px rgba(0,0,0,.12);
   }
-  .ai-preview-frame iframe{
-    width: 100%;
-    height: 58vh;
-    border: 0;
-    display:block;
-  }
+  .ai-preview-frame iframe{ width: 100%; height: 58vh; border: 0; display:block; }
+
   .ai-btn-approve{
     border-radius: 999px;
     font-weight: 800;
@@ -77,11 +68,7 @@
     background: rgba(0,0,0,.02);
   }
 
-  .ai-mic-row{
-    display:flex;
-    align-items:center;
-    gap: 14px;
-  }
+  .ai-mic-row{ display:flex; align-items:center; gap: 14px; }
   .ai-mic-btn{
     width: 62px;
     height: 62px;
@@ -99,10 +86,7 @@
     user-select:none;
     touch-action: none;
   }
-  .ai-mic-btn.is-rec{
-    background: #dc3545;
-    box-shadow: 0 12px 25px rgba(220,53,69,.22);
-  }
+  .ai-mic-btn.is-rec{ background: #dc3545; box-shadow: 0 12px 25px rgba(220,53,69,.22); }
   .ai-mic-btn.is-rec::after{
     content:"";
     position:absolute;
@@ -111,17 +95,9 @@
     border: 2px solid rgba(220,53,69,.35);
     animation: aiPulse 1.2s ease-in-out infinite;
   }
-  @keyframes aiPulse{
-    0% { transform: scale(.92); opacity: .85; }
-    100% { transform: scale(1.10); opacity: 0; }
-  }
+  @keyframes aiPulse{ 0% { transform: scale(.92); opacity: .85; } 100% { transform: scale(1.10); opacity: 0; } }
 
-  .ai-wave{
-    width: 100%;
-    height: 70px;
-    border-radius: 12px;
-    background: rgba(0,0,0,.04);
-  }
+  .ai-wave{ width: 100%; height: 70px; border-radius: 12px; background: rgba(0,0,0,.04); }
 
   .ai-rec-meta{
     display:flex;
@@ -159,7 +135,6 @@
     margin-right: 10px;
   }
   @keyframes aiSpin{ to{ transform: rotate(360deg);} }
-
   .ai-fade{ transition: opacity .25s ease; }
 
   .ai-legal-btn{
@@ -183,11 +158,7 @@
     line-height: 1.45;
     color: rgba(0,0,0,.85);
   }
-  .ai-legal-hr{
-    height: 1px;
-    background: rgba(0,0,0,.08);
-    margin: 10px 0;
-  }
+  .ai-legal-hr{ height: 1px; background: rgba(0,0,0,.08); margin: 10px 0; }
   .ai-legal-badge{
     display:inline-block;
     padding: 2px 8px;
@@ -207,7 +178,7 @@
       <span class="ai-pill">beta</span>
     </div>
     <div class="ai-gen-sub">
-      Grave um áudio (estilo WhatsApp) ou descreva em poucas palavras — eu gero a minuta e anexo no “Texto Original”.
+      Grave um áudio (estilo WhatsApp) ou descreva em poucas palavras — eu gero o texto e anexo no “Texto Original”.
     </div>
     <button type="button" class="btn btn-primary ai-gen-btn" id="btn-abrir-gerar-ia">
       <i class="fa fa-bolt"></i> Gerar
@@ -224,7 +195,7 @@
           <i class="fa fa-microphone"></i>
           <div>
             <h5 class="modal-title" id="modalGerarMateriaIALabel" style="margin:0;">Gerar Documento da Proposição</h5>
-            <div style="font-size:12px; opacity:.75;">Resumo + tipo/ano/número (auto) → PDF de prévia → aprovar e anexar.</div>
+            <div style="font-size:12px; opacity:.75;">Resumo/Áudio → numeração automática → PDF prévia → aprovar e anexar.</div>
           </div>
         </div>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -275,6 +246,20 @@
             <div id="aiError" class="alert alert-danger" style="display:none; margin-top:12px;"></div>
           </div>
         </div>
+
+
+        <!-- NOVO: ações de assinatura -->
+      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:flex-end;">
+        <button type="button" class="btn btn-outline-primary ai-legal-btn" id="aiSignBtn" disabled>
+          <i class="fa fa-pencil"></i> Assinar
+        </button>
+
+        <button type="button" class="btn btn-outline-success ai-legal-btn" id="aiSignIcpBtn" disabled>
+          <i class="fa fa-certificate"></i> Assinar com ICP-Brasil
+        </button>
+
+        <span class="ai-pill" id="aiSignState" style="display:none;">assinado</span>
+      </div>
 
         <div id="aiStepPreview" style="display:none;">
           <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; margin-bottom:10px;">
@@ -353,11 +338,182 @@
     </div>
   </div>
 </div>
+
+
+<!-- NOVO: Modal senha para liberar assinatura padrão -->
+<div class="modal fade" id="modalSenhaAssinatura" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+    <div class="modal-content" style="border-radius:16px; overflow:hidden;">
+      <div class="modal-header">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <i class="fa fa-lock"></i>
+          <div>
+            <h5 style="margin:0; font-weight:900;">Confirmar senha</h5>
+            <div style="font-size:12px; opacity:.75;">Segurança básica: sem senha, sem rabisco.</div>
+          </div>
+        </div>
+        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group" style="margin-bottom:10px;">
+          <label style="font-weight:800;">Senha do usuário logado</label>
+          <input type="password" class="form-control" id="sigPasswordInput" autocomplete="current-password" />
+          <small style="opacity:.75;">Valida e libera assinatura por alguns minutos.</small>
+        </div>
+        <div id="sigPassError" class="alert alert-danger" style="display:none; margin:0;"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-dismiss="modal">Cancelar</button>
+        <button class="btn btn-primary" id="sigPassConfirmBtn">
+          <i class="fa fa-check"></i> Validar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- NOVO: Modal assinatura padrão (desenhar / grafia pronta) -->
+<div class="modal fade" id="modalAssinaturaPad" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-content" style="border-radius:18px; overflow:hidden;">
+      <div class="modal-header" style="background: linear-gradient(180deg, rgba(0,123,255,.12), rgba(0,0,0,0));">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <i class="fa fa-pencil"></i>
+          <div>
+            <h5 style="margin:0; font-weight:900;">Assinatura do sistema</h5>
+            <div style="font-size:12px; opacity:.75;">Desenhe ou escolha uma grafia. Vai acima da linha de assinatura no PDF.</div>
+          </div>
+        </div>
+        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-group">
+          <label style="font-weight:800;">Nome do autor (usado na assinatura digitada)</label>
+          <input type="text" class="form-control" id="sigNomeInput" placeholder="Nome do autor" />
+          <small style="opacity:.75;">Se o autor só é resolvido no back, eu já preencho quando o preview for gerado.</small>
+        </div>
+
+        <ul class="nav nav-tabs" role="tablist" style="margin-bottom:12px;">
+          <li class="nav-item">
+            <a class="nav-link active" data-toggle="tab" href="#tabSigDraw" role="tab"><i class="fa fa-hand-paper-o"></i> Desenhar</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" data-toggle="tab" href="#tabSigType" role="tab"><i class="fa fa-font"></i> Grafia pronta</a>
+          </li>
+        </ul>
+
+        <div class="tab-content">
+          <!-- desenhar -->
+          <div class="tab-pane fade show active" id="tabSigDraw" role="tabpanel">
+            <div style="border:1px solid rgba(0,0,0,.10); border-radius:14px; overflow:hidden;">
+              <canvas id="sigPadCanvas" style="width:100%; height:220px; display:block; background:#fff; touch-action:none;"></canvas>
+            </div>
+            <div style="margin-top:10px; display:flex; gap:10px; justify-content:flex-end;">
+              <button class="btn btn-outline-dark" type="button" id="sigClearBtn"><i class="fa fa-eraser"></i> Limpar</button>
+            </div>
+          </div>
+
+          <!-- digitada -->
+          <div class="tab-pane fade" id="tabSigType" role="tabpanel">
+            <div class="form-row">
+              <div class="form-group col-md-8">
+                <label style="font-weight:800;">Texto da assinatura</label>
+                <input type="text" class="form-control" id="sigTypeText" placeholder="Ex.: Fulano de Tal" />
+              </div>
+              <div class="form-group col-md-4">
+                <label style="font-weight:800;">Grafia</label>
+                <select class="form-control" id="sigTypeFont">
+                  <option value="cursive">Cursiva</option>
+                  <option value="serif">Serifa</option>
+                  <option value="sans">Sem serifa</option>
+                </select>
+              </div>
+            </div>
+
+            <div style="border:1px solid rgba(0,0,0,.10); border-radius:14px; overflow:hidden;">
+              <canvas id="sigTypeCanvas" style="width:100%; height:220px; display:block; background:#fff;"></canvas>
+            </div>
+
+            <div style="margin-top:10px; display:flex; gap:10px; justify-content:flex-end;">
+              <button class="btn btn-outline-dark" type="button" id="sigTypeRenderBtn"><i class="fa fa-refresh"></i> Atualizar</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="sigApplyError" class="alert alert-danger" style="display:none; margin-top:12px;"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-dismiss="modal">Cancelar</button>
+        <button class="btn btn-primary" id="sigApplyBtn">
+          <i class="fa fa-check"></i> Aplicar no PDF
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- NOVO: Modal ICP-Brasil -->
+<div class="modal fade" id="modalAssinarICPBrasil" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-content" style="border-radius:18px; overflow:hidden;">
+      <div class="modal-header" style="background: linear-gradient(180deg, rgba(40,167,69,.12), rgba(0,0,0,0));">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <i class="fa fa-certificate"></i>
+          <div>
+            <h5 style="margin:0; font-weight:900;">Assinar com ICP-Brasil</h5>
+            <div style="font-size:12px; opacity:.75;">Token A3, A1 no computador ou certificado em nuvem (via provedor).</div>
+          </div>
+        </div>
+        <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+      </div>
+
+      <div class="modal-body">
+
+
+        <div class="ai-legal-box">
+          <div style="font-weight:900; margin-bottom:6px;">Status</div>
+          <div id="icpStatus" style="opacity:.85;">Verificando…</div>
+          <div class="ai-legal-hr"></div>
+
+          <div class="form-group">
+            <label style="font-weight:900;">Certificado</label>
+            <select class="form-control" id="icpCertSelect"></select>
+            <small style="opacity:.75;">Se estiver vazio, instale/atualize o Web PKI e clique em “Recarregar”.</small>
+          </div>
+
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-outline-secondary" type="button" id="icpRefreshBtn">
+              <i class="fa fa-refresh"></i> Recarregar
+            </button>
+
+            <button class="btn btn-success" type="button" id="icpSignNowBtn">
+              <i class="fa fa-certificate"></i> Assinar agora
+            </button>
+
+            <a class="btn btn-outline-primary" href="https://get.webpkiplugin.com/" target="_blank" rel="noopener noreferrer">
+              <i class="fa fa-download"></i> Instalar Web PKI
+            </a>
+          </div>
+        </div>
+
+        <div id="icpError" class="alert alert-danger" style="display:none; margin-top:12px;"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline-secondary" data-dismiss="modal">Fechar</button>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
-
 {# =========================
-   JS (o seu original + IA)
+   JS (original + IA)
    ========================= #}
 {% block extra_js %}
 {{ block.super }}
@@ -373,13 +529,11 @@
     });
 
     $("select[name=tipo]").change(function(event) {
-
       if (this.selectedOptions[0].getAttribute('data-has-perfil') === "True") {
         $("input[name=tipo_texto]").closest('label').removeClass('disabled');
         $("input[name=tipo_texto]").closest('.form-group').parent().removeClass('hidden');
         $("input[name=tipo_texto]").prop('disabled', false);
-      }
-      else {
+      } else {
         $("input[name=tipo_texto]").closest('label').addClass('disabled');
         $("input[name=tipo_texto]").closest('.form-group').parent().addClass('hidden');
         $("input[name=tipo_texto]").prop('disabled', true);
@@ -388,12 +542,11 @@
         $("input[name=tipo_texto]").first().prop('checked', true);
         $("input[name=tipo_texto]").first().closest('label').addClass('checked');
       }
-
     });
 
+    // (mantém) lookup ementa da matéria vinculada, se existir no form
     $("select[name=tipo_materia], input[name=numero_materia], input[name=ano_materia]").change(function(event) {
-      var url = '{% url "sapl.api:materialegislativa-list" %}'
-
+      var url = '{% url "sapl.api:materialegislativa-list" %}';
       var formData = {
         'tipo'   : $("select[name=tipo_materia]").val(),
         'ano'    : $("input[name=ano_materia]").val(),
@@ -402,7 +555,7 @@
       if (formData.tipo == '' || formData.ano == '' || formData.numero == '')
         return;
       $.get(url, formData).done(function(data) {
-        if (data.pagination.total_entries == 1)
+        if (data.pagination && data.pagination.total_entries == 1)
           $(".ementa_materia").html(data.results[0].ementa).removeClass('hidden');
         else
           $(".ementa_materia").html('').addClass('hidden');
@@ -410,12 +563,35 @@
     });
 
     $("input[name=tipo_texto], select[name=tipo_materia], select[name=tipo]").trigger('change');
-
   });
 </script>
 
+
+<script
+  src="https://cdn.lacunasoftware.com/libs/web-pki/lacuna-web-pki-2.16.5.min.js"
+  integrity="sha256-4CwnsE/1P/zm4eAcIIPTyPts1gFxG16ZCQDTMMxOtIE="
+  crossorigin="anonymous">
+</script>
+
+
+<script src="{% static 'vendor/signature_pad/signature_pad.umd.min.js' %}"></script>
 <script>
 (function(){
+  // ========= config =========
+  const ENDPOINT_GERAR = "/materia/gerar-documento-ia";          // ajuste se necessário
+  const ENDPOINT_CONFIRMAR = "/materia/gerar-documento-ia/confirmar";
+  const ENDPOINT_RECUPERAR_NUMERO = "/materia/recuperar-materia"; // já existe no seu SAPL
+  const API_TIPO_PROPOSICAO = "/api/materia/tipoproposicao/";     // /<id>/
+  const API_TIPO_MATERIA = "/api/materia/tipomaterialegislativa/";// /<id>/
+
+    // ===== NOVO: assinatura =====
+  const ENDPOINT_SIG_VALIDAR_SENHA = "/materia/ai/assinatura/validar-senha/";
+  const ENDPOINT_SIG_APLICAR = "/materia/ai/assinatura/aplicar/";
+
+  // ===== NOVO: ICP Brasil (stub) =====
+  const ENDPOINT_ICP_START = "/materia/ai/icpbrasil/start/";
+  const ENDPOINT_ICP_COMPLETE = "/materia/ai/icpbrasil/complete/";
+
   function getCookie(name){
     const v = `; ${document.cookie}`;
     const parts = v.split(`; ${name}=`);
@@ -424,10 +600,7 @@
   }
   const el = (id)=>document.getElementById(id);
 
-  // ---------- helpers de campo (proposição) ----------
-  function byName(name){
-    return document.querySelector(`[name="${name}"]`);
-  }
+  function byName(name){ return document.querySelector(`[name="${name}"]`); }
   function getSelectedTextByName(name){
     const s = byName(name);
     if (!s) return "";
@@ -445,26 +618,169 @@
   function setInputValueByName(name, value){
     const i = byName(name);
     if (i) i.value = value;
+    
   }
 
-  // ---------- UI steps ----------
+
+    // ===== NOVO: helpers assinatura =====
+  async function postJson(url, payload){
+    const resp = await fetch(url, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "X-CSRFToken": getCookie("csrftoken"),
+        "Content-Type": "application/json",
+        "X-Requested-With": "XMLHttpRequest",
+      },
+      body: JSON.stringify(payload || {})
+    });
+    const data = await safeJson(resp);
+    if (!resp.ok || !data.ok) throw new Error(data.error || "Falha na operação.");
+    return data;
+  }
+
+  function showBox(id, msg){
+    const box = document.getElementById(id);
+    if (!box) return;
+    box.textContent = msg;
+    box.style.display = "block";
+  }
+  function hideBox(id){
+    const box = document.getElementById(id);
+    if (!box) return;
+    box.style.display = "none";
+    box.textContent = "";
+  }
+
+  // ===== NOVO: SignaturePad setup =====
+  let sigPad = null;
+
+  function resizeCanvasToDisplay(canvas){
+    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    canvas.width = Math.floor(w * ratio);
+    canvas.height = Math.floor(h * ratio);
+    const ctx = canvas.getContext("2d");
+    ctx.scale(ratio, ratio);
+  }
+
+  function initSignaturePad(){
+    const canvas = document.getElementById("sigPadCanvas");
+    if (!canvas) return;
+    resizeCanvasToDisplay(canvas);
+
+    // SignaturePad vem do signature_pad.umd.min.js
+    sigPad = new SignaturePad(canvas, {
+      minWidth: 0.8,
+      maxWidth: 2.4,
+      throttle: 16,
+    });
+  }
+
+  function clearSignaturePad(){
+    if (sigPad) sigPad.clear();
+  }
+
+  function renderTypedSignature(){
+    const canvas = document.getElementById("sigTypeCanvas");
+    const text = (document.getElementById("sigTypeText")?.value || "").trim();
+    const fontOpt = document.getElementById("sigTypeFont")?.value || "cursive";
+
+    if (!canvas) return;
+    resizeCanvasToDisplay(canvas);
+
+    const ctx = canvas.getContext("2d");
+    const W = canvas.clientWidth;
+    const H = canvas.clientHeight;
+
+    // limpa
+    ctx.clearRect(0,0,W,H);
+
+    // “grafias” web (pra PDF eu vou converter em imagem, então serve)
+    const cssFont = (fontOpt === "serif")
+      ? "700 52px serif"
+      : (fontOpt === "sans")
+        ? "700 52px Arial"
+        : "700 52px cursive";
+
+    ctx.font = cssFont;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(0,0,0,0.88)";
+    ctx.fillText(text || autorNomeResolved || "Assinatura", W/2, H/2);
+  }
+
+  function canvasToPngBase64(canvas){
+    const dataUrl = canvas.toDataURL("image/png");
+    return dataUrl.split(",")[1]; // só base64
+  }
+
+  async function applySignaturePng(pngBase64, signerName){
+    if (!previewId) throw new Error("Sem preview_id.");
+    if (!sigToken) throw new Error("Senha não validada.");
+
+    const data = await postJson(ENDPOINT_SIG_APLICAR, {
+      preview_id: previewId,
+      sig_token: sigToken,
+      assinatura_png_base64: pngBase64,
+      signer_name: signerName || autorNomeResolved || ""
+    });
+
+    // atualiza pdf em memória
+    const dataUrl = "data:application/pdf;base64," + data.pdf_base64;
+    pdfBlob = await (await fetch(dataUrl)).blob();
+
+    if (pdfBlobUrl){
+      try { URL.revokeObjectURL(pdfBlobUrl); } catch(e){}
+    }
+    pdfBlobUrl = URL.createObjectURL(pdfBlob);
+    el("aiPdfFrame").src = pdfBlobUrl;
+
+    // UI state
+    isSigned = true;
+    el("aiSignState").style.display = "inline-block";
+    el("aiSignState").textContent = "assinado";
+
+    // token é one-shot: mata aqui (obriga senha de novo se quiser re-assinar)
+    sigToken = null;
+  }
+
+  // ========= JSON safe =========
+  async function safeJson(resp){
+    const ct = (resp.headers.get("content-type") || "").toLowerCase();
+    const txt = await resp.text();
+
+    if (!ct.includes("application/json")){
+      // Mostra a URL que devolveu HTML e um pedacinho do corpo
+      throw new Error(
+        `Esperava JSON, veio ${ct || "sem content-type"} (status=${resp.status}).\n` +
+        `URL: ${resp.url}\n` +
+        `Começo do corpo: ${txt.slice(0,120)}`
+      );
+    }
+    try { return JSON.parse(txt); }
+    catch(e){
+      throw new Error(`JSON inválido (status=${resp.status}) URL=${resp.url}\n${txt.slice(0,220)}`);
+    }
+  }
+
+  // ========= UI steps =========
   function goStep(step){
     const isInput = step === "input";
     el('aiStepInput').style.display = isInput ? 'block' : 'none';
     el('aiStepPreview').style.display = isInput ? 'none' : 'block';
-
     el('aiGerarBtn').style.display = isInput ? 'inline-block' : 'none';
     el('aiRefazerBtn').style.display = isInput ? 'none' : 'inline-block';
     el('aiAprovarBtn').style.display = isInput ? 'none' : 'inline-block';
   }
-
   function showError(msg){
     const e = el('aiError');
     e.textContent = msg;
     e.style.display = 'block';
   }
 
-  // ---------- loading ----------
+  // ========= loading =========
   const loadingTexts = [
     'Transcrevendo o áudio…',
     'Validando viabilidade…',
@@ -473,8 +789,7 @@
     'Montando PDF de prévia…',
     'Últimos ajustes…'
   ];
-  let loadingTimer = null;
-  let loadingIdx = 0;
+  let loadingTimer = null, loadingIdx = 0;
 
   function startLoading(){
     const box = el('aiLoading');
@@ -498,12 +813,13 @@
     loadingTimer = null;
   }
 
-  // ---------- preview state ----------
-  let previewId = null;
-  let pdfBlob = null;
-  let pdfFilename = null;
-  let legalText = "";
-  let pdfBlobUrl = null;
+  // ========= preview state =========
+  let previewId = null, pdfBlob = null, pdfFilename = null, legalText = "", pdfBlobUrl = null;
+
+    // ===== NOVO: estado assinatura =====
+  let autorNomeResolved = "";
+  let sigToken = null; // liberado após validar senha
+  let isSigned = false;
 
   function resetPreviewState(){
     previewId = null;
@@ -516,13 +832,21 @@
       pdfBlobUrl = null;
     }
 
+    autorNomeResolved = "";
+    sigToken = null;
+    isSigned = false;
+    const st = el("aiSignState");
+    if (st) st.style.display = "none";
+    if (el("aiSignBtn")) el("aiSignBtn").disabled = true;
+    if (el("aiSignIcpBtn")) el("aiSignIcpBtn").disabled = true;
+
     el('aiPdfFrame').src = "about:blank";
     el('aiOpenLegalBtn').disabled = true;
     el('aiOpenLegalBtn').title = '';
     el('aiLegalText').textContent = "";
   }
 
-  // ---------- fundamentação modal ----------
+  // ========= fundamentação render =========
   function escapeHtml(s){
     return (s || "")
       .replace(/&/g,'&amp;')
@@ -536,7 +860,6 @@
     const lines = (text || "").replace(/\r\n/g,"\n").split("\n");
     let html = "";
     let inUl = false;
-
     const closeUl = ()=>{ if(inUl){ html += "</ul>"; inUl = false; } };
 
     for (const raw of lines){
@@ -577,22 +900,12 @@
     return html || "<div>Sem fundamentação legal disponível.</div>";
   }
 
-  // ---------- gravação de áudio (segurar/soltar) ----------
+  // ========= áudio (o básico, estável) =========
   let audioBlob = null;
-
-  let mediaStream = null;
-  let mediaRecorder = null;
-  let audioChunks = [];
-  let recTimer = null;
-  let recStartTs = 0;
-
-  let audioCtx = null;
-  let analyser = null;
-  let dataArray = null;
-  let rafId = null;
-
-  let pendingStop = false;
-  let audioPreviewUrl = null;
+  let mediaStream = null, mediaRecorder = null, audioChunks = [];
+  let recTimer = null, recStartTs = 0;
+  let audioCtx = null, analyser = null, dataArray = null, rafId = null;
+  let pendingStop = false, audioPreviewUrl = null;
 
   function fmtTime(ms){
     const s = Math.max(0, Math.floor(ms/1000));
@@ -600,7 +913,6 @@
     const ss = String(s%60).padStart(2,"0");
     return `${mm}:${ss}`;
   }
-
   function setRecUI(isRec){
     const btn = el("aiMicBtn");
     if (!btn) return;
@@ -613,7 +925,6 @@
         : `<span style="opacity:.7;">Pronto para gravar.</span>`;
     }
   }
-
   function clearWave(){
     const cv = el("aiWave");
     if(!cv) return;
@@ -621,7 +932,6 @@
     if(!ctx) return;
     ctx.clearRect(0,0,cv.width,cv.height);
   }
-
   function ensureCanvasSize(){
     const cv = el("aiWave");
     if(!cv) return;
@@ -630,7 +940,6 @@
     if (cv.width !== w) cv.width = w;
     if (cv.height !== h) cv.height = h;
   }
-
   function drawWave(){
     const cv = el("aiWave");
     if(!cv || !analyser || !dataArray) return;
@@ -642,7 +951,6 @@
     analyser.getByteTimeDomainData(dataArray);
 
     ctx.clearRect(0, 0, W, H);
-
     ctx.fillStyle = "rgba(0,0,0,0.03)";
     ctx.fillRect(0, 0, W, H);
 
@@ -670,7 +978,6 @@
 
     rafId = requestAnimationFrame(drawWave);
   }
-
   function pickMime(){
     const candidates = [
       "audio/webm;codecs=opus",
@@ -683,41 +990,22 @@
     }
     return "";
   }
-
-  function stopTimer(){
-    if (recTimer){ clearInterval(recTimer); recTimer = null; }
-  }
+  function stopTimer(){ if (recTimer){ clearInterval(recTimer); recTimer = null; } }
   function startTimer(){
     recStartTs = Date.now();
     el("aiRecTime").textContent = "00:00";
     stopTimer();
-    recTimer = setInterval(()=>{
-      el("aiRecTime").textContent = fmtTime(Date.now() - recStartTs);
-    }, 200);
+    recTimer = setInterval(()=>{ el("aiRecTime").textContent = fmtTime(Date.now() - recStartTs); }, 200);
   }
-
-  function cleanupStream(){
-    if (mediaStream){
-      mediaStream.getTracks().forEach(t => t.stop());
-    }
-    mediaStream = null;
-  }
-  function cleanupWave(){
-    if (rafId) cancelAnimationFrame(rafId);
-    rafId = null;
-    clearWave();
-  }
+  function cleanupStream(){ if (mediaStream){ mediaStream.getTracks().forEach(t => t.stop()); } mediaStream = null; }
+  function cleanupWave(){ if (rafId) cancelAnimationFrame(rafId); rafId = null; clearWave(); }
 
   function setAudioPreview(blob){
     const wrap = el("aiPreviewWrap");
     const aud = el("aiAudioPreview");
     if (!wrap || !aud) return;
-
     wrap.style.display = "block";
-
-    if (audioPreviewUrl){
-      try{ URL.revokeObjectURL(audioPreviewUrl); }catch(e){}
-    }
+    if (audioPreviewUrl){ try{ URL.revokeObjectURL(audioPreviewUrl); }catch(e){} }
     audioPreviewUrl = URL.createObjectURL(blob);
     aud.src = audioPreviewUrl;
   }
@@ -750,37 +1038,27 @@
       const mimeType = pickMime();
       mediaRecorder = new MediaRecorder(mediaStream, mimeType ? { mimeType } : undefined);
 
-      mediaRecorder.ondataavailable = (e)=>{
-        if (e.data && e.data.size > 0) audioChunks.push(e.data);
-      };
+      mediaRecorder.ondataavailable = (e)=>{ if (e.data && e.data.size > 0) audioChunks.push(e.data); };
 
       mediaRecorder.onstop = ()=>{
         stopTimer();
-
         const type = mediaRecorder?.mimeType || "audio/webm";
         const blob = new Blob(audioChunks, { type });
 
-        // evita enviar “arquivo lixo”
         if (!blob || blob.size < 12000) {
           audioBlob = null;
           showError("Áudio muito curto. Segure por 1–2 segundos.");
-          cleanupStream();
-          cleanupWave();
-          setRecUI(false);
+          cleanupStream(); cleanupWave(); setRecUI(false);
           return;
         }
 
         audioBlob = blob;
         setAudioPreview(blob);
-
-        cleanupStream();
-        cleanupWave();
-        setRecUI(false);
+        cleanupStream(); cleanupWave(); setRecUI(false);
       };
 
       setRecUI(true);
       startTimer();
-
       mediaRecorder.start(250);
 
       if (rafId) cancelAnimationFrame(rafId);
@@ -792,19 +1070,8 @@
       }
 
     }catch(err){
-      cleanupStream();
-      cleanupWave();
-      setRecUI(false);
-
-      if (err?.name === "NotAllowedError" || err?.name === "PermissionDeniedError"){
-        showError("Microfone bloqueado/negado. Libere nas permissões do navegador.");
-      } else if (err?.name === "NotFoundError"){
-        showError("Nenhum microfone encontrado.");
-      } else if (err?.name === "NotReadableError"){
-        showError("Microfone ocupado por outro app. Feche e tente de novo.");
-      } else {
-        showError("Falha ao acessar microfone: " + (err?.message || err));
-      }
+      cleanupStream(); cleanupWave(); setRecUI(false);
+      showError("Falha ao acessar microfone: " + (err?.message || err));
     }
   }
 
@@ -823,87 +1090,92 @@
       } else {
         setRecUI(false);
       }
-    }catch(e){
-      setRecUI(false);
-    }
+    }catch(e){ setRecUI(false); }
   }
 
-  // ---------- auto ano/numero (sem inputs visíveis) ----------
-async function fetchNextNumeroMateria(tipoMateriaId, ano){
-  const qs = new URLSearchParams({ tipo: tipoMateriaId, ano });
-  const resp = await fetch(`/materia/recuperar-materia?${qs.toString()}`, { credentials: "same-origin" });
-  if (!resp.ok) {
-    const t = await resp.text();
-    throw new Error(`Falha ao recuperar numeração. status=${resp.status} url=${resp.url} body=${t.slice(0,120)}`);
+  // ========= (CHAVE) tipo proposição -> tipo matéria =========
+  async function resolveTipoMateriaLegislativaIdFromTipoProposicao(tipoPropId){
+    // 1) carrega TipoProposicao e pega object_id
+    const url = `${API_TIPO_PROPOSICAO}${encodeURIComponent(tipoPropId)}/`;
+    const resp = await fetch(url, { credentials: "include"});
+    const obj = await safeJson(resp);
+
+    const objectId = obj.object_id ?? obj.objectId ?? obj.object ?? obj.object_pk;
+    if (!objectId) throw new Error(`TipoProposicao ${tipoPropId} não retornou object_id (API mudou ou permissão).`);
+
+    // 2) valida se objectId é TipoMateriaLegislativa mesmo (best-effort)
+    const urlCheck = `${API_TIPO_MATERIA}${encodeURIComponent(objectId)}/`;
+    const resp2 = await fetch(urlCheck, { credentials: "include"});
+    if (!resp2.ok){
+      // não é tipo matéria (pode ser tipo documento). Ainda dá pra tentar por nome (fallback).
+      return null;
+    }
+    return String(objectId);
   }
-  return await safeJson(resp);
-}
+
+  const BASE = window.location.origin;          // ex: http://localhost:8001
+  const RECUPERAR = BASE + "/materia/recuperar-materia";
+
+  async function fetchNextNumeroMateria(tipoMateriaId, ano){
+    const qs = new URLSearchParams({ tipo: tipoMateriaId, ano }).toString();
+    const resp = await fetch(`${RECUPERAR}?${qs}`, {
+      credentials: "include",                  // <<< obrigatório
+      headers: { "X-Requested-With": "XMLHttpRequest" }
+    });
+
+    // se cair no login, você vai ver aqui
+    if (resp.redirected && resp.url.includes("/login")) {
+      throw new Error("Sessão não enviada/aceita. Resolva cookie de sessão (SESSION_COOKIE_NAME) ou host conflitante.");
+    }
+
+    return await safeJson(resp);
+  }
 
 async function ensureNumeroAno(){
-  // ✅ Proposição: o tipo principal é select[name="tipo"]
-const tipoPropId = getSelectedValueByName("tipo");
-const tipoPropLabel = getSelectedTextByName("tipo");
+  const tipoPropId = getSelectedValueByName("tipo");     // TipoProposicao id
+  const tipoLabel  = getSelectedTextByName("tipo");      // nome bonito do doc
 
-const tipoMateriaId = getSelectedValueByName("tipo_materia");      // <- ID real de TipoMateriaLegislativa
-const tipoMateriaLabel = getSelectedTextByName("tipo_materia");
-
-// label do documento: usa o tipo da proposição (o que você “já setou”)
-const tipoLabel = tipoPropLabel || tipoMateriaLabel;
-const tipoIdDoc = tipoPropId || tipoMateriaId;
-
-if (!tipoIdDoc || !tipoLabel || tipoLabel.includes("----")){
-  throw new Error("Selecione o Tipo da Proposição antes de gerar.");
-}
-
-let ano = getInputValueByName("ano_materia");
-if (!ano){
-  ano = String(new Date().getFullYear());
-  setInputValueByName("ano_materia", ano);
-}
-
-let numero = getInputValueByName("numero_materia");
-if (!numero){
-  // ✅ numeração: usa SOMENTE tipo_materia (TipoMateriaLegislativa)
-  if (!tipoMateriaId){
-    throw new Error("Não consigo calcular o número automaticamente aqui porque não existe tipo_materia (TipoMateriaLegislativa) nesta tela.");
+  if (!tipoPropId || !tipoLabel || tipoLabel.includes("----")){
+    throw new Error("Selecione o Tipo da Proposição antes de gerar.");
   }
-  const data = await fetchNextNumeroMateria(tipoMateriaId, ano);
-  numero = String(data.numero || "").trim();
-  if (!numero) throw new Error("SAPL não retornou número para esse tipo/ano.");
+
+  let ano = getInputValueByName("ano_materia");
+  if (!ano){
+    ano = String(new Date().getFullYear());
+    setInputValueByName("ano_materia", ano);
+  }
+
+  // 🔥 endpoint seu, JSON puro, sem redirect
+  const qs = new URLSearchParams({ tipo_proposicao: tipoPropId, ano }).toString();
+  const resp = await fetch(`/materia/ai/proposicao/next-numero/?${qs}`, {
+    credentials: "include",
+    headers: { "X-Requested-With": "XMLHttpRequest" }
+  });
+
+  const data = await safeJson(resp);
+  if (!resp.ok || !data.ok){
+    throw new Error(data.error || "Falha ao calcular numeração.");
+  }
+
+  const numero = String(data.numero || "").trim();
+  if (!numero) throw new Error("Servidor não retornou número.");
+
   setInputValueByName("numero_materia", numero);
+
+  const tituloDoc = `${tipoLabel} nº ${numero} de ${ano}`;
+
+  return {
+    tipo_label: tipoLabel,                // pro workflow e título
+    tipo_proposicao_id: tipoPropId,       // só pra auditoria
+    tipo_materia_id: String(data.tipo_materia_id),
+    ano,
+    numero,
+    titulo_doc: tituloDoc,
+    user_id: getInputValueByName("user") || "",
+  };
 }
 
-const tituloDoc = `${tipoLabel} nº ${numero} de ${ano}`;
-
-return {
-  tipo_id: tipoIdDoc,
-  tipo_label: tipoLabel,
-  ano,
-  numero,
-  titulo_doc: tituloDoc,
-  user_id: getInputValueByName("user") || "",
-};
-}
-
-async function safeJson(resp){
-  const ct = (resp.headers.get("content-type") || "").toLowerCase();
-  const txt = await resp.text();
-
-  if (!ct.includes("application/json")){
-    // aqui você vê exatamente qual URL tá devolvendo HTML
-    throw new Error(
-      `Esperava JSON, veio HTML. status=${resp.status} url=${resp.url}\n` +
-      `Primeiros chars: ${txt.slice(0,80)}`
-    );
-  }
-
-  try { return JSON.parse(txt); }
-  catch(e){
-    throw new Error(`JSON inválido (status=${resp.status} url=${resp.url}): ${txt.slice(0,200)}`);
-  }
-}
-
-  // ---------- IA submit ----------
+  // ========= IA submit =========
   async function submitGenerate(){
     el('aiError').style.display = 'none';
 
@@ -928,14 +1200,18 @@ async function safeJson(resp){
     try{
       const fd = new FormData();
       fd.append('prompt', prompt);
+
+      // ✅ backend espera "tipo_materia" como label (você usa no workflow)
       fd.append('tipo_materia', meta.tipo_label);
 
+      // estado do form (o backend monta filename/título)
       fd.append("form_state", JSON.stringify({
         numero: meta.numero,
         ano: meta.ano,
         titulo_doc: meta.titulo_doc,
         tipo_label: meta.tipo_label,
-        tipo_id: meta.tipo_id,
+        tipo_materia_id: meta.tipo_materia_id,
+        tipo_proposicao_id: meta.tipo_proposicao_id,
         user_id: meta.user_id
       }));
 
@@ -945,19 +1221,36 @@ async function safeJson(resp){
         fd.append("audio", audioBlob, `audio_proposicao.${ext}`);
       }
 
-      // ENDPOINT (mantive o seu)
-      const resp = await fetch('/materia/gerar-documento-ia', {
+      const resp = await fetch(ENDPOINT_GERAR, {
         method: 'POST',
         headers: { 'X-CSRFToken': getCookie('csrftoken') },
-        body: fd
+        body: fd,
+        credentials: "include"
       });
 
-      const data = await await safeJson(resp);
+      const data = await safeJson(resp);
       if (!resp.ok || !data.ok){
         throw new Error(data.error || 'Falha ao gerar documento');
       }
 
       previewId = data.preview_id || null;
+
+            autorNomeResolved = (data.autor_nome || "").trim();
+
+      // libera botões de assinatura quando existe preview
+      el("aiSignBtn").disabled = !previewId;
+      el("aiSignIcpBtn").disabled = !previewId;
+
+      // preenche nome no modal
+      if (autorNomeResolved) {
+        const nm = document.getElementById("sigNomeInput");
+        const tp = document.getElementById("sigTypeText");
+        if (nm) nm.value = autorNomeResolved;
+        if (tp) tp.value = autorNomeResolved;
+      }
+
+      isSigned = false;
+      el("aiSignState").style.display = "none";
       pdfFilename = data.filename || (meta.titulo_doc + ".pdf");
 
       legalText = (data.fundamentacao_legal || '').trim();
@@ -965,10 +1258,9 @@ async function safeJson(resp){
       btnLegal.style.display = 'inline-block';
       btnLegal.disabled = !legalText;
       btnLegal.title = legalText ? '' : 'Sem fundamentação legal gerada nessa prévia.';
-
       el('aiLegalText').innerHTML = legalText ? legalToHtml(legalText) : "Sem fundamentação legal.";
 
-      // PDF preview estável via blob url
+      // preview via blob url
       const dataUrl = "data:application/pdf;base64," + data.pdf_base64;
       pdfBlob = await (await fetch(dataUrl)).blob();
       pdfBlobUrl = URL.createObjectURL(pdfBlob);
@@ -993,7 +1285,7 @@ async function safeJson(resp){
       return;
     }
 
-    // Garante que tipo_texto = 'D' pra mostrar/anexar Texto Original
+    // força tipo_texto='D' pra exibir/anexar texto_original
     const rD = document.querySelector('input[name="tipo_texto"][value="D"]');
     if (rD){
       rD.checked = true;
@@ -1010,13 +1302,14 @@ async function safeJson(resp){
 
     // best-effort limpa cache do preview
     if (previewId){
-      fetch('/materia/gerar-documento-ia/confirmar', {
+      fetch(ENDPOINT_CONFIRMAR, {
         method: 'POST',
         headers: {
           'X-CSRFToken': getCookie('csrftoken'),
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ preview_id: previewId, action: 'discard' })
+        body: JSON.stringify({ preview_id: previewId, action: 'discard' }),
+        credentials: "include"
       }).catch(()=>{});
     }
 
@@ -1025,25 +1318,25 @@ async function safeJson(resp){
 
   async function reject(){
     if (previewId){
-      fetch('/materia/gerar-documento-ia/confirmar', {
+      fetch(ENDPOINT_CONFIRMAR, {
         method: 'POST',
         headers: {
           'X-CSRFToken': getCookie('csrftoken'),
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ preview_id: previewId, action: 'reject' })
+        body: JSON.stringify({ preview_id: previewId, action: 'reject' }),
+        credentials: "include"
       }).catch(()=>{});
     }
     resetPreviewState();
     goStep("input");
   }
 
-  // ---------- injeta card acima do Texto Original ----------
+  // ========= injeta card =========
   function mountAICard(){
     const tpl = document.getElementById('tpl-ai-materia-gen');
     if (!tpl) return;
 
-    // âncora: acima do texto_original
     const input = document.getElementById('id_texto_original') || byName('texto_original');
     const target =
       document.getElementById('div_id_texto_original') ||
@@ -1058,13 +1351,11 @@ async function safeJson(resp){
   }
 
   function bindUI(){
-    // abrir modal principal
     document.addEventListener('click', async (ev)=>{
       const t = ev.target.closest('#btn-abrir-gerar-ia');
       if (!t) return;
 
       resetPreviewState();
-
       el('aiError').style.display = 'none';
       el('aiPrompt').value = '';
 
@@ -1078,10 +1369,8 @@ async function safeJson(resp){
       el("aiRecTime").textContent = "00:00";
       setRecUI(false);
 
-      // tenta auto preencher ano/numero antes mesmo de gerar (se tipo_materia já estiver escolhido)
-      try{
-        await ensureNumeroAno();
-      }catch(e){ /* não trava abrir modal */ }
+      // tenta pré-calcular número/ano ao abrir (sem travar)
+      try{ await ensureNumeroAno(); }catch(e){}
 
       goStep("input");
       $('#modalGerarMateriaIA').modal({ backdrop: 'static', keyboard: false });
@@ -1106,6 +1395,251 @@ async function safeJson(resp){
       }
     });
 
+        // ===== NOVO: abrir fluxo assinatura padrão =====
+    el("aiSignBtn")?.addEventListener("click", ()=>{
+      if (!previewId) return;
+
+      hideBox("sigPassError");
+      const inp = document.getElementById("sigPasswordInput");
+      if (inp) inp.value = "";
+
+      $("#modalSenhaAssinatura").modal("show");
+      setTimeout(()=> inp?.focus?.(), 220);
+    });
+
+    // confirma senha
+    document.getElementById("sigPassConfirmBtn")?.addEventListener("click", async ()=>{
+      hideBox("sigPassError");
+      const pwd = (document.getElementById("sigPasswordInput")?.value || "").trim();
+      if (!pwd) { showBox("sigPassError", "Informe a senha."); return; }
+
+      const btn = document.getElementById("sigPassConfirmBtn");
+      btn.disabled = true;
+
+      try{
+        const data = await postJson(ENDPOINT_SIG_VALIDAR_SENHA, { password: pwd });
+        sigToken = data.sig_token;
+
+        $("#modalSenhaAssinatura").modal("hide");
+
+        // abre modal assinatura
+        hideBox("sigApplyError");
+        $("#modalAssinaturaPad").modal("show");
+
+        // init pad sempre que abrir
+        setTimeout(()=>{
+          initSignaturePad();
+          renderTypedSignature();
+        }, 180);
+
+      }catch(e){
+        showBox("sigPassError", e.message || String(e));
+      }finally{
+        btn.disabled = false;
+      }
+    });
+
+    // limpar pad
+    document.getElementById("sigClearBtn")?.addEventListener("click", clearSignaturePad);
+
+    // atualizar typed preview
+    document.getElementById("sigTypeRenderBtn")?.addEventListener("click", renderTypedSignature);
+    document.getElementById("sigTypeText")?.addEventListener("input", ()=>{
+      // leve e direto
+      try{ renderTypedSignature(); }catch(e){}
+    });
+    document.getElementById("sigTypeFont")?.addEventListener("change", renderTypedSignature);
+
+    // aplicar assinatura no PDF
+    document.getElementById("sigApplyBtn")?.addEventListener("click", async ()=>{
+      hideBox("sigApplyError");
+
+      const activeTab = document.querySelector(".nav-tabs .nav-link.active")?.getAttribute("href") || "#tabSigDraw";
+      const signerName = (document.getElementById("sigNomeInput")?.value || autorNomeResolved || "").trim();
+
+      try{
+        let pngBase64 = "";
+
+        if (activeTab === "#tabSigDraw"){
+          if (!sigPad || sigPad.isEmpty()) {
+            throw new Error("Assinatura vazia. Desenhe ou use a grafia pronta.");
+          }
+          const canvas = document.getElementById("sigPadCanvas");
+          pngBase64 = canvasToPngBase64(canvas);
+        } else {
+          const canvas = document.getElementById("sigTypeCanvas");
+          pngBase64 = canvasToPngBase64(canvas);
+        }
+
+        const btn = document.getElementById("sigApplyBtn");
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Aplicando...';
+
+        await applySignaturePng(pngBase64, signerName);
+
+        $("#modalAssinaturaPad").modal("hide");
+      }catch(e){
+        showBox("sigApplyError", e.message || String(e));
+      }finally{
+        const btn = document.getElementById("sigApplyBtn");
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa fa-check"></i> Aplicar no PDF';
+      }
+    });
+
+    // ===== NOVO: ICP-Brasil =====
+    el("aiSignIcpBtn")?.addEventListener("click", ()=>{
+      if (!previewId) return;
+      document.getElementById("icpError").style.display = "none";
+      document.getElementById("icpStatus").textContent = "Integração ICP-Brasil: aguardando provedor (Web PKI).";
+      $("#modalAssinarICPBrasil").modal("show");
+    });
+
+    document.getElementById("icpHelpBtn")?.addEventListener("click", ()=>{
+      alert("ICP-Brasil precisa de integração com provedor (ex.: Lacuna Web PKI/REST PKI). Sem componente, não dá pra ler token/certificado no navegador.");
+    });
+
+    let icpPki = null;
+    let icpToken = null;
+    let icpRestEndpoint = "https://pki.rest/";
+    let icpLicense = null;
+
+    function icpSetStatus(txt){ const s=document.getElementById("icpStatus"); if(s) s.textContent = txt; }
+    function icpShowErr(msg){
+      const box = document.getElementById("icpError");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+    function icpHideErr(){
+      const box = document.getElementById("icpError");
+      box.style.display = "none";
+      box.textContent = "";
+    }
+
+    function icpInitWebPki(){
+      return new Promise((resolve, reject)=>{
+        try{
+          icpPki = new LacunaWebPKI(icpLicense);
+
+          icpPki.init({
+            restPkiUrl: icpRestEndpoint,
+            ready: resolve,
+            defaultFail: function(ex){
+              reject(new Error(ex.userMessage || ex.error || "Falha no Web PKI."));
+            },
+            // compat com versões que usam defaultError
+            defaultError: function(message){
+              reject(new Error(message || "Falha no Web PKI."));
+            }
+          });
+        }catch(e){
+          reject(e);
+        }
+      });
+    }
+
+    function icpLoadCertificates(){
+      return new Promise((resolve, reject)=>{
+        icpSetStatus("Carregando certificados…");
+
+        icpPki.listCertificates({
+          selectId: "icpCertSelect",
+          selectOptionFormatter: function(cert){
+            let s = cert.subjectName + " (emitido por " + cert.issuerName + ")";
+            if (new Date() > cert.validityEnd) s = "[EXPIRADO] " + s;
+            return s;
+          }
+        })
+        .success(function(){
+          icpSetStatus("Certificados carregados.");
+          resolve();
+        })
+        .fail(function(err){
+          reject(new Error("Falha ao listar certificados: " + (err?.message || err)));
+        });
+      });
+    }
+
+    async function icpStart(){
+      if (!previewId) throw new Error("Sem preview_id.");
+
+      icpSetStatus("Iniciando assinatura (REST PKI)…");
+      const data = await postJson(ENDPOINT_ICP_START, { preview_id: previewId });
+
+      icpToken = data.token;
+      icpRestEndpoint = data.rest_pki_endpoint || "https://pki.rest/";
+      icpLicense = data.web_pki_license || null;
+
+      await icpInitWebPki();
+      await icpLoadCertificates();
+    }
+
+    async function icpSignNow(){
+      const thumb = document.getElementById("icpCertSelect")?.value || "";
+      if (!thumb) throw new Error("Selecione um certificado.");
+
+      if (!icpToken) throw new Error("Token não inicializado. Clique em Recarregar.");
+
+      icpSetStatus("Assinando no Web PKI…");
+
+      await new Promise((resolve, reject)=>{
+        icpPki.signWithRestPki({ token: icpToken, thumbprint: thumb })
+          .success(resolve)
+          .fail(function(err){
+            reject(new Error("Falha ao assinar no Web PKI: " + (err?.message || err)));
+          });
+      });
+
+      icpSetStatus("Finalizando no servidor…");
+      const done = await postJson(ENDPOINT_ICP_COMPLETE, { token: icpToken });
+
+      // atualiza preview PDF
+      const dataUrl = "data:application/pdf;base64," + done.pdf_base64;
+      pdfBlob = await (await fetch(dataUrl)).blob();
+      if (pdfBlobUrl){ try { URL.revokeObjectURL(pdfBlobUrl); } catch(e){} }
+      pdfBlobUrl = URL.createObjectURL(pdfBlob);
+      el("aiPdfFrame").src = pdfBlobUrl;
+
+      isSigned = true;
+      el("aiSignState").style.display = "inline-block";
+      el("aiSignState").textContent = "assinado (ICP-Brasil)";
+
+      icpSetStatus("Assinado com sucesso.");
+    }
+
+    el("aiSignIcpBtn")?.addEventListener("click", async ()=>{
+      if (!previewId) return;
+      icpHideErr();
+      icpSetStatus("Preparando…");
+      $("#modalAssinarICPBrasil").modal("show");
+
+      try{
+        await icpStart();
+      }catch(e){
+        icpShowErr(e.message || String(e));
+        icpSetStatus("Falha. Verifique instalação do Web PKI.");
+      }
+    });
+
+    document.getElementById("icpRefreshBtn")?.addEventListener("click", async ()=>{
+      icpHideErr();
+      try{
+        await icpStart(); // re-start = token novo (token é 1 tentativa só) :contentReference[oaicite:13]{index=13}
+      }catch(e){
+        icpShowErr(e.message || String(e));
+      }
+    });
+
+    document.getElementById("icpSignNowBtn")?.addEventListener("click", async ()=>{
+      icpHideErr();
+      try{
+        await icpSignNow();
+        $("#modalAssinarICPBrasil").modal("hide");
+      }catch(e){
+        icpShowErr(e.message || String(e));
+      }
+    });
+
     $('#modalGerarMateriaIA').on('hidden.bs.modal', function(){
       stopLoading();
       resetPreviewState();
@@ -1127,21 +1661,18 @@ async function safeJson(resp){
       mic.addEventListener("lostpointercapture", stopRecording);
     }
 
-    // quando muda tipo_materia, tenta preencher numero/ano automaticamente
-async function onTipoChange(){
-  try{
-    const ano = getInputValueByName("ano_materia");
-    if (!ano) setInputValueByName("ano_materia", String(new Date().getFullYear()));
-    setInputValueByName("numero_materia", ""); // força buscar de novo
-    await ensureNumeroAno();
-  }catch(e){}
-}
-
-const selTipoProp = byName("tipo");
-if (selTipoProp) selTipoProp.addEventListener("change", onTipoChange);
-
-const selTipoMateria = byName("tipo_materia");
-if (selTipoMateria) selTipoMateria.addEventListener("change", onTipoChange);
+    // mudança do tipo da proposição: força recalcular numero/ano
+    const selTipoProp = byName("tipo");
+    if (selTipoProp){
+      selTipoProp.addEventListener("change", async ()=>{
+        try{
+          const ano = getInputValueByName("ano_materia");
+          if (!ano) setInputValueByName("ano_materia", String(new Date().getFullYear()));
+          setInputValueByName("numero_materia", "");
+          await ensureNumeroAno();
+        }catch(e){}
+      });
+    }
   }
 
   $(document).ready(function(){

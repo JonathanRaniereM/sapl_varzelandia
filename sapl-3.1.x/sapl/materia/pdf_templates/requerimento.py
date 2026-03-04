@@ -1,6 +1,9 @@
 from __future__ import annotations
 
 import os
+import io
+from typing import Optional, Dict, Any
+
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import cm
 from reportlab.lib import colors
@@ -19,7 +22,15 @@ def draw_header_footer(c: canvas.Canvas, meta: DocMeta, branding: Branding):
     if branding.logo_path and os.path.exists(branding.logo_path):
         try:
             img = ImageReader(branding.logo_path)
-            c.drawImage(img, left, h - 3.0 * cm, width=2.0 * cm, height=2.0 * cm, mask="auto", preserveAspectRatio=True)
+            c.drawImage(
+                img,
+                left,
+                h - 3.0 * cm,
+                width=2.0 * cm,
+                height=2.0 * cm,
+                mask="auto",
+                preserveAspectRatio=True
+            )
         except Exception:
             pass
 
@@ -56,7 +67,12 @@ def draw_header_footer(c: canvas.Canvas, meta: DocMeta, branding: Branding):
         c.drawCentredString(w / 2, y0 - (i * 0.45 * cm), line)
 
 
-def draw_last_signature(c: canvas.Canvas, meta: DocMeta, branding: Branding):
+def draw_last_signature(
+    c: canvas.Canvas,
+    meta: DocMeta,
+    branding: Branding,
+    signature: Optional[Dict[str, Any]] = None,
+):
     w, _ = A4
 
     data_str = meta.data_doc.strftime("%d/%m/%Y")
@@ -71,15 +87,53 @@ def draw_last_signature(c: canvas.Canvas, meta: DocMeta, branding: Branding):
     c.setLineWidth(1)
     c.line(x1, y, x2, y)
 
+    # === NOVO: assinatura visual acima da linha ===
+    if signature and signature.get("png_bytes"):
+        try:
+            png_bytes = signature["png_bytes"]
+            img = ImageReader(io.BytesIO(png_bytes))
+
+            img_w = line_w
+            img_h = 2.0 * cm
+            img_x = x1
+            img_y = y + 0.35 * cm
+
+            c.drawImage(
+                img,
+                img_x,
+                img_y,
+                width=img_w,
+                height=img_h,
+                mask="auto",
+                preserveAspectRatio=True,
+                anchor="c",
+            )
+        except Exception:
+            pass
+
+    name = ""
+    if signature:
+        name = (signature.get("signer_name") or "").strip()
+    if not name:
+        name = meta.autor_nome
+
     c.setFont("Helvetica-Bold", 11)
-    c.drawCentredString(w / 2, y - 0.6 * cm, meta.autor_nome)
+    c.drawCentredString(w / 2, y - 0.6 * cm, name)
 
 
-def render(meta: DocMeta, branding: Branding, body_text: str) -> bytes:
+def render(
+    meta: DocMeta,
+    branding: Branding,
+    body_text: str,
+    signature: Optional[Dict[str, Any]] = None,
+) -> bytes:
+    def _draw_last_signature(c: canvas.Canvas, meta: DocMeta, branding: Branding):
+        return draw_last_signature(c, meta, branding, signature=signature)
+
     return render_pdf_bytes(
         meta=meta,
         branding=branding,
         body_text=body_text,
         draw_header_footer=draw_header_footer,
-        draw_last_signature=draw_last_signature,
+        draw_last_signature=_draw_last_signature,
     )

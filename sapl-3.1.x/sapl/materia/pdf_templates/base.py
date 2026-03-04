@@ -20,6 +20,9 @@ import re
 from reportlab.lib.enums import TA_JUSTIFY, TA_LEFT
 
 
+
+
+
 @dataclass(frozen=True)
 class Branding:
     camara_nome: str
@@ -33,6 +36,7 @@ class DocMeta:
     autor_nome: str
     data_doc: dt.date
     template_name: str = "Documento"
+    public_url: Optional[str] = None
 
 
 def _wrap_to_width(text: str, font: str, size: int, max_width: float) -> List[str]:
@@ -54,16 +58,17 @@ def _wrap_to_width(text: str, font: str, size: int, max_width: float) -> List[st
 
 class NumberedCanvas(canvas.Canvas):
     """
-    Canvas 2-pass: permite 'Página X de Y' e assinatura só na última página.
+    Canvas 2-pass correto:
+    - showPage() só salva o estado e inicia uma nova página (não escreve saída)
+    - save() re-renderiza cada página 1x, adicionando numeração e assinatura na última
     """
-    def __init__(self, *args, meta: DocMeta, branding: Branding, draw_last_signature: Callable[[canvas.Canvas, DocMeta, Branding], None], **kwargs):
+    def __init__(self, *args, meta, branding, draw_last_signature, **kwargs):
         super().__init__(*args, **kwargs)
         self._saved_page_states = []
         self._meta = meta
         self._branding = branding
         self._draw_last_signature = draw_last_signature
 
-        # Metadados do PDF (propriedades)
         try:
             self.setTitle(meta.titulo)
             self.setAuthor(meta.autor_nome)
@@ -72,18 +77,20 @@ class NumberedCanvas(canvas.Canvas):
             pass
 
     def showPage(self):
+        # salva estado da página atual e começa uma nova (SEM escrever 2x)
         self._saved_page_states.append(dict(self.__dict__))
-        super().showPage()
+        self._startPage()
 
     def save(self):
         page_count = len(self._saved_page_states)
         for page_num, state in enumerate(self._saved_page_states, start=1):
             self.__dict__.update(state)
 
+            w, h = A4
+
             # paginação
             self.setFont("Helvetica", 8)
             self.setFillColor(colors.black)
-            w, h = A4
             right_x = w - 2.0 * cm
             y = 2.55 * cm
             self.drawRightString(right_x, y, f"Página {page_num} de {page_count}")
@@ -92,11 +99,9 @@ class NumberedCanvas(canvas.Canvas):
             if page_num == page_count:
                 self._draw_last_signature(self, self._meta, self._branding)
 
-            super().showPage()
-        super().save()
+            canvas.Canvas.showPage(self)
 
-
-
+        canvas.Canvas.save(self)
 
 _RE_ART = re.compile(r"(?i)^\s*(art\.|artigo)\s*\d+[ºo]?\s*(?:[-–—]\s*)?(.*)$")
 _RE_PAR = re.compile(r"(?i)^\s*(parágrafo\s+único|§\s*\d+[ºo]?)(\s*[-–—]\s*)?(.*)$")
