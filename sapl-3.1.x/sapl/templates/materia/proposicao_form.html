@@ -828,6 +828,7 @@
     if (!resp.ok || !data.ok) throw new Error(data.error || "Falha na operação.");
 
     // salva token no hidden do form (vai junto quando clicar em Salvar Proposição)
+// logo após: const data = await safeJson(resp); e validar ok
     const tok = (data.qr_token || "").trim();
     const inp = document.querySelector('input[name="ai_qr_token"]') || document.getElementById("id_ai_qr_token");
     if (inp) inp.value = tok;

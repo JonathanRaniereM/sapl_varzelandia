@@ -609,6 +609,8 @@ class GerarDocumentoIAView(LoginRequiredMixin, View):
                 "qr_token": qr_token,
                 "public_url": public_url,
             })
+            
+            cache.set(_qr_key(qr_token), {"status": "preview"}, _QR_TTL)
 
             return JsonResponse({
                 "ok": True,
