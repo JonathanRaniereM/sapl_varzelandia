@@ -24,6 +24,9 @@
 
   .ai-pdfjs-page{
     padding: 10px;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
   }
 
   .ai-pdfjs-canvas{
@@ -33,6 +36,10 @@
     margin: 0 auto 14px auto;
     box-shadow: 0 10px 25px rgba(0,0,0,.10);
     border-radius: 10px;
+    image-rendering: auto;
+    image-rendering: -webkit-optimize-contrast;
+    backface-visibility: hidden;
+    transform: translateZ(0);
   }
 
   /* ===== Modal mais “full” no tablet ===== */
@@ -212,6 +219,175 @@
     font-size: 11px;
   }
   .ai-legal-warn{ background: rgba(220,53,69,.12); }
+
+
+  /* ===== Modal responsivo sem pular fora ===== */
+  #modalGerarMateriaIA .modal-dialog,
+  #modalAssinaturaPad .modal-dialog,
+  #modalAssinarICPBrasil .modal-dialog,
+  #modalFundamentacaoLegal .modal-dialog,
+  #modalSenhaAssinatura .modal-dialog{
+    margin: 18px auto;
+  }
+  #modalGerarMateriaIA .modal-content,
+  #modalAssinaturaPad .modal-content,
+  #modalAssinarICPBrasil .modal-content,
+  #modalFundamentacaoLegal .modal-content,
+  #modalSenhaAssinatura .modal-content{
+    max-height: calc(100vh - 36px);
+    display:flex;
+    flex-direction:column;
+  }
+  #modalGerarMateriaIA .modal-body,
+  #modalAssinaturaPad .modal-body,
+  #modalAssinarICPBrasil .modal-body,
+  #modalFundamentacaoLegal .modal-body,
+  #modalSenhaAssinatura .modal-body{
+    overflow:auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #modalGerarMateriaIA .modal-header,
+  #modalGerarMateriaIA .modal-footer{
+    position: sticky;
+    z-index: 3;
+    background:#fff;
+  }
+  #modalGerarMateriaIA .modal-header{ top: 0; }
+  #modalGerarMateriaIA .modal-footer{
+    bottom: 0;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-top: 1px solid rgba(0,0,0,.08);
+    box-shadow: 0 -8px 24px rgba(15,23,42,.06);
+  }
+  .ai-footer-actions{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+    width:100%;
+  }
+  .ai-sign-actions,
+  .ai-preview-actions,
+  .ai-preview-topbar{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+  }
+  .ai-preview-topbar{ justify-content:space-between; }
+  .ai-preview-actions{ margin-top: 12px; }
+  .ai-preview-actions .btn,
+  .ai-sign-actions .btn{ border-radius: 999px; }
+  .ai-position-panel{
+    display:none;
+    margin-top: 12px;
+    border: 1px solid rgba(0,0,0,.08);
+    border-radius: 14px;
+    padding: 12px;
+    background: linear-gradient(180deg, rgba(0,123,255,.05), rgba(255,255,255,1));
+  }
+  .ai-position-grid{
+    display:grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 12px;
+    align-items:center;
+  }
+  .ai-position-help{ font-size: 12px; opacity: .78; }
+  .ai-sign-marker{
+    position:absolute;
+    left: 50%;
+    top: 78%;
+    width: 32%;
+    min-width: 120px;
+    max-width: 300px;
+    height: 58px;
+    transform: translate(-50%, -50%);
+    border: 2px dashed rgba(0,123,255,.9);
+    border-radius: 12px;
+    background: rgba(255,255,255,.88);
+    box-shadow: 0 14px 32px rgba(15,23,42,.12);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding: 8px 10px;
+    cursor: grab;
+    touch-action: none;
+    user-select:none;
+    z-index: 4;
+  }
+  .ai-sign-marker.is-dragging{ cursor: grabbing; }
+  .ai-sign-marker-label{
+    font-size: 11px;
+    font-weight: 800;
+    color: #0b3c5d;
+    text-align:center;
+    line-height: 1.2;
+    pointer-events:none;
+  }
+  .ai-pdfjs-page{
+    position: relative;
+    border-radius: 12px;
+  }
+  .ai-pdfjs-page.is-pickable{ cursor: crosshair; }
+  .ai-pdfjs-page.is-selected::after{
+    content: "";
+    position:absolute;
+    inset: 10px;
+    border: 2px solid rgba(0,123,255,.18);
+    border-radius: 10px;
+    pointer-events:none;
+  }
+  @media (max-width: 1024px){
+    #modalGerarMateriaIA .modal-dialog,
+    #modalAssinaturaPad .modal-dialog,
+    #modalAssinarICPBrasil .modal-dialog,
+    #modalFundamentacaoLegal .modal-dialog{
+      max-width: calc(100vw - 12px);
+      width: calc(100vw - 12px);
+      margin: 6px auto;
+    }
+    #modalGerarMateriaIA .modal-content,
+    #modalAssinaturaPad .modal-content,
+    #modalAssinarICPBrasil .modal-content,
+    #modalFundamentacaoLegal .modal-content{
+      max-height: calc(100vh - 12px);
+      border-radius: 18px;
+    }
+    .ai-preview-frame,
+    .ai-preview-frame iframe{
+      height: min(74vh, 920px);
+    }
+  }
+  @media (max-width: 768px){
+    .ai-mic-row,
+    .ai-position-grid,
+    .ai-preview-topbar,
+    .ai-sign-actions,
+    .ai-preview-actions{
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .ai-position-grid{
+      grid-template-columns: 1fr;
+    }
+    .ai-preview-frame,
+    .ai-preview-frame iframe{
+      height: calc(100vh - 330px);
+      min-height: 320px;
+    }
+    #modalGerarMateriaIA .modal-footer .btn{
+      width: 100%;
+    }
+    .ai-sign-marker{
+      width: 48%;
+      min-width: 138px;
+      height: 54px;
+    }
+  }
+
 </style>
 
 <template id="tpl-ai-materia-gen">
@@ -231,15 +407,15 @@
 </template>
 
 {# Modal principal IA #}
-<div class="modal fade" id="modalGerarMateriaIA" tabindex="-1" role="dialog" aria-labelledby="modalGerarMateriaIALabel" aria-hidden="true">
+<div class="modal fade" id="modalGerarMateriaIA" tabindex="-1" role="dialog" aria-labelledby="aiModalTitle" aria-hidden="true">
   <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
     <div class="modal-content" style="border-radius:16px; overflow:hidden;">
       <div class="modal-header">
         <div class="ai-modal-header">
           <i class="fa fa-microphone"></i>
           <div>
-            <h5 class="modal-title" id="modalGerarMateriaIALabel" style="margin:0;">Gerar Documento da Proposição</h5>
-            <div style="font-size:12px; opacity:.75;">Resumo/Áudio → numeração automática → PDF prévia → aprovar e anexar.</div>
+            <h5 class="modal-title" id="aiModalTitle" style="margin:0;">Gerar Documento da Proposição</h5>
+            <div id="aiModalSub" style="font-size:12px; opacity:.75;">Resumo/Áudio → numeração automática → PDF prévia → aprovar e anexar.</div>
           </div>
         </div>
         <button type="button" class="close" data-dismiss="modal" aria-label="Close">
@@ -292,8 +468,8 @@
         </div>
 
 
-        <!-- NOVO: ações de assinatura -->
-      <div style="margin-top:12px; display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:flex-end;">
+        <!-- ações de assinatura -->
+      <div class="ai-sign-actions" style="margin-top:12px; justify-content:flex-end;">
         <button type="button" class="btn btn-outline-primary ai-legal-btn" id="aiSignBtn" disabled>
           <i class="fa fa-pencil"></i> Assinar
         </button>
@@ -306,12 +482,12 @@
       </div>
 
         <div id="aiStepPreview" style="display:none;">
-          <div style="display:flex; gap:10px; align-items:center; justify-content:space-between; margin-bottom:10px;">
-            <div style="font-weight:900; font-size:14px;">
-              <i class="fa fa-file-pdf-o"></i> Prévia do documento
+          <div class="ai-preview-topbar" style="margin-bottom:10px;">
+            <div style="font-weight:900; font-size:14px;" id="aiPreviewTitleWrap">
+              <i class="fa fa-file-pdf-o"></i> <span id="aiPreviewTitle">Prévia do documento</span>
             </div>
 
-            <div style="display:flex; gap:10px; align-items:center;">
+            <div class="ai-preview-topbar" style="justify-content:flex-end;">
               <button type="button" class="btn btn-outline-primary ai-legal-btn" id="aiOpenLegalBtn" disabled>
                 <i class="fa fa-balance-scale"></i> Fundamentação legal
               </button>
@@ -334,8 +510,39 @@
             </div>
           </div>
 
-          <div style="margin-top:10px; font-size:13px; opacity:.8;">
+          <div id="aiPreviewHint" style="margin-top:10px; font-size:13px; opacity:.8;">
             Se estiver ok, clique <b>Aprovar</b> para anexar no “Texto Original”. Se ficou ruim, clique <b>Refazer</b>.
+          </div>
+
+          <div id="aiPositionPanel" class="ai-position-panel">
+            <div class="ai-position-grid">
+              <div>
+                <div style="font-weight:800; margin-bottom:4px;">Posição da assinatura no PDF</div>
+                <div class="ai-position-help">Toque ou clique na página para escolher o ponto. Depois arraste o marcador azul para o ajuste fino. Isso vale para desktop, tablet e celular.</div>
+              </div>
+              <div>
+                <label for="aiSigScaleRange" style="font-weight:800; font-size:12px; display:block; margin-bottom:4px;">Tamanho</label>
+                <input type="range" id="aiSigScaleRange" min="18" max="48" step="1" value="32" />
+              </div>
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+                <span class="ai-pill" id="aiSigPosBadge">página 1</span>
+                <button type="button" class="btn btn-outline-dark btn-sm" id="aiResetSigPosBtn">
+                  <i class="fa fa-crosshairs"></i> Recentralizar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="ai-preview-actions" id="aiPreviewActions">
+            <a id="aiOpenPdfBtn" class="btn btn-outline-secondary" target="_blank" rel="noopener">
+              <i class="fa fa-external-link"></i> Abrir PDF
+            </a>
+            <a id="aiDownloadPdfBtn" class="btn btn-outline-primary" download>
+              <i class="fa fa-download"></i> Baixar PDF
+            </a>
+            <a id="aiDownloadDocxBtn" class="btn btn-outline-success" style="display:none;" download>
+              <i class="fa fa-file-word-o"></i> Baixar DOCX
+            </a>
           </div>
 
           <div id="aiApproveError" class="alert alert-danger" style="display:none; margin-top:12px;"></div>
@@ -343,19 +550,21 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal" id="aiCancelBtn">Cancelar</button>
+        <div class="ai-footer-actions">
+          <button type="button" class="btn btn-outline-secondary" data-dismiss="modal" id="aiCancelBtn">Cancelar</button>
 
-        <button type="button" class="btn btn-primary" id="aiGerarBtn">
-          <i class="fa fa-magic"></i> Gerar
-        </button>
+          <button type="button" class="btn btn-primary" id="aiGerarBtn">
+            <i class="fa fa-magic"></i> Gerar
+          </button>
 
-        <button type="button" class="btn btn-outline-dark ai-btn-reject" id="aiRefazerBtn" style="display:none;">
-          <i class="fa fa-refresh"></i> Refazer
-        </button>
+          <button type="button" class="btn btn-outline-dark ai-btn-reject" id="aiRefazerBtn" style="display:none;">
+            <i class="fa fa-refresh"></i> Refazer
+          </button>
 
-        <button type="button" class="btn btn-success ai-btn-approve" id="aiAprovarBtn" style="display:none;">
-          <i class="fa fa-check"></i> Aprovar e anexar
-        </button>
+          <button type="button" class="btn btn-success ai-btn-approve" id="aiAprovarBtn" style="display:none;">
+            <i class="fa fa-check"></i> Aprovar e anexar
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -663,6 +872,7 @@
   const ENDPOINT_GERAR = "/materia/gerar-documento-ia";          // ajuste se necessário
   const ENDPOINT_CONFIRMAR = "/materia/gerar-documento-ia/confirmar";
   const ENDPOINT_RECUPERAR_NUMERO = "/materia/recuperar-materia"; // já existe no seu SAPL
+  const ENDPOINT_PREVIEW_ORIGINAL = "/materia/ai/texto-original/preview/";
   const API_TIPO_PROPOSICAO = "/api/materia/tipoproposicao/";     // /<id>/
   const API_TIPO_MATERIA = "/api/materia/tipomaterialegislativa/";// /<id>/
 
@@ -686,16 +896,25 @@
 
   function isCoarseTouch(){
     const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-    return coarse;
+    return !!coarse;
   }
 
   function isAndroid(){
     return /Android/i.test(navigator.userAgent || "");
   }
 
+  function isTouchDevice(){
+    return isCoarseTouch() || (navigator.maxTouchPoints || 0) > 1;
+  }
+
+  function isTabletLikeViewport(){
+    return Math.min(window.innerWidth || 0, window.innerHeight || 0) >= 600 && Math.max(window.innerWidth || 0, window.innerHeight || 0) <= 1600;
+  }
+
+  let forcePdfJsMode = false;
+
   function usePdfJsPreview(){
-    // Android + touch: usa PDF.js
-    return isAndroid() && isCoarseTouch();
+    return !!forcePdfJsMode || isAndroid() || isTouchDevice() || isTabletLikeViewport();
   }
 
   function clearPdfPreview(){
@@ -712,6 +931,58 @@
     if (fb) fb.style.display = "none";
   }
 
+  function waitAnimationFrame(){
+    return new Promise((resolve)=> requestAnimationFrame(resolve));
+  }
+
+  async function waitPreviewLayoutReady(){
+    const wrap = el("aiPdfJsWrap");
+    const modal = document.getElementById("modalGerarMateriaIA");
+    const frame = document.querySelector("#modalGerarMateriaIA .ai-preview-frame");
+    let stableCount = 0;
+    let prevWidth = 0;
+
+    for (let i = 0; i < 28; i++){
+      await waitAnimationFrame();
+      const basis = wrap || frame;
+      const width = Math.floor(basis?.getBoundingClientRect?.().width || 0);
+      const modalVisible = !!(modal && (modal.classList.contains("show") || getComputedStyle(modal).display !== "none"));
+
+      if (modalVisible && width >= 320){
+        if (Math.abs(width - prevWidth) <= 2){
+          stableCount += 1;
+        } else {
+          stableCount = 0;
+          prevWidth = width;
+        }
+        if (stableCount >= 3){
+          return Math.max(320, width);
+        }
+      }
+    }
+
+    const fallbackWidth = Math.floor((wrap || frame)?.getBoundingClientRect?.().width || 0);
+    return Math.max(320, fallbackWidth || 320);
+  }
+
+  async function waitModalShown(modalId){
+    const modal = document.getElementById(modalId);
+    if (!modal) return;
+    if (modal.classList.contains('show')){
+      await waitAnimationFrame();
+      return;
+    }
+    await new Promise((resolve)=>{
+      const done = ()=>{
+        modal.removeEventListener('shown.bs.modal', done);
+        resolve();
+      };
+      modal.addEventListener('shown.bs.modal', done, { once: true });
+      setTimeout(done, 450);
+    });
+    await waitAnimationFrame();
+  }
+
   async function renderPdfAllPages(blob){
     const token = ++pdfRenderToken;
 
@@ -724,9 +995,7 @@
     wrap.style.display = "block";
     wrap.innerHTML = "";
 
-    // garante layout calculado (largura real do modal)
-    await new Promise(r => requestAnimationFrame(r));
-    await new Promise(r => requestAnimationFrame(r));
+    const targetCssWidth = await waitPreviewLayoutReady();
 
     const ab = await blob.arrayBuffer();
     if (token !== pdfRenderToken) return true;
@@ -734,11 +1003,8 @@
     const pdf = await pdfjs.getDocument({ data: new Uint8Array(ab) }).promise;
     if (token !== pdfRenderToken) return true;
 
-    const rect = wrap.getBoundingClientRect();
-    const targetCssWidth = Math.max(320, Math.floor(rect.width));
-
-    // DPR alto, mas sem explodir memória no tablet
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // um pouco mais nítido, sem torrar memória de tablet
+    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.6), 2.5);
 
     // render progressivo página a página
     for (let p=1; p<=pdf.numPages; p++){
@@ -750,7 +1016,10 @@
       const viewport = page.getViewport({ scale: scaleCss });
 
       const holder = document.createElement("div");
-      holder.className = "ai-pdfjs-page";
+      holder.className = "ai-pdfjs-page" + (allowSignaturePlacement ? " is-pickable" : "");
+      holder.dataset.pageNumber = String(p);
+      holder.style.width = `${targetCssWidth}px`;
+      holder.style.maxWidth = '100%';
       wrap.appendChild(holder);
 
       const canvas = document.createElement("canvas");
@@ -759,24 +1028,64 @@
 
       canvas.style.width = `${Math.floor(viewport.width)}px`;
       canvas.style.height = `${Math.floor(viewport.height)}px`;
+      canvas.style.maxWidth = '100%';
 
       canvas.width = Math.floor(viewport.width * dpr);
       canvas.height = Math.floor(viewport.height * dpr);
 
-      const ctx = canvas.getContext("2d");
+      const ctx = canvas.getContext("2d", { alpha: false });
+      if (ctx){
+        ctx.imageSmoothingEnabled = true;
+        try { ctx.imageSmoothingQuality = 'high'; } catch(e){}
+      }
       const transform = dpr !== 1 ? [dpr, 0, 0, dpr, 0, 0] : null;
 
       await page.render({ canvasContext: ctx, viewport, transform }).promise;
     }
 
+    if (allowSignaturePlacement){
+      setupSignaturePlacementAfterRender();
+    } else {
+      destroySignatureMarker();
+    }
+
     return true;
+  }
+
+  let previewOpenUrlBase = "";
+
+  function getPreviewOpenUrl(){
+    return previewOpenUrlBase ? (previewOpenUrlBase + (previewOpenUrlBase.includes("?") ? "&" : "?") + "v=" + Date.now()) : (pdfBlobUrl || "#");
+  }
+
+  function syncPreviewLinks(){
+    const openUrl = getPreviewOpenUrl();
+    const openBtns = [el("aiPdfOpenLink"), el("aiOpenPdfBtn")];
+    openBtns.forEach((node)=>{ if (node) node.href = openUrl; });
+    const downloadPdf = el("aiDownloadPdfBtn");
+    if (downloadPdf){
+      downloadPdf.href = pdfBlobUrl || openUrl;
+      downloadPdf.download = pdfFilename || "Documento.pdf";
+    }
+    const downloadDocx = el("aiDownloadDocxBtn");
+    if (downloadDocx){
+      const hasAiPreviewUrl = previewMode === "ai" && !!previewOpenUrlBase;
+      if (hasAiPreviewUrl){
+        const sep = previewOpenUrlBase.includes("?") ? "&" : "?";
+        downloadDocx.style.display = "inline-flex";
+        downloadDocx.href = `${previewOpenUrlBase}${sep}download=docx`;
+        downloadDocx.download = (pdfFilename || "Documento.pdf").replace(/\.pdf$/i, ".docx");
+      } else {
+        downloadDocx.style.display = "none";
+        downloadDocx.removeAttribute("href");
+      }
+    }
   }
 
   async function showPdfPreview({ pdfBlob, previewUrlForOpen }){
     clearPdfPreview();
-
-    const openLink = el("aiPdfOpenLink");
-    if (openLink) openLink.href = previewUrlForOpen || "#";
+    previewOpenUrlBase = previewUrlForOpen || previewOpenUrlBase || "";
+    syncPreviewLinks();
 
     if (usePdfJsPreview()){
       const ok = await renderPdfAllPages(pdfBlob);
@@ -784,9 +1093,8 @@
         el("aiPdfFallback").style.display = "block";
       }
     } else {
-      // desktop: iframe com blobURL
       el("aiPdfFrame").style.display = "block";
-      el("aiPdfFrame").src = pdfBlobUrl; // você já cria pdfBlobUrl hoje
+      el("aiPdfFrame").src = pdfBlobUrl || previewUrlForOpen || "about:blank";
     }
   }
 
@@ -920,10 +1228,10 @@
       preview_id: previewId,
       sig_token: sigToken,
       assinatura_png_base64: pngBase64,
-      signer_name: signerName || autorNomeResolved || ""
+      signer_name: signerName || autorNomeResolved || "",
+      signature_position: getSignaturePositionPayload(),
     });
 
-    // atualiza pdf em memória
     const dataUrl = "data:application/pdf;base64," + data.pdf_base64;
     pdfBlob = await (await fetch(dataUrl)).blob();
 
@@ -931,15 +1239,233 @@
       try { URL.revokeObjectURL(pdfBlobUrl); } catch(e){}
     }
     pdfBlobUrl = URL.createObjectURL(pdfBlob);
-    el("aiPdfFrame").src = pdfBlobUrl;
+    syncPreviewLinks();
+    await showPdfPreview({ pdfBlob, previewUrlForOpen: getPreviewOpenUrl() });
 
-    // UI state
     isSigned = true;
     el("aiSignState").style.display = "inline-block";
-    el("aiSignState").textContent = "assinado";
+    el("aiSignState").textContent = previewMode === 'original' ? 'assinado no PDF' : 'assinado';
 
-    // token é one-shot: mata aqui (obriga senha de novo se quiser re-assinar)
     sigToken = null;
+  }
+
+
+
+  let previewMode = "ai";
+  let allowSignaturePlacement = false;
+  let signaturePlacement = null;
+  let signatureMarker = null;
+  let suppressTextoOriginalWatcher = false;
+  let originalLocalFile = null;
+
+  function setMainModalContext(mode){
+    previewMode = mode === "original" ? "original" : "ai";
+    const title = el("aiModalTitle");
+    const sub = el("aiModalSub");
+    const icon = document.querySelector('#modalGerarMateriaIA .ai-modal-header > i');
+    const hint = el("aiPreviewHint");
+    const previewTitle = el("aiPreviewTitle");
+    const legalBtn = el("aiOpenLegalBtn");
+    const approveBtn = el("aiAprovarBtn");
+    const refazerBtn = el("aiRefazerBtn");
+
+    if (previewMode === "original"){
+      if (title) title.textContent = "Prévia do Texto Original";
+      if (sub) sub.textContent = "PDF pronto → escolha onde assinar → aprove e anexe.";
+      if (icon) icon.className = "fa fa-file-pdf-o";
+      if (hint) hint.innerHTML = 'Confira o arquivo e, se quiser assinar, escolha o local direto na prévia. Depois clique <b>Aprovar e anexar</b>.';
+      if (previewTitle) previewTitle.textContent = "Prévia do PDF anexado";
+      if (legalBtn){ legalBtn.disabled = true; legalBtn.style.display = "none"; }
+      if (approveBtn) approveBtn.innerHTML = '<i class="fa fa-check"></i> Aprovar e anexar';
+      if (refazerBtn) refazerBtn.style.display = 'none';
+    } else {
+      if (title) title.textContent = "Gerar Documento da Proposição";
+      if (sub) sub.textContent = "Resumo/Áudio → numeração automática → PDF prévia → aprovar e anexar.";
+      if (icon) icon.className = "fa fa-microphone";
+      if (hint) hint.innerHTML = 'Se estiver ok, clique <b>Aprovar</b> para anexar no “Texto Original”. Se ficou ruim, clique <b>Refazer</b>.';
+      if (previewTitle) previewTitle.textContent = "Prévia do documento";
+      if (legalBtn) legalBtn.style.display = 'inline-flex';
+      if (approveBtn) approveBtn.innerHTML = '<i class="fa fa-check"></i> Aprovar e anexar';
+    }
+  }
+
+  function syncFooterButtons(){
+    const gerar = el('aiGerarBtn');
+    const refazer = el('aiRefazerBtn');
+    const aprovar = el('aiAprovarBtn');
+    const inputStep = el('aiStepInput')?.style.display !== 'none';
+    if (previewMode === 'original'){
+      if (gerar) gerar.style.display = 'none';
+      if (refazer) refazer.style.display = 'none';
+      if (aprovar) aprovar.style.display = 'inline-block';
+      return;
+    }
+    if (gerar) gerar.style.display = inputStep ? 'inline-block' : 'none';
+    if (refazer) refazer.style.display = inputStep ? 'none' : 'inline-block';
+    if (aprovar) aprovar.style.display = inputStep ? 'none' : 'inline-block';
+  }
+
+  function destroySignatureMarker(){
+    if (signatureMarker && signatureMarker.parentNode){
+      signatureMarker.parentNode.removeChild(signatureMarker);
+    }
+    signatureMarker = null;
+    document.querySelectorAll('.ai-pdfjs-page').forEach((node)=> node.classList.remove('is-selected'));
+  }
+
+  function buildDefaultSignaturePlacement(){
+    signaturePlacement = {
+      page_number: 1,
+      x_pct: 0.34,
+      y_pct: 0.78,
+      width_pct: 0.32,
+      height_pct: 0.075,
+    };
+    return signaturePlacement;
+  }
+
+  function getMarkerHeightRatio(widthPct){
+    return Math.max(0.05, Math.min(0.16, widthPct * 0.24));
+  }
+
+  function updateSignatureBadge(){
+    const badge = el('aiSigPosBadge');
+    if (!badge || !signaturePlacement) return;
+    badge.textContent = `página ${signaturePlacement.page_number}`;
+  }
+
+  function ensureSignatureMarker(){
+    if (signatureMarker) return signatureMarker;
+    const marker = document.createElement('div');
+    marker.id = 'aiSignMarker';
+    marker.className = 'ai-sign-marker';
+    marker.innerHTML = '<div class="ai-sign-marker-label">Assinatura<br>arraste aqui</div>';
+    let drag = null;
+
+    marker.addEventListener('pointerdown', (ev)=>{
+      if (!allowSignaturePlacement) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const holder = marker.parentElement;
+      if (!holder) return;
+      holder.classList.add('is-selected');
+      marker.classList.add('is-dragging');
+      marker.setPointerCapture?.(ev.pointerId);
+      drag = { holder, pointerId: ev.pointerId, dx: ev.clientX - marker.getBoundingClientRect().left, dy: ev.clientY - marker.getBoundingClientRect().top };
+    });
+
+    const move = (ev)=>{
+      if (!drag || ev.pointerId !== drag.pointerId) return;
+      ev.preventDefault();
+      placeMarkerWithinHolder(drag.holder, ev.clientX - drag.dx, ev.clientY - drag.dy);
+    };
+    const stop = (ev)=>{
+      if (!drag || (ev.pointerId && ev.pointerId !== drag.pointerId)) return;
+      marker.classList.remove('is-dragging');
+      drag = null;
+    };
+    marker.addEventListener('pointermove', move);
+    marker.addEventListener('pointerup', stop);
+    marker.addEventListener('pointercancel', stop);
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+
+    signatureMarker = marker;
+    return marker;
+  }
+
+  function holderRect(holder){
+    return holder.querySelector('.ai-pdfjs-canvas')?.getBoundingClientRect() || holder.getBoundingClientRect();
+  }
+
+  function applyMarkerSize(holder){
+    const marker = ensureSignatureMarker();
+    const scaleInput = el('aiSigScaleRange');
+    const widthPct = Math.max(0.18, Math.min(0.48, (Number(scaleInput?.value || 32) / 100)));
+    const hPct = getMarkerHeightRatio(widthPct);
+    const rect = holderRect(holder);
+    marker.style.width = `${Math.max(120, rect.width * widthPct)}px`;
+    marker.style.height = `${Math.max(48, rect.height * hPct)}px`;
+    if (signaturePlacement){
+      signaturePlacement.width_pct = widthPct;
+      signaturePlacement.height_pct = hPct;
+    }
+  }
+
+  function placeMarkerWithinHolder(holder, leftPx, topPx){
+    const marker = ensureSignatureMarker();
+    if (!holder) return;
+    document.querySelectorAll('.ai-pdfjs-page').forEach((node)=> node.classList.toggle('is-selected', node === holder));
+    if (marker.parentElement !== holder){
+      holder.appendChild(marker);
+    }
+    applyMarkerSize(holder);
+    const rect = holderRect(holder);
+    const wrapRect = holder.getBoundingClientRect();
+    const markerRect = marker.getBoundingClientRect();
+    const localLeft = Math.max(10, Math.min((leftPx - wrapRect.left), rect.width - markerRect.width - 10));
+    const localTop = Math.max(10, Math.min((topPx - wrapRect.top), rect.height - markerRect.height - 10));
+    marker.style.left = `${localLeft}px`;
+    marker.style.top = `${localTop}px`;
+    marker.style.transform = 'none';
+
+    signaturePlacement = {
+      page_number: Number(holder.dataset.pageNumber || 1),
+      x_pct: Math.max(0, Math.min(1, localLeft / rect.width)),
+      y_pct: Math.max(0, Math.min(1, localTop / rect.height)),
+      width_pct: Math.max(0.18, Math.min(0.48, markerRect.width / rect.width)),
+      height_pct: Math.max(0.05, Math.min(0.16, markerRect.height / rect.height)),
+    };
+    updateSignatureBadge();
+  }
+
+  function placeMarkerByRatio(holder, placement){
+    const rect = holderRect(holder);
+    const widthPct = placement?.width_pct || 0.32;
+    const heightPct = placement?.height_pct || getMarkerHeightRatio(widthPct);
+    const markerLeft = rect.width * (placement?.x_pct ?? 0.34);
+    const markerTop = rect.height * (placement?.y_pct ?? 0.78);
+    const marker = ensureSignatureMarker();
+    marker.style.width = `${Math.max(120, rect.width * widthPct)}px`;
+    marker.style.height = `${Math.max(48, rect.height * heightPct)}px`;
+    placeMarkerWithinHolder(holder, holder.getBoundingClientRect().left + markerLeft, holder.getBoundingClientRect().top + markerTop);
+  }
+
+  function getLastPdfPageHolder(){
+    const pages = Array.from(document.querySelectorAll('.ai-pdfjs-page'));
+    return pages.length ? pages[pages.length - 1] : null;
+  }
+
+  function setupSignaturePlacementAfterRender(){
+    const panel = el('aiPositionPanel');
+    if (panel) panel.style.display = allowSignaturePlacement ? 'block' : 'none';
+    if (!allowSignaturePlacement) return;
+
+    const pages = Array.from(document.querySelectorAll('.ai-pdfjs-page'));
+    pages.forEach((holder)=>{
+      holder.classList.add('is-pickable');
+      holder.onclick = (ev)=>{
+        if (ev.target && ev.target.closest('#aiSignMarker')) return;
+        placeMarkerWithinHolder(holder, ev.clientX, ev.clientY);
+      };
+    });
+
+    const base = signaturePlacement || buildDefaultSignaturePlacement();
+    const targetHolder = pages.find((node)=> Number(node.dataset.pageNumber || 1) === Number(base.page_number || 1)) || getLastPdfPageHolder() || pages[0];
+    if (targetHolder){
+      if (!signaturePlacement){
+        signaturePlacement = { ...base, page_number: Number(targetHolder.dataset.pageNumber || 1) };
+      }
+      requestAnimationFrame(()=> placeMarkerByRatio(targetHolder, signaturePlacement));
+    }
+    updateSignatureBadge();
+  }
+
+  function getSignaturePositionPayload(){
+    if (!allowSignaturePlacement){
+      return null;
+    }
+    return signaturePlacement || buildDefaultSignaturePlacement();
   }
 
   // ========= JSON safe =========
@@ -966,9 +1492,7 @@
     const isInput = step === "input";
     el('aiStepInput').style.display = isInput ? 'block' : 'none';
     el('aiStepPreview').style.display = isInput ? 'none' : 'block';
-    el('aiGerarBtn').style.display = isInput ? 'inline-block' : 'none';
-    el('aiRefazerBtn').style.display = isInput ? 'none' : 'inline-block';
-    el('aiAprovarBtn').style.display = isInput ? 'none' : 'inline-block';
+    syncFooterButtons();
   }
   function showError(msg){
     const e = el('aiError');
@@ -1011,6 +1535,7 @@
 
   // ========= preview state =========
   let previewId = null, pdfBlob = null, pdfFilename = null, legalText = "", pdfBlobUrl = null;
+  let previewOpenUrl = "";
 
     // ===== NOVO: estado assinatura =====
   let autorNomeResolved = "";
@@ -1022,6 +1547,14 @@
     pdfBlob = null;
     pdfFilename = null;
     legalText = "";
+    previewOpenUrlBase = "";
+    forcePdfJsMode = false;
+    allowSignaturePlacement = false;
+    signaturePlacement = null;
+    destroySignatureMarker();
+    originalLocalFile = null;
+    const approveErr = el('aiApproveError');
+    if (approveErr){ approveErr.style.display = 'none'; approveErr.textContent = ''; }
 
     if (pdfBlobUrl){
       try { URL.revokeObjectURL(pdfBlobUrl); } catch(e){}
@@ -1040,6 +1573,9 @@
     el('aiOpenLegalBtn').disabled = true;
     el('aiOpenLegalBtn').title = '';
     el('aiLegalText').textContent = "";
+    if (el('aiPositionPanel')) el('aiPositionPanel').style.display = 'none';
+    syncPreviewLinks();
+    setMainModalContext('ai');
   }
 
   // ========= fundamentação render =========
@@ -1387,6 +1923,10 @@ async function ensureNumeroAno(){
 
   // ========= IA submit =========
   async function submitGenerate(){
+    setMainModalContext('ai');
+    previewMode = 'ai';
+    allowSignaturePlacement = false;
+    forcePdfJsMode = false;
     el('aiError').style.display = 'none';
 
     const prompt = (el('aiPrompt').value || '').trim();
@@ -1482,10 +2022,8 @@ async function ensureNumeroAno(){
       stopLoading();
       goStep("preview");
 
-      // URL pra "Abrir PDF"
-      const previewUrlForOpen = (data.preview_url ? (data.preview_url + (data.preview_url.includes("?") ? "&" : "?") + "v=" + Date.now()) : pdfBlobUrl);
-
-      await showPdfPreview({ pdfBlob, previewUrlForOpen });
+      previewOpenUrlBase = data.preview_url || pdfBlobUrl || '';
+      await showPdfPreview({ pdfBlob, previewUrlForOpen: getPreviewOpenUrl() });
 
     }catch(err){
       stopLoading();
@@ -1512,10 +2050,14 @@ async function ensureNumeroAno(){
 
     const fileInput = document.getElementById('id_texto_original') || byName('texto_original');
     if (fileInput){
-      const file = new File([pdfBlob], pdfFilename, { type: "application/pdf" });
+      const chosenFile = (previewMode === 'original' && originalLocalFile)
+        ? originalLocalFile
+        : new File([pdfBlob], pdfFilename, { type: "application/pdf" });
       const dt = new DataTransfer();
-      dt.items.add(file);
+      dt.items.add(chosenFile);
+      suppressTextoOriginalWatcher = true;
       fileInput.files = dt.files;
+      setTimeout(()=>{ suppressTextoOriginalWatcher = false; }, 80);
     }
 
     // best-effort limpa cache do preview
@@ -1550,6 +2092,89 @@ async function ensureNumeroAno(){
     goStep("input");
   }
 
+
+  async function openOriginalPdfPreview(file){
+    if (!file) return;
+    const isPdf = (file.type || '').toLowerCase().includes('pdf') || /\.pdf$/i.test(file.name || '');
+    if (!isPdf) return;
+
+    resetPreviewState();
+    setMainModalContext('original');
+    previewMode = 'original';
+    allowSignaturePlacement = true;
+    forcePdfJsMode = true;
+    legalText = "";
+    originalLocalFile = file;
+
+    const approveErr = el('aiApproveError');
+    if (approveErr){
+      approveErr.style.display = 'none';
+      approveErr.textContent = '';
+    }
+
+    pdfFilename = file.name || 'TextoOriginal.pdf';
+    pdfBlob = file;
+    if (pdfBlobUrl){ try { URL.revokeObjectURL(pdfBlobUrl); } catch(e){} }
+    pdfBlobUrl = URL.createObjectURL(file);
+    previewOpenUrlBase = pdfBlobUrl;
+
+    if (el('aiSignBtn')) el('aiSignBtn').disabled = true;
+    if (el('aiSignIcpBtn')) el('aiSignIcpBtn').disabled = true;
+
+    goStep('preview');
+    syncFooterButtons();
+    $('#modalGerarMateriaIA').modal('show');
+    await waitModalShown('modalGerarMateriaIA');
+
+    await showPdfPreview({ pdfBlob: file, previewUrlForOpen: pdfBlobUrl });
+    startLoading();
+
+    try{
+      const fd = new FormData();
+      fd.append('pdf', file, file.name || 'TextoOriginal.pdf');
+      fd.append('form_state', JSON.stringify({
+        autor_nome: getSelectedTextByName('autor') || getInputValueByName('autor') || '',
+      }));
+
+      const resp = await fetch(ENDPOINT_PREVIEW_ORIGINAL, {
+        method: 'POST',
+        headers: { 'X-CSRFToken': getCookie('csrftoken') },
+        body: fd,
+        credentials: 'include'
+      });
+      const data = await safeJson(resp);
+      if (!resp.ok || !data.ok){
+        throw new Error(data.error || 'Falha ao preparar assinatura do PDF anexado.');
+      }
+
+      previewId = data.preview_id || null;
+      autorNomeResolved = (data.autor_nome || '').trim();
+      previewOpenUrlBase = data.preview_url || pdfBlobUrl || '';
+
+      if (el('aiSignBtn')) el('aiSignBtn').disabled = !previewId;
+      if (el('aiSignIcpBtn')) el('aiSignIcpBtn').disabled = !previewId;
+      if (autorNomeResolved){
+        const nm = document.getElementById('sigNomeInput');
+        const tp = document.getElementById('sigTypeText');
+        if (nm) nm.value = autorNomeResolved;
+        if (tp) tp.value = autorNomeResolved;
+      }
+      syncPreviewLinks();
+    }catch(err){
+      console.error('Falha ao subir preview do Texto Original:', err);
+      if (approveErr){
+        approveErr.textContent = 'Prévia local carregada, mas o servidor não conseguiu preparar a assinatura deste PDF agora. Você ainda pode aprovar e anexar; para assinar, corrija a rota /materia/ai/texto-original/preview/ no backend.';
+        approveErr.style.display = 'block';
+      }
+      previewId = null;
+      if (el('aiSignBtn')) el('aiSignBtn').disabled = true;
+      if (el('aiSignIcpBtn')) el('aiSignIcpBtn').disabled = true;
+    }finally{
+      stopLoading();
+      syncFooterButtons();
+    }
+  }
+
   // ========= injeta card =========
   function mountAICard(){
     const tpl = document.getElementById('tpl-ai-materia-gen');
@@ -1574,6 +2199,8 @@ async function ensureNumeroAno(){
       if (!t) return;
 
       resetPreviewState();
+      setMainModalContext('ai');
+      previewMode = 'ai';
       el('aiError').style.display = 'none';
       el('aiPrompt').value = '';
 
@@ -1606,12 +2233,24 @@ async function ensureNumeroAno(){
       try{ await ensureNumeroAno(); }catch(e){}
 
       goStep("input");
+      syncFooterButtons();
       $('#modalGerarMateriaIA').modal({ backdrop: 'static', keyboard: false });
     });
 
     el('aiGerarBtn')?.addEventListener('click', submitGenerate);
     el('aiRefazerBtn')?.addEventListener('click', reject);
     el('aiAprovarBtn')?.addEventListener('click', approve);
+
+
+    const textoOriginalInput = document.getElementById('id_texto_original') || byName('texto_original');
+    textoOriginalInput?.addEventListener('change', async (ev)=>{
+      if (suppressTextoOriginalWatcher) return;
+      const file = ev.target?.files?.[0];
+      if (!file) return;
+      const isPdf = (file.type || '').toLowerCase().includes('pdf') || /\.pdf$/i.test(file.name || '');
+      if (!isPdf) return;
+      await openOriginalPdfPreview(file);
+    });
 
     el('aiOpenLegalBtn')?.addEventListener('click', ()=>{
       if (!legalText) return;
@@ -1682,6 +2321,23 @@ async function ensureNumeroAno(){
       try{ renderTypedSignature(); }catch(e){}
     });
     document.getElementById("sigTypeFont")?.addEventListener("change", renderTypedSignature);
+
+    el('aiSigScaleRange')?.addEventListener('input', ()=>{
+      const holder = signatureMarker?.parentElement || getLastPdfPageHolder();
+      if (holder){
+        const curr = signaturePlacement || buildDefaultSignaturePlacement();
+        signaturePlacement = { ...curr, width_pct: Number(el('aiSigScaleRange').value || 32) / 100, height_pct: getMarkerHeightRatio(Number(el('aiSigScaleRange').value || 32) / 100) };
+        placeMarkerByRatio(holder, signaturePlacement);
+      }
+    });
+    el('aiResetSigPosBtn')?.addEventListener('click', ()=>{
+      signaturePlacement = buildDefaultSignaturePlacement();
+      const holder = getLastPdfPageHolder() || document.querySelector('.ai-pdfjs-page');
+      if (holder){
+        signaturePlacement.page_number = Number(holder.dataset.pageNumber || 1);
+        placeMarkerByRatio(holder, signaturePlacement);
+      }
+    });
 
     // aplicar assinatura no PDF
     document.getElementById("sigApplyBtn")?.addEventListener("click", async ()=>{
@@ -1797,7 +2453,7 @@ async function ensureNumeroAno(){
       if (!previewId) throw new Error("Sem preview_id.");
 
       icpSetStatus("Iniciando assinatura (REST PKI)…");
-      const data = await postJson(ENDPOINT_ICP_START, { preview_id: previewId });
+      const data = await postJson(ENDPOINT_ICP_START, { preview_id: previewId, signature_position: getSignaturePositionPayload() });
 
       icpToken = data.token;
       icpRestEndpoint = data.rest_pki_endpoint || "https://pki.rest/";
@@ -1831,7 +2487,8 @@ async function ensureNumeroAno(){
       pdfBlob = await (await fetch(dataUrl)).blob();
       if (pdfBlobUrl){ try { URL.revokeObjectURL(pdfBlobUrl); } catch(e){} }
       pdfBlobUrl = URL.createObjectURL(pdfBlob);
-      el("aiPdfFrame").src = pdfBlobUrl;
+      syncPreviewLinks();
+      await showPdfPreview({ pdfBlob, previewUrlForOpen: getPreviewOpenUrl() });
 
       isSigned = true;
       el("aiSignState").style.display = "inline-block";
@@ -1884,8 +2541,8 @@ async function ensureNumeroAno(){
       // mata menu de contexto (segurar)
       mic.addEventListener("contextmenu", (e)=>{ e.preventDefault(); });
 
-      if (usePdfJsPreview()) {
-        // Tablet/Android: toque = alterna gravação
+      if (isTouchDevice()) {
+        // Tablet/celular: toque = alterna gravação
         mic.addEventListener("click", async (e)=>{
           e.preventDefault();
           if (!mediaRecorder || mediaRecorder.state !== "recording"){
@@ -1927,7 +2584,9 @@ async function ensureNumeroAno(){
 
   $(document).ready(function(){
     mountAICard();
+    setMainModalContext('ai');
     bindUI();
+    syncFooterButtons();
   });
 
 })();

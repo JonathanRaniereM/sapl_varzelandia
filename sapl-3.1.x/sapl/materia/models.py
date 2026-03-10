@@ -899,6 +899,14 @@ class Proposicao(models.Model):
         verbose_name=_('Matéria anexadora'),
         related_name=_('proposicao_set')
     )
+    
+    qr_public_token = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
+        db_index=True,
+        verbose_name="Token público do QR"
+    )
 
     content_type = models.ForeignKey(
         ContentType,

@@ -2077,13 +2077,52 @@ class ProposicaoForm(FileFieldCheckMixin, forms.ModelForm):
                 cd['materia_de_vinculo'] = materia_de_vinculo
 
         return cd
-
+        
+        
+    def _qr_user_key(user_ref: str) -> str:
+         return f"ai_qr:user:{user_ref}"
+     
     def _persist_qr_token_cache(self, inst):
-        token = (self.cleaned_data.get("ai_qr_token") or "").strip()
+        token = (
+            (self.cleaned_data.get("ai_qr_token") or "")
+            or (self.data.get("ai_qr_token") or "")
+        ).strip()
+
+        user_refs = []
+
+        for candidate in (
+            self.data.get("user"),
+            self.initial.get("user"),
+            getattr(inst, "user", None),
+        ):
+            candidate = str(candidate or "").strip()
+            if candidate:
+                user_refs.append(candidate)
+
+        # fallback server-side: recupera o último QR gerado para este usuário
+        if not token:
+            for ref in user_refs:
+                token = str(cache.get(_qr_user_key(ref)) or "").strip()
+                if token:
+                    break
+
         if not token or not getattr(inst, "pk", None):
             return
+
+        # persiste no banco se o campo existir
+        if hasattr(inst, "qr_public_token"):
+            current = str(getattr(inst, "qr_public_token", "") or "").strip()
+            if current != token:
+                inst.qr_public_token = token
+                inst.save(update_fields=["qr_public_token"])
+
+        # atualiza cache principal e cache reverso
         cache.set(_qr_key(token), {"proposicao_pk": inst.pk}, _QR_TTL)
         cache.set(_qr_prop_key(inst.pk), token, _QR_TTL)
+
+        for ref in user_refs:
+            cache.set(_qr_user_key(ref), token, _QR_TTL)
+        
     def save(self, commit=True):
         cd = self.cleaned_data
         inst = self.instance
@@ -2375,6 +2414,13 @@ class ConfirmarProposicaoForm(ProposicaoForm):
 
         self.helper = SaplFormHelper()
         self.helper.layout = Layout(*fields)
+        
+        self.helper.layout.append(Field("ai_qr_token"))
+
+        if hasattr(self.instance, "qr_public_token"):
+            current_qr = str(getattr(self.instance, "qr_public_token", "") or "").strip()
+            if current_qr:
+                self.initial["ai_qr_token"] = current_qr
 
         self.fields['tipo_readonly'].initial = self.instance.tipo.descricao
         self.fields['autor_readonly'].initial = str(self.instance.autor)
@@ -2539,6 +2585,28 @@ class ConfirmarProposicaoForm(ProposicaoForm):
 
             materia.save()
             conteudo_gerado = materia
+            
+            proposicao.content_type = ContentType.objects.get_for_model(MateriaLegislativa)
+            proposicao.object_id = materia.pk
+            proposicao.data_recebimento = timezone.now()
+            proposicao.status = 'I'
+
+            if hasattr(proposicao, 'materia_id'):
+                proposicao.materia = materia
+
+            token = (
+                getattr(proposicao, "qr_public_token", "") or
+                cache.get(_qr_prop_key(proposicao.pk)) or
+                ""
+            ).strip()
+
+            if token:
+                cache.set(
+                    _qr_key(token),
+                    {"proposicao_pk": proposicao.pk, "materia_pk": materia.pk},
+                    _QR_TTL
+                )
+                cache.set(_qr_prop_key(proposicao.pk), token, _QR_TTL)
 
             if proposicao.texto_articulado.exists():
                 ta = proposicao.texto_articulado.first()
@@ -2609,8 +2677,21 @@ class ConfirmarProposicaoForm(ProposicaoForm):
                 kwargs={'pk': doc.pk})
 
         proposicao.conteudo_gerado_related = conteudo_gerado
-        proposicao.save()
 
+        proposicao.conteudo_gerado_related = conteudo_gerado
+
+        update_fields = [
+            "content_type",
+            "object_id",
+            "data_recebimento",
+            "status",
+        ]
+
+        if hasattr(proposicao, 'materia_id'):
+            update_fields.append("materia")
+
+        proposicao.save(update_fields=update_fields)
+        
         if self.instance.tipo.content_type.model_class() == TipoDocumento:
             return self.instance
 

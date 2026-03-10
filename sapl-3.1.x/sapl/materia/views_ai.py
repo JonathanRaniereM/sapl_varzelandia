@@ -39,6 +39,7 @@ from sapl.materia.models import TipoProposicao, MateriaLegislativa
 from django.db.models import Q
 
 import uuid
+import io
 
 from django.http import JsonResponse
 from django.views import View
@@ -117,35 +118,88 @@ def criar_materia_proposicao(proposicao):
 
     proposicao.save(update_fields=update_fields)
     
-    token = cache.get(_qr_prop_key(proposicao.pk))
-    if token:
-        cache.set(_qr_key(token), {"proposicao_pk": proposicao.pk, "materia_pk": materia.pk}, _QR_TTL)
+    token = (
+        str(getattr(proposicao, "qr_public_token", "") or "").strip()
+        or str(cache.get(_qr_prop_key(proposicao.pk)) or "").strip()
+    )
 
-    return materia
+    if token:
+        cache.set(
+            _qr_key(token),
+            {"proposicao_pk": proposicao.pk, "materia_pk": materia.pk},
+            _QR_TTL
+        )
+        cache.set(_qr_prop_key(proposicao.pk), token, _QR_TTL)
+        return materia
+
+
+def _qr_user_key(user_ref: str) -> str:
+    return f"ai_qr:user:{user_ref}"
+
 
 class PublicQrResolveView(View):
     authentication_classes = []
     permission_classes = []
 
     def get(self, request, token, *args, **kwargs):
-        data = cache.get(_qr_key(token)) or {}
+        token = (token or "").strip()
 
-        materia_pk = data.get("materia_pk")
-        if materia_pk:
-            return redirect(reverse("sapl.materia:materialegislativa_detail", kwargs={"pk": materia_pk}))
+        # 1) fonte principal: banco
+        proposicao = Proposicao.objects.filter(qr_public_token=token).first()
+        if proposicao:
+            ct_materia = ContentType.objects.get_for_model(MateriaLegislativa)
 
-        proposicao_pk = data.get("proposicao_pk")
-        if proposicao_pk:
-            # ainda não incorporou: página simples
+            if proposicao.content_type_id == ct_materia.id and proposicao.object_id:
+                return redirect(
+                    reverse(
+                        "sapl.materia:materialegislativa_detail",
+                        kwargs={"pk": proposicao.object_id}
+                    )
+                )
+
             return HttpResponse(
                 "<h3>Proposição ainda não incorporada.</h3>"
-                "<p>Quando virar Matéria Legislativa, este QR vai abrir direto a Matéria.</p>",
+                "<p>Esta proposição já foi salva no sistema, mas ainda não foi incorporada a uma Matéria Legislativa.</p>",
                 content_type="text/html; charset=utf-8",
                 status=200,
             )
 
-        return HttpResponse("QR inválido ou expirado.", status=404, content_type="text/plain; charset=utf-8")
+        # 2) fallback: cache para preview ainda não salvo
+        data = cache.get(_qr_key(token)) or {}
 
+        if data.get("status") == "preview":
+            return HttpResponse(
+                "<h3>Documento ainda não salvo.</h3>"
+                "<p>Este QR foi gerado durante o preview do documento, mas a proposição ainda não foi salva no sistema.</p>"
+                "<p>Depois de salvar a proposição, este QR passará a indicar que ela ainda não foi incorporada; após a incorporação, abrirá a Matéria Legislativa correspondente.</p>",
+                content_type="text/html; charset=utf-8",
+                status=200,
+            )
+
+        materia_pk = data.get("materia_pk")
+        if materia_pk:
+            return redirect(
+                reverse(
+                    "sapl.materia:materialegislativa_detail",
+                    kwargs={"pk": materia_pk}
+                )
+            )
+
+        proposicao_pk = data.get("proposicao_pk")
+        if proposicao_pk:
+            return HttpResponse(
+                "<h3>Proposição ainda não incorporada.</h3>"
+                "<p>Este QR já está vinculado a uma proposição salva, mas ela ainda não foi incorporada a uma Matéria Legislativa.</p>",
+                content_type="text/html; charset=utf-8",
+                status=200,
+            )
+
+        return HttpResponse(
+            "QR inválido ou expirado.",
+            status=404,
+            content_type="text/plain; charset=utf-8",
+        )
+        
 _ICP_TTL = 10 * 60  # 10 min
 
 
@@ -179,11 +233,326 @@ def _build_visual_representation_above_line():
     }
 
 
+def _safe_float(value, default=0.0):
+    try:
+        return float(value)
+    except Exception:
+        return float(default)
+
+
+def _normalize_signature_position(payload: dict | None, *, total_pages: int = 1) -> dict | None:
+    if not isinstance(payload, dict):
+        return None
+
+    page_number = int(_safe_float(payload.get("page_number"), 1) or 1)
+    page_number = max(1, min(total_pages or 1, page_number))
+
+    x_pct = max(0.0, min(0.95, _safe_float(payload.get("x_pct"), 0.34)))
+    y_pct = max(0.0, min(0.95, _safe_float(payload.get("y_pct"), 0.78)))
+    width_pct = max(0.10, min(0.80, _safe_float(payload.get("width_pct"), 0.32)))
+    height_pct = max(0.03, min(0.35, _safe_float(payload.get("height_pct"), 0.075)))
+
+    return {
+        "page_number": page_number,
+        "x_pct": x_pct,
+        "y_pct": y_pct,
+        "width_pct": width_pct,
+        "height_pct": height_pct,
+    }
+
+
+def _pt_to_cm(points: float) -> float:
+    return float(points) * 2.54 / 72.0
+
+
+def _position_to_pdf_rect(page_width_pt: float, page_height_pt: float, pos: dict) -> tuple[float, float, float, float]:
+    width_pt = float(page_width_pt) * _safe_float(pos.get("width_pct"), 0.32)
+    height_pt = float(page_height_pt) * _safe_float(pos.get("height_pct"), 0.075)
+    left_pt = float(page_width_pt) * _safe_float(pos.get("x_pct"), 0.34)
+    top_pt = float(page_height_pt) * _safe_float(pos.get("y_pct"), 0.78)
+    bottom_pt = max(0.0, float(page_height_pt) - top_pt - height_pt)
+
+    left_pt = max(0.0, min(float(page_width_pt) - width_pt, left_pt))
+    bottom_pt = max(0.0, min(float(page_height_pt) - height_pt, bottom_pt))
+    return left_pt, bottom_pt, width_pt, height_pt
+
+
+def _build_visual_representation_from_position(page_width_pt: float, page_height_pt: float, pos: dict):
+    left_pt, bottom_pt, width_pt, height_pt = _position_to_pdf_rect(page_width_pt, page_height_pt, pos)
+    return {
+        "position": {
+            "pageNumber": int(pos.get("page_number") or -1),
+            "measurementUnits": "centimeters",
+            "manual": {
+                "width": round(_pt_to_cm(width_pt), 3),
+                "height": round(_pt_to_cm(height_pt), 3),
+                "left": round(_pt_to_cm(left_pt), 3),
+                "bottom": round(_pt_to_cm(bottom_pt), 3),
+            },
+        },
+        "text": {
+            "text": "Assinado por {{name}}\nCPF {{national_id}}",
+            "fontSize": 10.0,
+            "includeSigningTime": True,
+            "horizontalAlign": "Left",
+            "container": {"left": 0.2, "top": 0.2, "right": 0.2, "bottom": 0.2},
+        },
+    }
+
+
+def _build_signature_overlay_pdf(page_width_pt: float, page_height_pt: float, png_bytes: bytes, position: dict) -> bytes:
+    from reportlab.pdfgen import canvas as rl_canvas
+    from reportlab.lib.utils import ImageReader
+
+    left_pt, bottom_pt, width_pt, height_pt = _position_to_pdf_rect(page_width_pt, page_height_pt, position)
+    buf = io.BytesIO()
+    c = rl_canvas.Canvas(buf, pagesize=(float(page_width_pt), float(page_height_pt)))
+    c.drawImage(
+        ImageReader(io.BytesIO(png_bytes)),
+        left_pt,
+        bottom_pt,
+        width=width_pt,
+        height=height_pt,
+        mask="auto",
+        preserveAspectRatio=True,
+        anchor="sw",
+    )
+    c.save()
+    return buf.getvalue()
+
+
+def _stamp_signature_on_existing_pdf(pdf_bytes: bytes, png_bytes: bytes, position: dict) -> bytes:
+    from pypdf import PdfReader, PdfWriter
+
+    reader = PdfReader(io.BytesIO(pdf_bytes))
+    writer = PdfWriter()
+    total_pages = len(reader.pages)
+    pos = _normalize_signature_position(position, total_pages=total_pages) or {
+        "page_number": total_pages,
+        "x_pct": 0.34,
+        "y_pct": 0.78,
+        "width_pct": 0.32,
+        "height_pct": 0.075,
+    }
+
+    for index, page in enumerate(reader.pages, start=1):
+        if index == int(pos["page_number"]):
+            page_width = float(page.mediabox.width)
+            page_height = float(page.mediabox.height)
+            overlay_pdf = _build_signature_overlay_pdf(page_width, page_height, png_bytes, pos)
+            overlay_reader = PdfReader(io.BytesIO(overlay_pdf))
+            page.merge_page(overlay_reader.pages[0])
+        writer.add_page(page)
+
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+
+
+def _mark_pdf_with_visual_signature(pdf_bytes: bytes, signer_name: str = "") -> bytes:
+    """
+    Marca o PDF com metadados internos do sistema.
+    Isso não serve para ICP-Brasil.
+    Serve para reconhecer a assinatura visual do SAPL daqui pra frente.
+    """
+    try:
+        from pypdf import PdfReader, PdfWriter
+
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+        writer = PdfWriter()
+
+        for page in reader.pages:
+            writer.add_page(page)
+
+        meta = {}
+        try:
+            src_meta = reader.metadata or {}
+            for k, v in src_meta.items():
+                if isinstance(k, str) and k.startswith("/"):
+                    meta[k] = "" if v is None else str(v)
+        except Exception:
+            meta = {}
+
+        meta.update({
+            "/NeriumSignatureType": "visual",
+            "/NeriumSignatureProvider": "sapl",
+            "/NeriumSignatureBy": (signer_name or "").strip(),
+        })
+        writer.add_metadata(meta)
+
+        out = io.BytesIO()
+        writer.write(out)
+        return out.getvalue()
+    except Exception:
+        return pdf_bytes
+
+
+def _read_fieldfile_bytes(field_file) -> bytes:
+    if not field_file:
+        return b""
+
+    try:
+        if hasattr(field_file, "open"):
+            field_file.open("rb")
+        data = field_file.read() or b""
+        try:
+            field_file.close()
+        except Exception:
+            pass
+        return data
+    except Exception:
+        return b""
+
+
+def _extract_pdf_metadata(pdf_bytes: bytes) -> dict:
+    try:
+        from pypdf import PdfReader
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+        meta = reader.metadata or {}
+        clean = {}
+        for k, v in meta.items():
+            key = str(k)
+            clean[key] = "" if v is None else str(v)
+        return clean
+    except Exception:
+        return {}
+
+
+def _pdf_has_icp_signature(pdf_bytes: bytes) -> bool:
+    """
+    Detecta assinatura digital em estrutura PDF (AcroForm/Widget /Sig).
+    """
+    try:
+        from pypdf import PdfReader
+
+        reader = PdfReader(io.BytesIO(pdf_bytes))
+        root = reader.trailer.get("/Root")
+        if root:
+            acro_form = root.get("/AcroForm")
+            if acro_form:
+                acro_form = acro_form.get_object() if hasattr(acro_form, "get_object") else acro_form
+                for field in (acro_form.get("/Fields") or []):
+                    obj = field.get_object() if hasattr(field, "get_object") else field
+                    if str(obj.get("/FT") or "") == "/Sig":
+                        return True
+
+        for page in reader.pages:
+            for annot in (page.get("/Annots") or []):
+                obj = annot.get_object() if hasattr(annot, "get_object") else annot
+                subtype = str(obj.get("/Subtype") or "")
+                field_type = str(obj.get("/FT") or "")
+                if subtype == "/Widget" and field_type == "/Sig":
+                    return True
+        return False
+    except Exception:
+        return False
+
+
+def _pdf_has_visual_signature_marker(pdf_bytes: bytes) -> tuple[bool, str]:
+    meta = _extract_pdf_metadata(pdf_bytes)
+    sig_type = (meta.get("/NeriumSignatureType") or "").strip().lower()
+    if sig_type == "visual":
+        return True, (meta.get("/NeriumSignatureBy") or "").strip()
+    return False, ""
+
+
+def _inspect_pdf_signature_status(pdf_bytes: bytes) -> dict:
+    if not pdf_bytes:
+        return {
+            "status": "missing",
+            "title": "Sem arquivo",
+            "summary": "Nenhum PDF foi encontrado no Texto Original.",
+            "confidence": "high",
+        }
+
+    if not pdf_bytes.lstrip().startswith(b"%PDF"):
+        return {
+            "status": "invalid",
+            "title": "Arquivo inválido",
+            "summary": "O Texto Original anexado não parece ser um PDF válido.",
+            "confidence": "high",
+        }
+
+    if _pdf_has_icp_signature(pdf_bytes):
+        return {
+            "status": "icp_brasil",
+            "title": "Assinatura ICP-Brasil detectada",
+            "summary": "O PDF possui estrutura de assinatura digital embutida.",
+            "confidence": "high",
+        }
+
+    visual_ok, visual_name = _pdf_has_visual_signature_marker(pdf_bytes)
+    if visual_ok:
+        return {
+            "status": "visual_system",
+            "title": "Assinatura visual do sistema detectada",
+            "summary": "O PDF contém marca interna da assinatura visual aplicada pelo sistema.",
+            "confidence": "high",
+            "signer_name": visual_name,
+        }
+
+    return {
+        "status": "unknown",
+        "title": "Assinatura não reconhecida",
+        "summary": "Não foi encontrada assinatura ICP-Brasil nem marcador confiável da assinatura visual do sistema.",
+        "confidence": "medium",
+    }
+
+
+class ProposicaoSignatureStatusView(LoginRequiredMixin, View):
+    def get(self, request, pk, *args, **kwargs):
+        proposicao = Proposicao.objects.filter(pk=pk).first()
+        if not proposicao:
+            return JsonResponse({"ok": False, "error": "Proposição não encontrada."}, status=404)
+
+        pdf_bytes = _read_fieldfile_bytes(getattr(proposicao, "texto_original", None))
+        result = _inspect_pdf_signature_status(pdf_bytes)
+
+        return JsonResponse({
+            "ok": True,
+            "proposicao_id": proposicao.pk,
+            **result,
+        })
+
+
+def _build_docx_bytes_from_preview(preview: dict) -> bytes:
+    try:
+        from docx import Document
+        from docx.enum.text import WD_ALIGN_PARAGRAPH
+    except Exception as e:
+        raise RuntimeError("Dependência ausente para DOCX. Instale python-docx no ambiente.") from e
+
+    doc = Document()
+    title = (preview.get("titulo_doc") or preview.get("filename") or "Documento").replace(".pdf", "").strip()
+    body_text = (preview.get("corpo_documento") or "").replace("\r\n", "\n").strip()
+    autor_nome = (preview.get("autor_nome") or "").strip()
+
+    p = doc.add_paragraph()
+    p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    r = p.add_run(title)
+    r.bold = True
+
+    if autor_nome:
+        p2 = doc.add_paragraph()
+        p2.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p2.add_run(autor_nome).italic = True
+
+    for block in [b.strip() for b in body_text.split("\n\n") if b.strip()]:
+        doc.add_paragraph(block)
+
+    buf = io.BytesIO()
+    doc.save(buf)
+    return buf.getvalue()
+
+
 class ICPBrasilStartView(LoginRequiredMixin, View):
     def post(self, request, *args, **kwargs):
         try:
             payload = json.loads((request.body or b"{}").decode("utf-8"))
             preview_id = (payload.get("preview_id") or "").strip()
+            signature_position = payload.get("signature_position") or None
             if not preview_id:
                 return JsonResponse({"ok": False, "error": "preview_id obrigatório."}, status=400)
 
@@ -211,7 +580,23 @@ class ICPBrasilStartView(LoginRequiredMixin, View):
 
                 starter.signature_policy = StandardSignaturePolicies.PADES_BASIC
                 starter.security_context = get_security_context_id()
-                starter.visual_representation = _build_visual_representation_above_line()
+
+                if data.get("source_mode") == "original_pdf":
+                    from pypdf import PdfReader
+                    pdf_reader = PdfReader(io.BytesIO(pdf_bytes))
+                    total_pages = len(pdf_reader.pages)
+                    pos = _normalize_signature_position(signature_position, total_pages=total_pages)
+                    if pos:
+                        target_page = pdf_reader.pages[int(pos["page_number"]) - 1]
+                        starter.visual_representation = _build_visual_representation_from_position(
+                            float(target_page.mediabox.width),
+                            float(target_page.mediabox.height),
+                            pos,
+                        )
+                    else:
+                        starter.visual_representation = None
+                else:
+                    starter.visual_representation = _build_visual_representation_above_line()
 
                 result = starter.start_with_webpki()  # token pro WebPKI signWithRestPki() :contentReference[oaicite:10]{index=10}
 
@@ -333,15 +718,23 @@ class AssinaturaAplicarView(LoginRequiredMixin, View):
             sig_token = (payload.get("sig_token") or "").strip()
             png_b64 = (payload.get("assinatura_png_base64") or "").strip()
             signer_name = (payload.get("signer_name") or "").strip()
+            signature_position = payload.get("signature_position") or None
 
             if not preview_id:
                 return JsonResponse({"ok": False, "error": "preview_id obrigatório."}, status=400)
+
             if not sig_token:
-                return JsonResponse({"ok": False, "error": "Validação de senha expirada. Valide novamente."}, status=403)
+                return JsonResponse(
+                    {"ok": False, "error": "Validação de senha expirada. Valide novamente."},
+                    status=403
+                )
 
             k = _sig_key(str(request.user.pk), sig_token)
             if not cache.get(k):
-                return JsonResponse({"ok": False, "error": "Validação de senha expirada. Valide novamente."}, status=403)
+                return JsonResponse(
+                    {"ok": False, "error": "Validação de senha expirada. Valide novamente."},
+                    status=403
+                )
 
             # one-shot
             cache.delete(k)
@@ -364,12 +757,36 @@ class AssinaturaAplicarView(LoginRequiredMixin, View):
             if len(png_bytes) < 500:
                 return JsonResponse({"ok": False, "error": "Assinatura muito pequena/inválida."}, status=400)
 
-            # re-render do PDF com assinatura visual acima da linha
-            pdf_bytes = render_pdf_from_preview_data(preview=data, signature_png=png_bytes, signer_name=signer_name)
+            # 1) aplica a assinatura visual no PDF
+            if data.get("source_mode") == "original_pdf":
+                raw_pdf_b64 = data.get("pdf_base64") or ""
+                if not raw_pdf_b64:
+                    return JsonResponse({"ok": False, "error": "PDF do preview vazio."}, status=400)
+
+                raw_pdf_bytes = base64.b64decode(raw_pdf_b64)
+                pdf_bytes = _stamp_signature_on_existing_pdf(
+                    raw_pdf_bytes,
+                    png_bytes,
+                    signature_position or {},
+                )
+            else:
+                pdf_bytes = render_pdf_from_preview_data(
+                    preview=data,
+                    signature_png=png_bytes,
+                    signer_name=signer_name,
+                )
+
+            # 2) marca o PDF com metadado interno para reconhecimento futuro
+            pdf_bytes = _mark_pdf_with_visual_signature(
+                pdf_bytes,
+                signer_name=signer_name or data.get("autor_nome") or "",
+            )
 
             data["pdf_base64"] = base64.b64encode(pdf_bytes).decode("ascii")
             data["signed"] = True
             data["signed_by"] = signer_name or data.get("autor_nome") or ""
+            data["signature_type"] = "visual"
+            data["signature_provider"] = "sapl"
 
             update_preview(preview_id, data)
 
@@ -478,15 +895,113 @@ class ProposicaoNextNumeroView(LoginRequiredMixin, View):
         })
 
 
+
+class PreviewTextoOriginalUploadView(LoginRequiredMixin, View):
+    def post(self, request, *args, **kwargs):
+        try:
+            pdf = request.FILES.get("pdf")
+            if not pdf:
+                return JsonResponse({"ok": False, "error": "Arquivo PDF obrigatório."}, status=400)
+
+            filename = _safe_filename(getattr(pdf, "name", "TextoOriginal.pdf") or "TextoOriginal.pdf")
+            if not filename.lower().endswith(".pdf"):
+                filename += ".pdf"
+
+            pdf_bytes = pdf.read()
+            if not pdf_bytes:
+                return JsonResponse({"ok": False, "error": "Arquivo vazio."}, status=400)
+            if not pdf_bytes.lstrip().startswith(b"%PDF"):
+                return JsonResponse({"ok": False, "error": "O arquivo enviado não parece ser um PDF válido."}, status=400)
+
+            form_state_raw = request.POST.get("form_state") or "{}"
+            try:
+                form_state = json.loads(form_state_raw)
+            except Exception:
+                form_state = {}
+
+            autor_nome, autor_id = _resolve_autor_nome(request=request, form_state=form_state)
+            user_scope = str(getattr(request.user, "pk", "") or request.user.get_username() or "user")
+
+            preview_id = save_preview({
+                "user_scope": user_scope,
+                "filename": filename,
+                "pdf_base64": base64.b64encode(pdf_bytes).decode("ascii"),
+                "fundamentacao_legal": "",
+                "corpo_documento": "",
+                "titulo_doc": filename.rsplit(".", 1)[0],
+                "autor_nome": autor_nome,
+                "autor_id": autor_id,
+                "source_mode": "original_pdf",
+            })
+
+            return JsonResponse({
+                "ok": True,
+                "preview_id": preview_id,
+                "preview_url": f"/materia/gerar-documento-ia/preview/{preview_id}.pdf",
+                "pdf_base64": base64.b64encode(pdf_bytes).decode("ascii"),
+                "filename": filename,
+                "autor_nome": autor_nome,
+            })
+        except Exception as e:
+            return JsonResponse({"ok": False, "error": f"Erro inesperado: {e}"}, status=500)
+
+
+class PreviewDocumentoIADocxView(LoginRequiredMixin, View):
+    def get(self, request, preview_id, *args, **kwargs):
+        data = load_preview(preview_id)
+        if not data:
+            raise Http404("Preview inexistente ou expirado")
+
+        if str(data.get("user_scope")) != str(getattr(request.user, "pk", "")):
+            return HttpResponse(status=403)
+
+        if data.get("source_mode") == "original_pdf":
+            return HttpResponse("DOCX indisponível para PDF anexado.", status=400, content_type="text/plain; charset=utf-8")
+
+        docx_bytes = _build_docx_bytes_from_preview(data)
+        filename = _safe_filename((data.get("filename") or "Documento.pdf").replace(".pdf", ".docx"))
+        if not filename.lower().endswith(".docx"):
+            filename += ".docx"
+
+        resp = HttpResponse(
+            docx_bytes,
+            content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        )
+        resp["Content-Disposition"] = f'attachment; filename="{filename}"'
+        resp["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        resp["Pragma"] = "no-cache"
+        resp["Content-Length"] = str(len(docx_bytes))
+        return resp
+
+
 class PreviewDocumentoIAView(LoginRequiredMixin, View):
     def get(self, request, preview_id, *args, **kwargs):
         data = load_preview(preview_id)
         if not data:
             raise Http404("Preview inexistente ou expirado")
 
-        # Segurança: garante que o preview é do mesmo usuário
         if str(data.get("user_scope")) != str(getattr(request.user, "pk", "")):
             return HttpResponse(status=403)
+
+        wants_docx = (request.GET.get("download") or request.GET.get("format") or "").strip().lower() == "docx"
+        if wants_docx:
+            if data.get("source_mode") == "original_pdf":
+                return HttpResponse("DOCX indisponível para PDF anexado.", status=400, content_type="text/plain; charset=utf-8")
+
+            docx_bytes = _build_docx_bytes_from_preview(data)
+            filename = _safe_filename((data.get("filename") or "Documento.pdf").replace(".pdf", ".docx"))
+            if not filename.lower().endswith(".docx"):
+                filename += ".docx"
+
+            resp = HttpResponse(
+                docx_bytes,
+                content_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            )
+            resp["Content-Disposition"] = f'attachment; filename="{filename}"'
+            resp["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+            resp["Pragma"] = "no-cache"
+            resp["Content-Length"] = str(len(docx_bytes))
+            return resp
 
         b64 = data.get("pdf_base64") or ""
         if not b64:
@@ -608,9 +1123,19 @@ class GerarDocumentoIAView(LoginRequiredMixin, View):
                 
                 "qr_token": qr_token,
                 "public_url": public_url,
+                "source_mode": "ai_generated",
             })
             
             cache.set(_qr_key(qr_token), {"status": "preview"}, _QR_TTL)
+            
+            cache.set(_qr_user_key(str(request.user.pk)), qr_token, _QR_TTL)
+
+            try:
+                username_ref = str(request.user.get_username() or "").strip()
+                if username_ref:
+                    cache.set(_qr_user_key(username_ref), qr_token, _QR_TTL)
+            except Exception:
+                pass
 
             return JsonResponse({
                 "ok": True,

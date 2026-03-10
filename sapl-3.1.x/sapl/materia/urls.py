@@ -37,7 +37,7 @@ from sapl.protocoloadm.views import (
     FichaPesquisaAdmView, FichaSelecionaAdmView
 )
 from sapl.materia.views_integracao import ExportarResultadosView
-from sapl.materia.views_ai import GerarDocumentoIAView, ConfirmarDocumentoIAView, PreviewDocumentoIAView,ProposicaoNextNumeroView, AssinaturaValidarSenhaView, AssinaturaAplicarView,ICPBrasilStartView, ICPBrasilCompleteView, ICPBrasilStartView,ICPBrasilCompleteView, ICPBrasilStartView, ICPBrasilCompleteView, PublicQrResolveView
+from sapl.materia.views_ai import GerarDocumentoIAView, ConfirmarDocumentoIAView, PreviewDocumentoIAView,ProposicaoNextNumeroView, AssinaturaValidarSenhaView, AssinaturaAplicarView,ICPBrasilStartView, ICPBrasilCompleteView, ICPBrasilStartView,ICPBrasilCompleteView, ICPBrasilStartView, ICPBrasilCompleteView, PublicQrResolveView, PreviewTextoOriginalUploadView, PreviewDocumentoIADocxView, ProposicaoSignatureStatusView
 from .apps import AppConfig
 from .views_docx import DocxConvertView, DocxPreviewView, DocxConfirmView
 from sapl.materia.views_site import IntegracaoSaplFeedView
@@ -215,6 +215,12 @@ urlpatterns += [
     
      url(r"^materia/ai/assinatura/validar-senha/$", AssinaturaValidarSenhaView.as_view(), name="ai_assinatura_validar_senha"),
     url(r"^materia/ai/assinatura/aplicar/$", AssinaturaAplicarView.as_view(), name="ai_assinatura_aplicar"),
+    
+    url(
+        r"^proposicao/(?P<pk>\d+)/assinatura-status/$",
+        ProposicaoSignatureStatusView.as_view(),
+        name="proposicao_assinatura_status",
+    ),
 
     # ICP-Brasil (stub)
     url(r"^materia/ai/icpbrasil/start/$", ICPBrasilStartView.as_view(), name="ai_icp_start"),
@@ -223,6 +229,13 @@ urlpatterns += [
      url(r"^materia/q/(?P<token>[0-9a-f]{32})/$", PublicQrResolveView.as_view(), name="ai_qr_resolve"),
 ]
     
+    # Adicione nas URLs da matéria (formato url/r compatível com seu projeto)
+urlpatterns += [
+    url(r"^materia/ai/texto-original/preview/$", PreviewTextoOriginalUploadView.as_view(), name="ai_texto_original_preview"),
+    url(r"^materia/gerar-documento-ia/preview/(?P<preview_id>[0-9a-f-]+)\.docx$", PreviewDocumentoIADocxView.as_view(), name="preview_documento_ia_docx"),
+]
+
+
 
 urlpatterns += [
     url(r"^materia/integracao/feed/$", IntegracaoSaplFeedView.as_view(), name="integracao_feed"),
