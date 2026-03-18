@@ -1,0 +1,78 @@
+{% load i18n %}
+CasaLegislativa:
+  {% trans 'Casa Legislativa' %}:
+  - codigo:2 nome sigla
+  - endereco:8 cep
+  - municipio:10 uf
+  - telefone fax
+  - logotipo
+  - endereco_web
+  - email
+  - informacao_geral
+
+UserDetail:
+  {% trans 'Usuário' %}:
+  - usuario username:3 is_active:2
+  - votante_set__parlamentar|m2m_urlize_for_detail operadorautor_set__autor|m2m_urlize_for_detail
+  - groups auth_token:5
+  - user_permissions
+
+AppConfig:
+
+  {% trans 'Configurações Gerais' %}:
+  - esfera_federacao
+
+  #{% trans 'Módulo Parlamentares' %}:
+  #{% trans 'Módulo Mesa Diretora' %}:
+  #{% trans 'Módulo Comissões' %}:
+  #{% trans 'Módulo Bancadas Parlamentares' %}:
+
+  {% trans 'Módulo Administrativo' %}:
+  - documentos_administrativos tramitacao_documento
+  - protocolo_manual sequencia_numeracao_protocolo inicio_numeracao_protocolo
+  - identificacao_de_documentos
+
+  {% trans 'Módulo Proposições' %}:
+  - sequencia_numeracao_proposicao receber_recibo_proposicao proposicao_incorporacao_obrigatoria escolher_numero_materia_proposicao
+
+  {% trans 'Módulo Matéria Legislativa' %}:
+  - tramitacao_origem_fixa:5 tramitacao_materia:4 ordenacao_pesquisa_materia
+
+  # {% trans 'Módulo Normas Jurídicas' %}:
+  {% trans 'Módulo Textos Articulados' %}:
+  - texto_articulado_proposicao texto_articulado_materia texto_articulado_norma
+
+  {% trans 'Módulo Sessão Plenária' %}:
+  - assinatura_ata
+
+  {% trans 'Módulo Painel' %}:
+  - cronometro_discurso cronometro_aparte
+  - cronometro_ordem cronometro_consideracoes
+  - mostrar_brasao_painel mostrar_voto
+
+  {% trans 'Estatísticas de acesso' %}:
+  - estatisticas_acesso_normas
+  - google_analytics_id_metrica
+
+  {% trans 'Segurança' %}:
+  - google_recaptcha_site_key google_recaptcha_secret_key
+
+  #{% trans 'Módulo LexML' %}:
+
+TipoAutor:
+  {% trans 'Tipo Autor' %}:
+  - descricao
+
+Autor:
+  {% trans 'Autor' %}:
+  - tipo:3  nome
+  - cargo
+  - operadores
+
+AutorCreate:
+  {% trans 'Cadastro de Usuários Autores' %}:
+  - tipo:3 search_autor
+
+OperadorAutor:
+  {% trans 'Operador de Autor' %}:
+  - user
