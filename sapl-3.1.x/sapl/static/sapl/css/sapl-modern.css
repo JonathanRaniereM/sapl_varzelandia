@@ -1,0 +1,1236 @@
+:root {
+  --sapl-bg: #f6f8fb;
+  --sapl-surface: #ffffff;
+  --sapl-surface-soft: #fafcff;
+  --sapl-border: #dbe3ee;
+  --sapl-border-strong: #c7d2e3;
+  --sapl-divider: #e8eef5;
+  --sapl-text: #0f172a;
+  --sapl-text-soft: #475569;
+  --sapl-primary: #155eef;
+  --sapl-primary-hover: #0047cc;
+  --sapl-success: #0f9f62;
+  --sapl-danger: #dc2626;
+  --sapl-warning: #b7791f;
+  --sapl-radius-sm: 10px;
+  --sapl-radius-md: 14px;
+  --sapl-radius-lg: 18px;
+}
+
+html,
+body {
+  background: var(--sapl-bg);
+  color: var(--sapl-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+img,
+svg,
+canvas,
+iframe,
+video,
+embed,
+object {
+  max-width: 100%;
+  height: auto;
+}
+
+.page,
+.content,
+main#content,
+.container,
+.container-fluid,
+.row,
+[class*="col-"] {
+  min-width: 0;
+}
+
+.page,
+.content,
+main#content {
+  background: transparent;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+span,
+small,
+strong,
+label,
+legend,
+td,
+th,
+li,
+dd,
+dt {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.page-header,
+h1.page-header {
+  margin-top: 0;
+  margin-bottom: 1.25rem;
+  padding-bottom: .85rem;
+  border-bottom: 1px solid var(--sapl-divider);
+  font-weight: 800;
+  color: var(--sapl-text);
+}
+
+/* =========================
+   SEÇÕES / BLOCOS
+   ========================= */
+
+fieldset,
+.panel,
+.card,
+.well,
+form > fieldset,
+.form-horizontal fieldset,
+.tab-content,
+.modal-content {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: var(--sapl-surface);
+  border: 1px solid var(--sapl-border) !important;
+  border-radius: var(--sapl-radius-lg);
+  box-shadow: none !important;
+  overflow: visible;
+}
+
+fieldset {
+  padding: 1.25rem 1.25rem 1.1rem;
+  margin-bottom: 1.35rem;
+  background:
+    linear-gradient(180deg, #ffffff 0%, #fcfdff 100%);
+}
+
+legend {
+  width: auto;
+  max-width: calc(100% - 1rem);
+  padding: 0 .25rem;
+  margin: 0 0 1rem 0;
+  border: 0;
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--sapl-text);
+}
+
+.panel-heading,
+.card-header,
+.modal-header {
+  padding: .95rem 1.2rem;
+  border-bottom: 1px solid var(--sapl-divider) !important;
+  background: #fbfcfe;
+  border-top-left-radius: var(--sapl-radius-lg);
+  border-top-right-radius: var(--sapl-radius-lg);
+}
+
+.panel-title,
+.card-title {
+  margin: 0;
+  font-weight: 800;
+  color: var(--sapl-text);
+}
+
+.panel-body,
+.card-body,
+.well,
+.modal-body,
+.tab-pane {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 1rem 1.2rem;
+  overflow: visible;
+}
+
+.panel-footer,
+.card-footer,
+.modal-footer {
+  padding: .95rem 1.2rem;
+  border-top: 1px solid var(--sapl-divider) !important;
+  background: #fcfdff;
+  border-bottom-left-radius: var(--sapl-radius-lg);
+  border-bottom-right-radius: var(--sapl-radius-lg);
+}
+
+fieldset > *,
+.panel > *,
+.card > *,
+.well > *,
+.modal-content > *,
+.tab-content > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+fieldset .row,
+.panel .row,
+.card .row,
+.well .row,
+.modal-body .row {
+  margin-left: -10px;
+  margin-right: -10px;
+}
+
+fieldset .row > [class*="col-"],
+.panel .row > [class*="col-"],
+.card .row > [class*="col-"],
+.well .row > [class*="col-"],
+.modal-body .row > [class*="col-"] {
+  padding-left: 10px;
+  padding-right: 10px;
+  min-width: 0;
+}
+
+fieldset .row > [class*="col-"],
+.panel .row > [class*="col-"],
+.card .row > [class*="col-"],
+.well .row > [class*="col-"] {
+  margin-bottom: .75rem;
+}
+
+/* melhora leitura de blocos repetidos sem virar card */
+fieldset + fieldset,
+.panel + .panel,
+.well + .well,
+.table + .table,
+.alert + .alert {
+  margin-top: .9rem;
+}
+
+/* =========================
+   FORMULÁRIOS
+   ========================= */
+
+form {
+  min-width: 0;
+}
+
+.form-group,
+.controls,
+.control-group {
+  margin-bottom: 1rem;
+  min-width: 0;
+}
+
+.form-horizontal .control-label,
+.control-label,
+.form-group label,
+label {
+  display: inline-block;
+  color: var(--sapl-text);
+  font-weight: 700;
+  margin-bottom: .45rem;
+  line-height: 1.35;
+}
+
+.form-control,
+input[type="text"],
+input[type="number"],
+input[type="email"],
+input[type="password"],
+input[type="date"],
+input[type="datetime"],
+input[type="datetime-local"],
+input[type="time"],
+input[type="search"],
+input[type="url"],
+input[type="file"],
+select,
+textarea {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-height: 44px;
+  border-radius: var(--sapl-radius-md) !important;
+  border: 1px solid var(--sapl-border-strong) !important;
+  background: #fff !important;
+  color: var(--sapl-text) !important;
+  box-shadow: none !important;
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+input[type="file"] {
+  min-height: auto;
+  padding: .45rem .7rem;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+  line-height: 1.55;
+}
+
+select[multiple] {
+  min-height: 120px;
+}
+
+.form-control:focus,
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: rgba(21, 94, 239, 0.55) !important;
+  box-shadow: 0 0 0 4px rgba(21, 94, 239, 0.10) !important;
+  outline: 0;
+}
+
+.help-block,
+.form-text,
+small,
+.text-muted {
+  color: #64748b !important;
+  line-height: 1.5;
+}
+
+.has-error .form-control,
+.has-error input,
+.has-error select,
+.has-error textarea {
+  border-color: rgba(220, 38, 38, 0.55) !important;
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.08) !important;
+}
+
+.checkbox,
+.radio {
+  margin-top: .35rem;
+  margin-bottom: .35rem;
+}
+
+.checkbox label,
+.radio label {
+  font-weight: 500;
+}
+
+.input-group {
+  width: 100%;
+  max-width: 100%;
+}
+
+.input-group .form-control {
+  z-index: 1;
+}
+
+.input-group-addon,
+.input-group-btn > .btn {
+  border-radius: var(--sapl-radius-md);
+}
+
+/* deixa formulários respirarem melhor */
+.form-horizontal .form-group,
+.form-group,
+.control-group {
+  padding-bottom: .1rem;
+}
+
+/* ações de formulário */
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  align-items: center;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--sapl-divider);
+}
+
+/* =========================
+   BOTÕES
+   ========================= */
+
+.btn {
+  min-height: 42px;
+  max-width: 100%;
+  border-radius: 12px !important;
+  font-weight: 700 !important;
+  transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease, background .18s ease;
+  box-shadow: none;
+  white-space: normal;
+  word-break: break-word;
+}
+
+.btn:hover,
+.btn:focus {
+  transform: translateY(-1px);
+}
+
+.btn-primary,
+.btn-info,
+.btn-success {
+  background: linear-gradient(135deg, var(--sapl-primary), #2563eb) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 8px 18px rgba(21, 94, 239, 0.16);
+}
+
+.btn-primary:hover,
+.btn-info:hover,
+.btn-success:hover,
+.btn-primary:focus,
+.btn-info:focus,
+.btn-success:focus {
+  background: linear-gradient(135deg, var(--sapl-primary-hover), #1d4ed8) !important;
+  color: #fff !important;
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, var(--sapl-danger), #b91c1c) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+  box-shadow: 0 8px 18px rgba(220, 38, 38, 0.15);
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, #d97706, var(--sapl-warning)) !important;
+  border-color: transparent !important;
+  color: #fff !important;
+}
+
+.btn-default,
+.btn-secondary,
+.btn-outline-dark {
+  background: #fff !important;
+  border: 1px solid var(--sapl-border-strong) !important;
+  color: var(--sapl-text) !important;
+}
+
+.btn-group,
+.btn-toolbar {
+  max-width: 100%;
+}
+
+.btn-group > .btn,
+.btn-toolbar > .btn,
+.input-group-btn > .btn {
+  min-width: 0;
+}
+
+/* =========================
+   TABELAS
+   ========================= */
+
+.table {
+  width: 100%;
+  background: var(--sapl-surface);
+  border: 1px solid var(--sapl-border);
+  border-radius: var(--sapl-radius-md);
+  overflow: hidden;
+  margin-bottom: 1rem;
+  box-shadow: none;
+}
+
+.table > thead > tr > th,
+.table thead th {
+  background: #f8fafc;
+  color: var(--sapl-text);
+  border-bottom: 1px solid var(--sapl-divider) !important;
+  font-weight: 800;
+  vertical-align: middle !important;
+  white-space: normal;
+}
+
+.table > tbody > tr > td,
+.table tbody td {
+  border-top: 1px solid rgba(219, 227, 238, 0.75) !important;
+  vertical-align: middle !important;
+  white-space: normal;
+}
+
+.table-hover > tbody > tr:hover {
+  background: rgba(21, 94, 239, 0.03);
+}
+
+.table td,
+.table th {
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+.table-responsive {
+  border: 0;
+  overflow-x: auto;
+  width: 100%;
+}
+
+/* =========================
+   LINKS
+   ========================= */
+
+a {
+  color: var(--sapl-primary);
+  transition: color .18s ease, opacity .18s ease;
+}
+
+a:hover,
+a:focus {
+  color: var(--sapl-primary-hover);
+  text-decoration: none;
+}
+
+/* =========================
+   ALERTAS
+   ========================= */
+
+.alert {
+  border: 1px solid transparent !important;
+  border-radius: var(--sapl-radius-md) !important;
+  box-shadow: none !important;
+  padding: 1rem;
+}
+
+.alert-success {
+  background: #ecfdf3 !important;
+  border-color: #c7f0d6 !important;
+  color: #166534 !important;
+}
+
+.alert-danger,
+.alert-error {
+  background: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+  color: #991b1b !important;
+}
+
+.alert-warning {
+  background: #fff7ed !important;
+  border-color: #fed7aa !important;
+  color: #9a3412 !important;
+}
+
+.alert-info {
+  background: #eff6ff !important;
+  border-color: #bfdbfe !important;
+  color: #1d4ed8 !important;
+}
+
+/* =========================
+   DROPDOWN / MENUS
+   ========================= */
+
+.dropdown-menu {
+  max-width: min(92vw, 380px);
+  min-width: 220px;
+  width: max-content;
+  white-space: normal;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  border: 1px solid var(--sapl-border) !important;
+  border-radius: var(--sapl-radius-md) !important;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
+  padding: .4rem;
+  overflow: hidden;
+}
+
+.dropdown-item,
+.dropdown-menu > li > a {
+  display: block;
+  max-width: 100%;
+  border-radius: 10px;
+  color: var(--sapl-text) !important;
+  white-space: normal;
+  word-break: break-word;
+  padding: .58rem .75rem;
+}
+
+.dropdown-item:hover,
+.dropdown-menu > li > a:hover {
+  background: rgba(21, 94, 239, 0.08) !important;
+  color: var(--sapl-primary) !important;
+}
+
+/* =========================
+   PAGINAÇÃO / TABS / BREADCRUMB
+   ========================= */
+
+.pagination {
+  max-width: 100%;
+}
+
+.pagination > li > a,
+.pagination > li > span {
+  border-radius: 10px !important;
+  margin: 0 3px;
+  border: 1px solid var(--sapl-border) !important;
+  color: var(--sapl-text-soft) !important;
+}
+
+.pagination > .active > a,
+.pagination > .active > span {
+  background: var(--sapl-primary) !important;
+  border-color: var(--sapl-primary) !important;
+  color: #fff !important;
+}
+
+
+.breadcrumb {
+  background: #fff;
+  border: 1px solid var(--sapl-border);
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+/* =========================
+   PRE / CODE / MODAL / FOOTER
+   ========================= */
+
+pre,
+code,
+kbd {
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: break-word;
+}
+
+pre {
+  border-radius: 12px;
+  border: 1px solid var(--sapl-border);
+  background: #f8fafc;
+  padding: 1rem;
+  overflow: auto;
+}
+
+.modal-content {
+  border: 1px solid var(--sapl-border) !important;
+  border-radius: var(--sapl-radius-lg);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.10);
+}
+
+.modal-header,
+.modal-body,
+.modal-footer {
+  min-width: 0;
+}
+
+.footer {
+  margin-top: 2rem;
+  background: #fff;
+  border-top: 1px solid var(--sapl-border);
+  color: var(--sapl-text-soft);
+}
+
+/* =========================
+   GARGALOS GERAIS
+   ========================= */
+
+.panel,
+.card,
+.well,
+fieldset,
+.modal-content,
+.alert,
+.breadcrumb,
+.table,
+.dropdown-menu,
+.list-group,
+.pagination,
+
+
+.panel-heading a,
+.panel-body a,
+.card-body a,
+.well a,
+fieldset a,
+td a,
+th a {
+  overflow-wrap: anywhere;
+}
+
+.form-horizontal .form-group::before,
+.form-horizontal .form-group::after,
+.row::before,
+.row::after {
+  display: table;
+  content: " ";
+}
+
+.form-horizontal .form-group::after,
+.row::after {
+  clear: both;
+}
+
+/* =========================
+   RESPONSIVO
+   ========================= */
+
+@media (max-width: 991.98px) {
+  .table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  fieldset,
+  .panel-body,
+  .card-body,
+  .well,
+  .modal-body {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .dropdown-menu {
+    max-width: 100%;
+    width: 100%;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .container,
+  .container-fluid {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  fieldset {
+    padding: 1rem .95rem;
+  }
+
+  .panel-heading,
+  .card-header,
+  .modal-header,
+  .panel-footer,
+  .card-footer,
+  .modal-footer,
+  .panel-body,
+  .card-body,
+  .well,
+  .modal-body {
+    padding-left: .95rem;
+    padding-right: .95rem;
+  }
+
+  legend {
+    font-size: 1rem;
+  }
+
+  .btn {
+    width: 100%;
+  }
+
+  .btn-group,
+  .btn-toolbar,
+  .input-group,
+  .input-group-btn,
+  .input-group-btn > .btn,
+  .form-inline .btn,
+  .form-inline input,
+  .form-inline select {
+    width: 100%;
+  }
+
+  .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem;
+  }
+
+  .pagination > li {
+    display: inline-flex;
+  }
+}
+
+
+
+
+
+
+
+
+
+
+
+
+/* =========================================
+   CRUD/CRISPY FORMS — CAMADA PROFUNDA
+   ========================================= */
+
+.sapl-form-shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.25rem 0 2rem;
+}
+
+.sapl-form-page {
+  display: grid;
+  gap: 1rem;
+}
+
+.sapl-form-page__head {
+  display: grid;
+  gap: .35rem;
+}
+
+.sapl-form-page__title {
+  margin: 0;
+  font-size: clamp(1.45rem, 2.2vw, 2.2rem);
+  line-height: 1.08;
+  font-weight: 900;
+  color: var(--sapl-text);
+}
+
+.sapl-form-page__subtitle {
+  margin: 0;
+  color: var(--sapl-text-soft);
+  font-size: .96rem;
+  line-height: 1.55;
+}
+
+.sapl-form-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  background: var(--sapl-surface);
+  border: 1px solid var(--sapl-border);
+  border-radius: 24px;
+  box-shadow: var(--sapl-shadow-sm);
+  overflow: visible;
+}
+
+.sapl-form-card__body {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 1.25rem 1.25rem 1.1rem;
+}
+
+/* fieldsets do crispy */
+.sapl-form-card fieldset,
+.sapl-form-card .panel,
+.sapl-form-card .well,
+.sapl-form-card .card {
+  border-radius: 20px !important;
+  border: 1px solid rgba(15, 23, 42, .08) !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, .05);
+  background: #fff;
+  margin-bottom: 1rem;
+}
+
+/* títulos de seções */
+.sapl-form-card legend,
+.sapl-form-card .panel-title,
+.sapl-form-card .card-title {
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--sapl-text);
+}
+
+/* grupos de campo */
+.sapl-form-card .form-group,
+.sapl-form-card .control-group,
+.sapl-form-card .controls {
+  min-width: 0;
+}
+
+.sapl-form-card .form-group {
+  margin-bottom: 1rem;
+}
+
+.sapl-form-card .control-label,
+.sapl-form-card label {
+  display: inline-block;
+  margin-bottom: .45rem;
+  font-size: .94rem;
+  font-weight: 800;
+  color: var(--sapl-text);
+  line-height: 1.35;
+}
+
+/* asterisco required */
+.sapl-form-card .asteriskField {
+  color: var(--sapl-danger);
+  margin-left: .15rem;
+  font-weight: 900;
+}
+
+/* inputs */
+.sapl-form-card .form-control,
+.sapl-form-card input[type="text"],
+.sapl-form-card input[type="number"],
+.sapl-form-card input[type="email"],
+.sapl-form-card input[type="password"],
+.sapl-form-card input[type="date"],
+.sapl-form-card input[type="datetime"],
+.sapl-form-card input[type="datetime-local"],
+.sapl-form-card input[type="time"],
+.sapl-form-card input[type="search"],
+.sapl-form-card input[type="url"],
+.sapl-form-card input[type="file"],
+.sapl-form-card select,
+.sapl-form-card textarea {
+  min-height: 46px;
+  border-radius: 14px !important;
+  border: 1px solid rgba(148, 163, 184, .42) !important;
+  background: #fff !important;
+  color: var(--sapl-text) !important;
+  padding: .7rem .85rem;
+  box-shadow: none !important;
+}
+
+.sapl-form-card textarea {
+  min-height: 128px;
+}
+
+.sapl-form-card .form-control:focus,
+.sapl-form-card input:focus,
+.sapl-form-card select:focus,
+.sapl-form-card textarea:focus {
+  border-color: rgba(21, 94, 239, 0.55) !important;
+  box-shadow: 0 0 0 4px rgba(21, 94, 239, 0.10) !important;
+}
+
+/* help e erro */
+.sapl-form-card .help-block,
+.sapl-form-card .text-muted,
+.sapl-form-card small {
+  margin-top: .4rem;
+  color: #64748b !important;
+  font-size: .86rem;
+  line-height: 1.5;
+}
+
+.sapl-form-card .errorlist,
+.sapl-form-card .invalid-feedback {
+  list-style: none;
+  padding: 0;
+  margin: .45rem 0 0;
+  color: #b91c1c;
+  font-size: .86rem;
+  font-weight: 700;
+}
+
+.sapl-form-card .has-error .form-control,
+.sapl-form-card .has-error input,
+.sapl-form-card .has-error select,
+.sapl-form-card .has-error textarea {
+  border-color: rgba(220, 38, 38, .55) !important;
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, .08) !important;
+}
+
+/* radios/checkboxes */
+.sapl-form-card .radio,
+.sapl-form-card .checkbox {
+  margin-top: .35rem;
+  margin-bottom: .35rem;
+}
+
+.sapl-form-card .radio label,
+.sapl-form-card .checkbox label {
+  font-weight: 600;
+}
+
+/* ações finais */
+.sapl-form-card .form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  align-items: center;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(15, 23, 42, .08);
+}
+
+.sapl-form-card .form-actions .btn,
+.sapl-form-card .form-actions button,
+.sapl-form-card .form-actions input[type="submit"] {
+  min-width: 170px;
+  min-height: 46px;
+  border-radius: 14px !important;
+  font-weight: 800 !important;
+  box-shadow: 0 10px 20px rgba(15, 23, 42, .10);
+}
+
+/* tabelas dentro de form */
+.sapl-form-card table {
+  width: 100%;
+}
+
+.sapl-form-card .table {
+  margin-top: .35rem;
+}
+
+/* layout responsivo */
+@media (max-width: 991.98px) {
+  .sapl-form-shell {
+    padding-top: 1rem;
+  }
+
+  .sapl-form-card__body {
+    padding: 1rem;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .sapl-form-shell {
+    padding-top: .75rem;
+  }
+
+  .sapl-form-card {
+    border-radius: 20px;
+  }
+
+  .sapl-form-card__body {
+    padding: .9rem;
+  }
+
+  .sapl-form-card .form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sapl-form-card .form-actions .btn,
+  .sapl-form-card .form-actions button,
+  .sapl-form-card .form-actions input[type="submit"] {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+
+
+/* =========================================
+   VISUALIZAÇÃO / DETAILS / LEITURA
+   melhora painéis e blocos não-form
+   sem mexer no header e sem estragar forms
+   ========================================= */
+
+/* painéis e wells de visualização ganham mais presença */
+.panel:not(.sapl-form-card .panel),
+.well:not(.sapl-form-card .well),
+.card:not(.sapl-form-card .card) {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+  border: 1px solid rgba(15, 23, 42, .08) !important;
+  border-radius: 18px;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, .05);
+  overflow: hidden;
+}
+
+/* fieldsets genéricos fora da casca premium do form */
+body fieldset:not(.sapl-form-card fieldset) {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+  border: 1px solid rgba(15, 23, 42, .08) !important;
+  border-radius: 18px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, .04);
+}
+
+/* cabeçalhos de visualização mais bonitos */
+.panel:not(.sapl-form-card .panel) > .panel-heading,
+.card:not(.sapl-form-card .card) > .card-header,
+.well > .panel-heading {
+  padding: 1rem 1.15rem;
+  background: linear-gradient(180deg, #ffffff 0%, #f7fafc 100%);
+  border-bottom: 1px solid rgba(15, 23, 42, .07) !important;
+}
+
+.panel:not(.sapl-form-card .panel) > .panel-heading .panel-title,
+.card:not(.sapl-form-card .card) > .card-header .card-title,
+.panel-title,
+.card-title {
+  font-size: 1rem;
+  font-weight: 900;
+  line-height: 1.35;
+  color: var(--sapl-text);
+}
+
+/* corpo de leitura */
+.panel:not(.sapl-form-card .panel) > .panel-body,
+.card:not(.sapl-form-card .card) > .card-body,
+.well:not(.sapl-form-card .well),
+body fieldset:not(.sapl-form-card fieldset) {
+  padding: 1.1rem 1.15rem;
+}
+
+/* rodapés mais organizados */
+.panel:not(.sapl-form-card .panel) > .panel-footer,
+.card:not(.sapl-form-card .card) > .card-footer {
+  background: #fcfdff;
+  border-top: 1px solid rgba(15, 23, 42, .07) !important;
+  padding: .9rem 1.15rem;
+}
+
+/* listas de detalhe (dl/dt/dd) */
+dl {
+  margin-bottom: 0;
+}
+
+dt {
+  color: var(--sapl-text);
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+dd {
+  color: var(--sapl-text-soft);
+  line-height: 1.6;
+  margin-bottom: .85rem;
+}
+
+/* tabelas de visualização ficam mais premium */
+.table:not(.sapl-form-card .table) {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, .08);
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, .04);
+}
+
+.table:not(.sapl-form-card .table) > thead > tr > th,
+.table:not(.sapl-form-card .table) thead th {
+  background: linear-gradient(180deg, #f8fafc 0%, #f2f6fa 100%);
+  color: var(--sapl-text);
+  font-weight: 800;
+  border-bottom: 1px solid rgba(15, 23, 42, .08) !important;
+}
+
+.table:not(.sapl-form-card .table) > tbody > tr > td,
+.table:not(.sapl-form-card .table) tbody td {
+  color: var(--sapl-text-soft);
+}
+
+.table.table-hover:not(.sapl-form-card .table):hover,
+.table-hover:not(.sapl-form-card .table) > tbody > tr:hover {
+  background: rgba(21, 94, 239, .028);
+}
+
+/* links dentro de telas de leitura */
+.panel a,
+.well a,
+.card a,
+fieldset a {
+  font-weight: 600;
+}
+
+/* breadcrumbs e caixas auxiliares mais limpas */
+.breadcrumb {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+  border: 1px solid rgba(15, 23, 42, .08);
+  border-radius: 14px;
+  padding: .8rem 1rem;
+}
+
+.list-group {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, .08);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, .04);
+}
+
+.list-group-item {
+  border-color: rgba(15, 23, 42, .06);
+  padding: .95rem 1rem;
+}
+
+/* blocos de texto puro e readonly ganham leitura */
+pre,
+code,
+kbd {
+  font-size: .93em;
+}
+
+pre {
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px solid rgba(15, 23, 42, .08);
+}
+
+
+
+.tab-content {
+  background: linear-gradient(180deg, #ffffff 0%, #fbfdff 100%);
+  border: 1px solid rgba(15, 23, 42, .08) !important;
+  border-radius: 0 16px 16px 16px;
+  padding: 1rem 1.1rem;
+}
+
+/* alerts menos crus nas páginas de leitura */
+.alert {
+  box-shadow: 0 6px 16px rgba(15, 23, 42, .04) !important;
+}
+
+/* espaçamento vertical melhor em páginas de detalhes */
+.panel + .panel,
+.well + .well,
+fieldset + .panel,
+.panel + fieldset,
+.table + .panel,
+.panel + .table,
+.alert + .panel,
+.panel + .alert {
+  margin-top: 1rem;
+}
+
+/* evita componentes esmagados em conteúdo de leitura */
+.panel-body > .row,
+.card-body > .row,
+fieldset > .row,
+.well > .row {
+  margin-bottom: 0;
+}
+
+.panel-body > .row:last-child,
+.card-body > .row:last-child,
+fieldset > .row:last-child,
+.well > .row:last-child {
+  margin-bottom: 0;
+}
+
+/* responsivo para as telas de visualização */
+@media (max-width: 991.98px) {
+  .panel:not(.sapl-form-card .panel) > .panel-body,
+  .card:not(.sapl-form-card .card) > .card-body,
+  .well:not(.sapl-form-card .well),
+  body fieldset:not(.sapl-form-card fieldset) {
+    padding: 1rem;
+  }
+
+  .tab-content {
+    padding: .95rem;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .panel:not(.sapl-form-card .panel),
+  .well:not(.sapl-form-card .well),
+  .card:not(.sapl-form-card .card),
+  body fieldset:not(.sapl-form-card fieldset) {
+    border-radius: 16px;
+  }
+
+  .panel:not(.sapl-form-card .panel) > .panel-heading,
+  .card:not(.sapl-form-card .card) > .card-header,
+  .panel:not(.sapl-form-card .panel) > .panel-body,
+  .card:not(.sapl-form-card .card) > .card-body,
+  .panel:not(.sapl-form-card .panel) > .panel-footer,
+  .card:not(.sapl-form-card .card) > .card-footer,
+  .tab-content {
+    padding-left: .95rem;
+    padding-right: .95rem;
+  }
+
+  .breadcrumb {
+    padding: .75rem .85rem;
+  }
+
+  .list-group-item {
+    padding: .85rem .9rem;
+  }
+}

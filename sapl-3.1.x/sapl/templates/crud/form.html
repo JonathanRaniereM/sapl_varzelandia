@@ -2,13 +2,27 @@
 {% load i18n crispy_forms_tags %}
 
 {% block base_content %}
-  {# espaço para alertas/modais/HTML acima do form #}
+<div class="sapl-form-shell">
   {% block extra_msg %}{% endblock extra_msg %}
 
-  {% crispy form %}
+  <section class="sapl-form-page">
+    <div class="sapl-form-page__head">
+    
+
+      {% if view.verbose_name %}
+        <p class="sapl-form-page__subtitle">{{ view.verbose_name }}</p>
+      {% endif %}
+    </div>
+
+    <div class="sapl-form-card">
+      <div class="sapl-form-card__body">
+        {% crispy form %}
+      </div>
+    </div>
+  </section>
+</div>
 {% endblock base_content %}
 
-{# espaço para scripts no final da página (se base.html tiver esse bloco) #}
 {% block extra_js %}
   {{ block.super }}
 {% endblock extra_js %}

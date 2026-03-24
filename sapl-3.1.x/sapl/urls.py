@@ -35,12 +35,15 @@ import sapl.protocoloadm.urls
 import sapl.redireciona_urls.urls
 import sapl.relatorios.urls
 import sapl.sessao.urls
+from sapl.views_home import HomeDashboardView
 
 urlpatterns = []
 
 urlpatterns += [
     url(r'^message$', TemplateView.as_view(template_name='base.html')),
     url(r'^admin/', admin.site.urls),
+    
+    url(r'^$', HomeDashboardView.as_view(), name='sapl_index'),
 
     url(r'', include(sapl.comissoes.urls)),
     url(r'', include(sapl.sessao.urls)),
@@ -72,6 +75,10 @@ urlpatterns += [
     path(r'', include('django_prometheus.urls')),
 
 ]
+
+
+
+
 
 
 # Fix a static asset finding error on Django 1.9 + gunicorn:

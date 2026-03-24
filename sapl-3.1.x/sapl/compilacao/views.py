@@ -1992,7 +1992,31 @@ class ActionDispositivoCreateMixin(ActionsCommonsMixin):
                 }
             ]
 
-            perfil_pk = request.session['perfil_estrutural']
+            perfil_pk = request.session.get('perfil_estrutural')
+
+            if not perfil_pk:
+                ta = None
+
+                if hasattr(self, 'object') and hasattr(self.object, 'ta'):
+                    ta = self.object.ta
+                else:
+                    ta_id = self.kwargs.get('ta_id', 0)
+                    if ta_id:
+                        ta = TextoArticulado.objects.get(pk=ta_id)
+
+                qs = PerfilEstruturalTextoArticulado.objects.none()
+
+                if ta:
+                    if ta.content_object and hasattr(ta.content_object, 'perfis'):
+                        qs = ta.content_object.perfis
+                    else:
+                        qs = ta.tipo_ta.perfis.all()
+
+                if qs.exists():
+                    perfil_pk = qs.first().id
+                    request.session['perfil_estrutural'] = perfil_pk
+                else:
+                    perfil_pk = None
 
             prox_possivel = Dispositivo.objects.filter(
                 ordem__gt=base.ordem,

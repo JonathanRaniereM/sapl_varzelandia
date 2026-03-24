@@ -52,9 +52,17 @@ from .models import (AcompanhamentoMateria, Anexada, Autoria,
 from django.core.cache import cache
 from crispy_forms.layout import Field, Fieldset
 
-_QR_TTL = 60 * 60 * 24 * 365 * 5
-def _qr_key(token: str) -> str: return f"ai_qr:{token}"
-def _qr_prop_key(pk: int) -> str: return f"ai_qr:prop:{pk}"
+_QR_TTL = 60 * 60 * 24 * 365 * 5  # 5 anos (ajuste)
+
+def _qr_key(token: str) -> str:
+    return f"ai_qr:{token}"
+
+def _qr_prop_key(pk: int) -> str:
+    return f"ai_qr:prop:{pk}"
+
+def _qr_user_key(user_pk: int) -> str:
+    # opcional: se quiser saber “qual foi o último token gerado por usuário”
+    return f"ai_qr:user:{int(user_pk)}"
 
 
 
@@ -2083,45 +2091,20 @@ class ProposicaoForm(FileFieldCheckMixin, forms.ModelForm):
          return f"ai_qr:user:{user_ref}"
      
     def _persist_qr_token_cache(self, inst):
-        token = (
-            (self.cleaned_data.get("ai_qr_token") or "")
-            or (self.data.get("ai_qr_token") or "")
-        ).strip()
-
-        user_refs = []
-
-        for candidate in (
-            self.data.get("user"),
-            self.initial.get("user"),
-            getattr(inst, "user", None),
-        ):
-            candidate = str(candidate or "").strip()
-            if candidate:
-                user_refs.append(candidate)
-
-        # fallback server-side: recupera o último QR gerado para este usuário
-        if not token:
-            for ref in user_refs:
-                token = str(cache.get(_qr_user_key(ref)) or "").strip()
-                if token:
-                    break
-
-        if not token or not getattr(inst, "pk", None):
+        # Se não tem token, NÃO FAZ NADA (fluxo de anexo externo continua normal)
+        token = (self.cleaned_data.get("ai_qr_token") or "").strip()
+        if not token or not inst.pk:
             return
 
-        # persiste no banco se o campo existir
-        if hasattr(inst, "qr_public_token"):
-            current = str(getattr(inst, "qr_public_token", "") or "").strip()
-            if current != token:
-                inst.qr_public_token = token
-                inst.save(update_fields=["qr_public_token"])
+        payload = {"proposicao_pk": inst.pk}
 
-        # atualiza cache principal e cache reverso
-        cache.set(_qr_key(token), {"proposicao_pk": inst.pk}, _QR_TTL)
+        cache.set(_qr_key(token), payload, _QR_TTL)
         cache.set(_qr_prop_key(inst.pk), token, _QR_TTL)
 
-        for ref in user_refs:
-            cache.set(_qr_user_key(ref), token, _QR_TTL)
+        # opcional: index por usuário (não pode quebrar se user faltar)
+        user_pk = getattr(inst, "user_id", None) or getattr(getattr(inst, "user", None), "pk", None)
+        if user_pk:
+            cache.set(_qr_user_key(int(user_pk)), token, _QR_TTL)
         
     def save(self, commit=True):
         cd = self.cleaned_data

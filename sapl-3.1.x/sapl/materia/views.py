@@ -3045,3 +3045,97 @@ def configEtiquetaMateriaLegislativaCrud(request):
     else:
         form = ConfigEtiquetaMateriaLegislativaForms(instance=config)
     return render(request, 'materia/config_etiqueta_materia.html', {'form': form})
+
+
+
+
+
+
+import re
+import uuid
+
+from django.shortcuts import get_object_or_404, redirect
+from django.views import View
+from django.contrib.auth.mixins import LoginRequiredMixin
+
+from sapl.materia.models import Proposicao
+
+import re
+
+from django.contrib import messages
+from django.core.exceptions import ObjectDoesNotExist
+from django.http import Http404
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.views import View
+from django.contrib.auth.mixins import LoginRequiredMixin
+
+from sapl.utils import gerar_hash_arquivo, SEPARADOR_HASH_PROPOSICAO
+from .models import Proposicao
+
+
+class ProposicaoConfirmarRedirectView(LoginRequiredMixin, View):
+    def get(self, request, pk, *args, **kwargs):
+        try:
+            proposicao = Proposicao.objects.get(
+                pk=pk,
+                data_envio__isnull=False,
+                data_recebimento__isnull=True
+            )
+
+            if proposicao.texto_articulado.exists():
+                ta = proposicao.texto_articulado.first()
+                hasher = 'P' + ta.hash() + SEPARADOR_HASH_PROPOSICAO + str(proposicao.pk)
+            else:
+                hasher = (
+                    gerar_hash_arquivo(proposicao.texto_original.path, str(proposicao.pk))
+                    if proposicao.texto_original else None
+                )
+
+            if not hasher:
+                messages.error(
+                    request,
+                    'A proposição não possui texto original ou texto articulado válido para confirmação.'
+                )
+                return redirect(reverse('sapl.materia:proposicao_detail', kwargs={'pk': proposicao.pk}))
+
+            hash_limpo = hasher.split(SEPARADOR_HASH_PROPOSICAO)[0][1:]
+
+            return redirect(
+                reverse(
+                    'sapl.materia:proposicao-confirmar',
+                    kwargs={'hash': hash_limpo, 'pk': proposicao.pk}
+                )
+            )
+
+        except ObjectDoesNotExist:
+            raise Http404()
+
+        except Exception:
+            raise Http404()
+
+
+class ProposicaoConfirmarRedirectByPkView(LoginRequiredMixin, View):
+    def get(self, request, pk, *args, **kwargs):
+        prop = get_object_or_404(Proposicao, pk=pk)
+
+        raw_hash = str(getattr(prop, "hash_code", "") or "").strip()
+        hash_limpo = re.sub(r"^[Pp]", "", raw_hash).strip()
+
+        # se a proposição ainda não tiver hash, cria um agora
+        if not hash_limpo:
+            hash_limpo = uuid.uuid4().hex
+            prop.hash_code = f"P{hash_limpo}"
+            prop.save(update_fields=["hash_code"])
+
+        return redirect(
+            "sapl.materia:proposicao-confirmar",
+            hash=hash_limpo,
+            pk=prop.pk,
+        )
+
+
+
+
+
+

@@ -1239,6 +1239,9 @@
       try { URL.revokeObjectURL(pdfBlobUrl); } catch(e){}
     }
     pdfBlobUrl = URL.createObjectURL(pdfBlob);
+
+    // importante: depois de assinar, nunca mais reaproveite o arquivo cru do PC
+    originalLocalFile = null;
     syncPreviewLinks();
     await showPdfPreview({ pdfBlob, previewUrlForOpen: getPreviewOpenUrl() });
 
@@ -2050,11 +2053,15 @@ async function ensureNumeroAno(){
 
     const fileInput = document.getElementById('id_texto_original') || byName('texto_original');
     if (fileInput){
-      const chosenFile = (previewMode === 'original' && originalLocalFile)
-        ? originalLocalFile
-        : new File([pdfBlob], pdfFilename, { type: "application/pdf" });
+      const signedOrCurrentFile = new File(
+        [pdfBlob],
+        pdfFilename || (originalLocalFile?.name || "TextoOriginal.pdf"),
+        { type: "application/pdf" }
+      );
+
       const dt = new DataTransfer();
-      dt.items.add(chosenFile);
+      dt.items.add(signedOrCurrentFile);
+
       suppressTextoOriginalWatcher = true;
       fileInput.files = dt.files;
       setTimeout(()=>{ suppressTextoOriginalWatcher = false; }, 80);
@@ -2487,6 +2494,9 @@ async function ensureNumeroAno(){
       pdfBlob = await (await fetch(dataUrl)).blob();
       if (pdfBlobUrl){ try { URL.revokeObjectURL(pdfBlobUrl); } catch(e){} }
       pdfBlobUrl = URL.createObjectURL(pdfBlob);
+
+      // importante: depois de assinar com ICP, o arquivo válido é o blob assinado
+      originalLocalFile = null;
       syncPreviewLinks();
       await showPdfPreview({ pdfBlob, previewUrlForOpen: getPreviewOpenUrl() });
 

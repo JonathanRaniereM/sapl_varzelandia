@@ -31,7 +31,7 @@ from sapl.materia.views import (AcompanhamentoConfirmarView,
                                 DespachoInicialMultiCreateView,
                                 get_zip_docacessorios, get_pdf_docacessorios,
                                 configEtiquetaMateriaLegislativaCrud,
-                                PesquisarStatusTramitacaoView, HistoricoProposicaoView)
+                                PesquisarStatusTramitacaoView, HistoricoProposicaoView,ProposicaoConfirmarRedirectByPkView, ProposicaoConfirmarRedirectView)
 from sapl.norma.views import NormaPesquisaSimplesView
 from sapl.protocoloadm.views import (
     FichaPesquisaAdmView, FichaSelecionaAdmView
@@ -129,7 +129,19 @@ urlpatterns_materia = [
     url(r'^materia/docacessorio/zip/(?P<pk>\d+)$', get_zip_docacessorios,
         name='compress_docacessorios'),
     url(r'^materia/docacessorio/pdf/(?P<pk>\d+)$', get_pdf_docacessorios,
-        name='merge_docacessorios')
+        name='merge_docacessorios'),
+    
+    url(
+    r"^proposicao/(?P<pk>\d+)/confirmar-interno/$",
+    ProposicaoConfirmarRedirectByPkView.as_view(),
+    name="proposicao_confirmar_interno",
+    ),
+    
+    url(
+    r'^proposicao/(?P<pk>\d+)/confirmar-redirecionar/$',
+    ProposicaoConfirmarRedirectView.as_view(),
+    name='proposicao-confirmar-redirecionar'
+),
 ]
 
 
