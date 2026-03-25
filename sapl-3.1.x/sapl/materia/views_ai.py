@@ -1040,7 +1040,6 @@ def _parse_data_br(s: str) -> dt.date | None:
             pass
     return None
 
-
 class GerarDocumentoIAView(LoginRequiredMixin, View):
     def post(self, request, *args, **kwargs):
         try:
@@ -1063,7 +1062,6 @@ class GerarDocumentoIAView(LoginRequiredMixin, View):
 
             autor_nome, autor_id = _resolve_autor_nome(request=request, form_state=form_state)
 
-            # ✅ agora sim: só reclama se não conseguiu mesmo
             if not numero or not ano:
                 return JsonResponse({"ok": False, "error": "Número e Ano são obrigatórios."}, status=400)
 
@@ -1093,7 +1091,7 @@ class GerarDocumentoIAView(LoginRequiredMixin, View):
             user_text = "\n\n".join(parts)
 
             user_scope = str(getattr(request.user, "pk", "") or request.user.get_username() or "user")
-            
+
             qr_token = uuid.uuid4().hex
             public_url = request.build_absolute_uri(
                 reverse("sapl.materia:ai_qr_resolve", kwargs={"token": qr_token})
@@ -1106,28 +1104,31 @@ class GerarDocumentoIAView(LoginRequiredMixin, View):
                 titulo_doc=titulo_doc,
                 autor_nome=autor_nome,
                 data_doc=data_ap,
-                public_url=public_url,   # <<< NOVO
+                public_url=public_url,
             )
 
             preview_id = save_preview({
-                "tipo_materia": tipo_materia,  # NOVO (ajuda re-render assinado)
+                "tipo_materia": tipo_materia,
                 "user_scope": user_scope,
                 "filename": filename,
                 "pdf_base64": preview["pdf_base64"],
                 "fundamentacao_legal": (preview.get("fundamentacao_legal") or "").strip(),
                 "corpo_documento": (preview.get("corpo_documento") or "").strip(),
+                "structured_output": preview.get("structured_output") or {},
+                "ementa": (preview.get("ementa") or "").strip(),
+                "texto_integral": (preview.get("texto_integral") or "").strip(),
+                "justificativa_materia": (preview.get("justificativa_materia") or "").strip(),
+                "justificativa_parecer": (preview.get("justificativa_parecer") or "").strip(),
                 "titulo_doc": titulo_doc,
                 "autor_nome": autor_nome,
-                "autor_id": autor_id,  # opcional (pra auditoria)
+                "autor_id": autor_id,
                 "data_doc": data_ap.isoformat(),
-                
                 "qr_token": qr_token,
                 "public_url": public_url,
                 "source_mode": "ai_generated",
             })
-            
+
             cache.set(_qr_key(qr_token), {"status": "preview"}, _QR_TTL)
-            
             cache.set(_qr_user_key(str(request.user.pk)), qr_token, _QR_TTL)
 
             try:
@@ -1140,14 +1141,17 @@ class GerarDocumentoIAView(LoginRequiredMixin, View):
             return JsonResponse({
                 "ok": True,
                 "preview_id": preview_id,
-                
-                "qr_token": qr_token,          # <<< NOVO
-                "public_url": public_url,      # <<< NOVO
-                
+                "qr_token": qr_token,
+                "public_url": public_url,
                 "preview_url": f"/materia/gerar-documento-ia/preview/{preview_id}.pdf",
                 "transcript": transcript,
                 "fundamentacao_legal": preview.get("fundamentacao_legal") or "",
                 "corpo_documento": preview.get("corpo_documento") or "",
+                "structured_output": preview.get("structured_output") or {},
+                "ementa": preview.get("ementa") or "",
+                "texto_integral": preview.get("texto_integral") or "",
+                "justificativa_materia": preview.get("justificativa_materia") or "",
+                "justificativa_parecer": preview.get("justificativa_parecer") or "",
                 "pdf_base64": preview["pdf_base64"],
                 "filename": filename,
                 "titulo_doc": titulo_doc,
@@ -1158,6 +1162,7 @@ class GerarDocumentoIAView(LoginRequiredMixin, View):
             return JsonResponse({"ok": False, "error": str(e)}, status=400)
         except Exception as e:
             return JsonResponse({"ok": False, "error": f"Erro inesperado: {e}"}, status=500)
+        
 class ConfirmarDocumentoIAView(LoginRequiredMixin, View):
     """
     Só gerenciamento de cache do preview:
