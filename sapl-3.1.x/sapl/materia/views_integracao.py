@@ -423,9 +423,65 @@ def _apply_pdf_attachment(sessao, payload, errors):
             "trace": traceback.format_exc().splitlines()[-12:],
         })
 
+
+
+def _mark_sessao_finalizada(sessao):
+    """
+    Finaliza a sessão no SAPL usando campos reais do model oficial/custom:
+    - iniciada = True
+    - finalizada = True
+    - data_fim = data_inicio (ou hoje, se necessário)
+    - hora_fim = horário atual (HH:MM), se ainda não existir
+
+    NÃO mexo em cod_andamento_sessao porque no SAPL oficial ele é inteiro,
+    e a semântica numérica pode variar por customização.
+    """
+    now = timezone.localtime()
+    update_fields = []
+
+    if hasattr(sessao, "iniciada") and getattr(sessao, "iniciada", None) is not True:
+        sessao.iniciada = True
+        update_fields.append("iniciada")
+
+    if hasattr(sessao, "finalizada") and getattr(sessao, "finalizada", None) is not True:
+        sessao.finalizada = True
+        update_fields.append("finalizada")
+
+    if hasattr(sessao, "data_fim"):
+        novo_data_fim = (
+            getattr(sessao, "data_fim", None)
+            or getattr(sessao, "data_inicio", None)
+            or timezone.localdate()
+        )
+        if getattr(sessao, "data_fim", None) != novo_data_fim:
+            sessao.data_fim = novo_data_fim
+            update_fields.append("data_fim")
+
+    if hasattr(sessao, "hora_fim"):
+        hora_fim_atual = (getattr(sessao, "hora_fim", None) or "").strip()
+        if not hora_fim_atual:
+            sessao.hora_fim = now.strftime("%H:%M")
+            update_fields.append("hora_fim")
+
+    # Se sua customização tiver esse campo, atualiza também para disparar integrações derivadas
+    if hasattr(sessao, "data_ultima_atualizacao"):
+        sessao.data_ultima_atualizacao = timezone.now()
+        update_fields.append("data_ultima_atualizacao")
+
+    if update_fields:
+        sessao.save(update_fields=update_fields)
+
+    return update_fields
+
 @method_decorator(csrf_exempt, name="dispatch")
 class ExportarResultadosView(View):
     def post(self, request, *args, **kwargs):
+        # ✅ inicializa cedo para poder usar em qualquer ponto do método
+        errors = []
+        warnings = []
+        applied = 0
+        skipped = 0
+
         if not _auth_ok(request):
             return _fail("UNAUTHORIZED", "Chave de integração inválida ou não configurada.", status=401)
 
@@ -464,11 +520,19 @@ class ExportarResultadosView(View):
 
         sessao_id = payload.get("sapl_sessao_id") or payload.get("sapl_reuniao_id")
         if not sessao_id:
-            return _fail("MISSING_SESSAO_ID", "sapl_sessao_id (ou legado sapl_reuniao_id) é obrigatório.", status=400)
+            return _fail(
+                "MISSING_SESSAO_ID",
+                "sapl_sessao_id (ou legado sapl_reuniao_id) é obrigatório.",
+                status=400
+            )
 
         session_status = (payload.get("session_status") or "").upper()
         if not session_status:
-            return _fail("MISSING_SESSION_STATUS", "session_status é obrigatório (ex: REALIZADA).", status=400)
+            return _fail(
+                "MISSING_SESSION_STATUS",
+                "session_status é obrigatório (ex: REALIZADA).",
+                status=400
+            )
 
         if session_status != "REALIZADA":
             return _fail(
@@ -496,12 +560,7 @@ class ExportarResultadosView(View):
         parlamentares_norm = [(p, _norm_name(p.nome_parlamentar)) for p in parlamentares]
         match_cache = {}
 
-        errors = []
-        warnings = []
-        applied = 0
-        skipped = 0
-
-        # cria o batch FORA de atomic grande, pra não perder auditoria
+        # ✅ cria o batch FORA do processamento principal, para não perder auditoria
         batch_kwargs = {_BATCH_FK: sessao}
         batch = IntegracaoExportBatch.objects.create(
             idempotency_key=idem_key,
@@ -511,6 +570,24 @@ class ExportarResultadosView(View):
             status="RECEIVED",
             **batch_kwargs
         )
+
+        # ✅ finaliza a sessão no SAPL agora, com warnings/errors já existentes
+        try:
+            with transaction.atomic():
+                updated_fields = _mark_sessao_finalizada(sessao)
+                if updated_fields:
+                    warnings.append({
+                        "code": "SESSAO_FINALIZADA_AUTOMATICAMENTE",
+                        "message": "Sessão marcada como finalizada no SAPL.",
+                        "updated_fields": updated_fields,
+                    })
+        except Exception as e:
+            errors.append({
+                "code": "SESSAO_FINALIZACAO_ERROR",
+                "error_type": e.__class__.__name__,
+                "message": str(e),
+                "trace": traceback.format_exc().splitlines()[-10:],
+            })
 
         # ✅ 1) aplica presenças (schema 1.1)
         if schema == "1.1":
@@ -530,7 +607,7 @@ class ExportarResultadosView(View):
             # ✅ 2) aplica PDF (schema 1.1)
             _apply_pdf_attachment(sessao, payload, errors)
 
-        # ✅ 3) processa itens de votação (seu fluxo original, só corrigido/reaproveitando resolução)
+        # ✅ 3) processa itens de votação
         for i, item in enumerate(itens):
             try:
                 with transaction.atomic():
@@ -613,7 +690,7 @@ class ExportarResultadosView(View):
                     )
 
                     votos = item.get("votos") or []
-                    resolved_votes = []  # lista de dicts com parlamentar resolvido p/ reaproveitar no VotoParlamentar
+                    resolved_votes = []
 
                     if not votos:
                         warnings.append({
@@ -631,7 +708,6 @@ class ExportarResultadosView(View):
                             par = v.get("parlamentar") or {}
                             voto_val = (v.get("voto") or "").strip().upper()
 
-                            # valida voto primeiro
                             if voto_val not in VALID_VOTOS:
                                 errors.append({
                                     "code": "INVALID_VOTO",
@@ -673,7 +749,13 @@ class ExportarResultadosView(View):
                                     "meta": meta
                                 })
 
-                            voto_objs.append(IntegracaoVoto(resultado=res, parlamentar=parlamentar, voto=voto_val))
+                            voto_objs.append(
+                                IntegracaoVoto(
+                                    resultado=res,
+                                    parlamentar=parlamentar,
+                                    voto=voto_val
+                                )
+                            )
                             resolved_votes.append({
                                 "parlamentar": parlamentar,
                                 "voto_val": voto_val,
@@ -682,16 +764,16 @@ class ExportarResultadosView(View):
                         if voto_objs:
                             IntegracaoVoto.objects.bulk_create(voto_objs)
 
-                    # 1) Descobre se a matéria está na Ordem do Dia ou no Expediente
                     ordem = OrdemDia.objects.filter(sessao_plenaria=sessao, materia=materia).first()
                     expediente = None
                     if not ordem:
-                        expediente = ExpedienteMateria.objects.filter(sessao_plenaria=sessao, materia=materia).first()
+                        expediente = ExpedienteMateria.objects.filter(
+                            sessao_plenaria=sessao,
+                            materia=materia
+                        ).first()
 
-                    # Segurança: sua regra já garante que está em um dos dois
                     tipo = _get_tipo_resultado_votacao(resultado_txt)
 
-                    # 2) Cria/atualiza o RegistroVotacao (isso é o que a UI do SAPL usa)
                     reg, _ = RegistroVotacao.objects.update_or_create(
                         materia=materia,
                         ordem=ordem,
@@ -705,14 +787,12 @@ class ExportarResultadosView(View):
                         },
                     )
 
-                    # 3) Marca o resultado direto na pauta (campo texto). Ajuda a tela.
                     pauta_item = ordem or expediente
                     if pauta_item:
                         pauta_item.resultado = tipo.nome
                         pauta_item.votacao_aberta = False
                         pauta_item.save(update_fields=["resultado", "votacao_aberta"])
 
-                    # 4) Voto nominal por parlamentar (VotoParlamentar)
                     VotoParlamentar.objects.filter(votacao=reg).delete()
 
                     user = request.user if getattr(request, "user", None) and request.user.is_authenticated else None
@@ -765,6 +845,7 @@ class ExportarResultadosView(View):
                 "skipped": skipped,
                 "errors": errors,
                 "warnings": warnings,
+                "sessao_finalizada": bool(getattr(sessao, "finalizada", None) is True),
             },
             status=http_status,
         )

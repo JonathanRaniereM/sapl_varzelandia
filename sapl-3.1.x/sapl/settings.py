@@ -37,6 +37,25 @@ OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "sk-proj-Mx-5izxGclIK3xB30qQ-d
 OPENAI_WORKFLOW_ID = os.environ.get("OPENAI_WORKFLOW_ID", "wf_6998d37a28408190ac57a9ea9ee3819b03ad728520620afb")
 
 
+
+
+# URL pública do próprio SAPL, usada para montar links absolutos fora de request
+SAPL_BASE_URL = "https://st.bm.neriumsistemas.com.br"
+
+#SAPL_BASE_URL = "http://localhost:8001"
+
+# Webhook do sistema de votação que vai receber a sessão atualizada
+#SAPL_VOTACAO_WEBHOOK_URL = "http://localhost:8000/api/integracoes/sapl/receber-sessao-atual/"
+
+SAPL_VOTACAO_WEBHOOK_URL = "https://apivarzelandia.neriumsistemas.com.br/api/integracoes/sapl/receber-sessao-atual/"
+
+# Chave enviada no header X-API-Key para o sistema de votação
+SAPL_VOTACAO_WEBHOOK_KEY = "1234"
+
+# Timeout do POST para o sistema de votação
+SAPL_VOTACAO_WEBHOOK_TIMEOUT = 20
+
+
 REST_PKI_ENDPOINT = os.getenv("REST_PKI_ENDPOINT", "https://pki.rest/")
 REST_PKI_ACCESS_TOKEN = os.getenv("REST_PKI_ACCESS_TOKEN", "uaWtaFA3BIioiduXVFGzcDfMqeZmr4bHppGeNuqQcycWY40tySeNzFxIBQzHvL9cnvV_-5q80BbkL2-ZsKTM3SfFmyNa7VHdhUx8l0fj7UiqpmtmPTJtmvSbhKt6nLX6edEcCSh8epA-IfMovaTkDzGeHtwOtZaJz2Yq2rlxmUTZBSHIadT0FhfuMvUD8ze5HFiEGrh34wkoBavrBbVPphSVwM2nQ11EupCYn_iWROpbFQPgCnqrZAmgTsIR7E48PKdy9BB645Fr_ZY1baojT3qoPBr6XDICea-GYx2emJmrmMCzJLi2iv3fbYdv0aVBCQdnkSFdsiNim5BHvix8RaHXXleNkintJqLVyhrCXGqC08GFA11XwctDvpzn-5ilVjb4ldBi6Fwinj3KepBv89hPsZZiDx7NULaA_se68wUB4_1k0Snde2WX1AuC_bZ3Ls3AYfgmgz_EYIiPG9AzKLhzmOMNapWoV5zroL2wEr7jxVzTD8CGWMxTgJltnoM6i6rONg")  # coloque aqui o TRIAL do repo
 #TRUST_LACUNA_TEST_ROOT = os.getenv("TRUST_LACUNA_TEST_ROOT", "0") == "1"

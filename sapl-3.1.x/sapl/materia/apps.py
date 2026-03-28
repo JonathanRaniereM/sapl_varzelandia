@@ -10,3 +10,4 @@ class AppConfig(apps.AppConfig):
     def ready(self):
         from sapl.base import receivers  # já existe
         from sapl.materia import integracao_signals  # noqa: F401
+        from . import signals_votacao  # noqa

@@ -41,6 +41,7 @@ from sapl.materia.views_ai import GerarDocumentoIAView, ConfirmarDocumentoIAView
 from .apps import AppConfig
 from .views_docx import DocxConvertView, DocxPreviewView, DocxConfirmView
 from sapl.materia.views_site import IntegracaoSaplFeedView
+from .views_votacao import IntegracaoSaplVotacaoSyncView
 
 app_name = AppConfig.name
 
@@ -253,7 +254,13 @@ urlpatterns += [
     url(r"^materia/integracao/feed/$", IntegracaoSaplFeedView.as_view(), name="integracao_feed"),
 ]
     
-
+urlpatterns += [
+    url(
+        r"^integracao/votacao/sync/$",
+        IntegracaoSaplVotacaoSyncView.as_view(),
+        name="integracao_votacao_sync",
+    ),
+]
 
 
 urlpatterns += [
