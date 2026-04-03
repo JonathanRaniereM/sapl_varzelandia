@@ -304,7 +304,6 @@ def _get_sessao_target(sessao_id: Optional[int] = None) -> Optional[SessaoPlenar
 
     return qs.order_by(*order_fields).first()
 
-
 def build_sessao_payload(
     request_obj: Optional[HttpRequest] = None,
     sessao_id: Optional[int] = None,
@@ -327,15 +326,7 @@ def build_sessao_payload(
         .order_by("numero_ordem", "pk")
     )
 
-    expedientes = (
-        ExpedienteMateria.objects
-        .filter(sessao_plenaria_id=sessao.id)
-        .select_related("materia", "materia__tipo", "materia__regime_tramitacao")
-        .order_by("numero_ordem", "pk")
-    )
-
     ordem_do_dia = [_ordem_payload(request_obj, sessao, od) for od in ordens]
-    materias_expediente = [_expediente_payload(request_obj, sessao, em) for em in expedientes]
 
     return {
         "id": sessao.id,
@@ -364,9 +355,9 @@ def build_sessao_payload(
         "resumo_url": _absolute_url(request_obj, "/sessao/%s/resumo" % sessao.id),
         "ordem_do_dia_url": _absolute_url(request_obj, "/sessao/%s/ordemdia" % sessao.id),
         "ordem_do_dia_count": len(ordem_do_dia),
-        "materias_expediente_count": len(materias_expediente),
+        "materias_expediente_count": 0,
         "ordem_do_dia": ordem_do_dia,
-        "materias_expediente": materias_expediente,
+        "materias_expediente": [],
         "updated_at": _safe_iso(getattr(sessao, "data_ultima_atualizacao", None)),
     }
 
