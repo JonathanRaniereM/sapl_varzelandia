@@ -69,6 +69,20 @@ def touch_sessoes_da_materia(materia_id: Optional[int]) -> Set[int]:
     return sessao_ids
 
 
+def _related_sessao_id(instance, field_name: str) -> Optional[int]:
+    related_id = getattr(instance, "{}_id".format(field_name), None)
+    if not related_id:
+        return None
+
+    related_model = instance._meta.get_field(field_name).remote_field.model
+    return (
+        related_model.objects
+        .filter(pk=related_id)
+        .values_list("sessao_plenaria_id", flat=True)
+        .first()
+    )
+
+
 def _safe_sync(trigger_event: str, sessao_id: Optional[int]) -> None:
     try:
         sync_sessao_to_votacao(
@@ -137,12 +151,12 @@ def _sync_from_registro_votacao(sender, instance: RegistroVotacao, raw=False, **
     sessao_ids = set()
 
     if getattr(instance, "ordem_id", None):
-        sessao_id = getattr(instance.ordem, "sessao_plenaria_id", None)
+        sessao_id = _related_sessao_id(instance, "ordem")
         if sessao_id:
             sessao_ids.add(sessao_id)
 
     if getattr(instance, "expediente_id", None):
-        sessao_id = getattr(instance.expediente, "sessao_plenaria_id", None)
+        sessao_id = _related_sessao_id(instance, "expediente")
         if sessao_id:
             sessao_ids.add(sessao_id)
 
@@ -161,12 +175,12 @@ def _sync_from_retirada(sender, instance: RetiradaPauta, raw=False, **kwargs):
         sessao_ids.add(instance.sessao_plenaria_id)
 
     if getattr(instance, "ordem_id", None):
-        sessao_id = getattr(instance.ordem, "sessao_plenaria_id", None)
+        sessao_id = _related_sessao_id(instance, "ordem")
         if sessao_id:
             sessao_ids.add(sessao_id)
 
     if getattr(instance, "expediente_id", None):
-        sessao_id = getattr(instance.expediente, "sessao_plenaria_id", None)
+        sessao_id = _related_sessao_id(instance, "expediente")
         if sessao_id:
             sessao_ids.add(sessao_id)
 

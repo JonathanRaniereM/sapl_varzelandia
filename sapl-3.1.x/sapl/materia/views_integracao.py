@@ -218,6 +218,10 @@ _BATCH_FK = _pick_fk_field(IntegracaoExportBatch, ["sessao", "reuniao"])
 _RES_FK = _pick_fk_field(IntegracaoResultadoVotacao, ["sessao", "reuniao"])
 
 
+def _safe_snapshot_text(obj):
+    return str(obj) if obj is not None else ""
+
+
 def _parse_presence_flag(v):
     """
     Aceita: None | 0 | 1 | True | False | "0" | "1"
@@ -568,6 +572,8 @@ class ExportarResultadosView(View):
             exported_at=timezone.now(),
             raw_payload=payload,
             status="RECEIVED",
+            sapl_sessao_id_snapshot=sessao.pk,
+            sessao_descricao_snapshot=_safe_snapshot_text(sessao),
             **batch_kwargs
         )
 
@@ -680,6 +686,10 @@ class ExportarResultadosView(View):
                     res, _created = IntegracaoResultadoVotacao.objects.update_or_create(
                         defaults={
                             "batch": batch,
+                            "sapl_sessao_id_snapshot": sessao.pk,
+                            "sessao_descricao_snapshot": _safe_snapshot_text(sessao),
+                            "materia_id_snapshot": materia.pk,
+                            "materia_titulo_snapshot": _safe_snapshot_text(materia),
                             "resultado": resultado_txt,
                             "placar_sim": int(placar.get("sim") or 0),
                             "placar_nao": int(placar.get("nao") or 0),

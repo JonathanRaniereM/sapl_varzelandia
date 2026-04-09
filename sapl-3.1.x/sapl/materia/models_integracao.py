@@ -22,7 +22,9 @@ class IntegracaoExportBatch(models.Model):
     idempotency_key = models.CharField(max_length=120, unique=True)
 
     # >>> TROCA AQUI: era comissoes.Reuniao
-    sessao = models.ForeignKey(SessaoPlenaria, on_delete=models.PROTECT, null=True, blank=True)
+    sessao = models.ForeignKey(SessaoPlenaria, on_delete=models.SET_NULL, null=True, blank=True)
+    sapl_sessao_id_snapshot = models.PositiveIntegerField(null=True, blank=True)
+    sessao_descricao_snapshot = models.TextField(blank=True, default="")
     exported_at = models.DateTimeField(default=timezone.now)
 
     raw_payload = JSONField()
@@ -58,9 +60,18 @@ class IntegracaoResultadoVotacao(models.Model):
     batch = models.ForeignKey(IntegracaoExportBatch, on_delete=models.CASCADE, related_name="resultados")
 
     # >>> TROCA AQUI: era comissoes.Reuniao
-    sessao = models.ForeignKey(SessaoPlenaria, on_delete=models.PROTECT, null=True, blank=True)
+    sessao = models.ForeignKey(SessaoPlenaria, on_delete=models.SET_NULL, null=True, blank=True)
+    sapl_sessao_id_snapshot = models.PositiveIntegerField(null=True, blank=True)
+    sessao_descricao_snapshot = models.TextField(blank=True, default="")
 
-    materia = models.ForeignKey(MateriaLegislativa, on_delete=models.PROTECT)
+    materia = models.ForeignKey(
+        MateriaLegislativa,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+    )
+    materia_id_snapshot = models.PositiveIntegerField(null=True, blank=True)
+    materia_titulo_snapshot = models.TextField(blank=True, default="")
 
     turno = models.CharField(max_length=12, choices=TURNO_CHOICES, default="UNICO")
     resultado = models.CharField(max_length=12, choices=RESULT_CHOICES)

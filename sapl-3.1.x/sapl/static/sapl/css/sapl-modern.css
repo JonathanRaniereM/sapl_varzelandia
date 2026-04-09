@@ -15,6 +15,11 @@
   --sapl-radius-sm: 10px;
   --sapl-radius-md: 14px;
   --sapl-radius-lg: 18px;
+  --sapl-shadow-sm: 0 10px 28px rgba(15, 23, 42, 0.06);
+  --sapl-page-max: 1600px;
+  --sapl-reading-max: 1500px;
+  --sapl-form-max: 1480px;
+  --sapl-content-gutter: 24px;
 }
 
 html,
@@ -58,6 +63,14 @@ main#content {
   background: transparent;
 }
 
+main#content > .container,
+.footer > .container {
+  width: min(100%, var(--sapl-page-max));
+  max-width: var(--sapl-page-max);
+  padding-left: var(--sapl-content-gutter);
+  padding-right: var(--sapl-content-gutter);
+}
+
 h1,
 h2,
 h3,
@@ -75,8 +88,9 @@ th,
 li,
 dd,
 dt {
-  overflow-wrap: break-word;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: auto;
 }
 
 .page-header,
@@ -361,7 +375,8 @@ small,
   transition: transform .18s ease, box-shadow .18s ease, opacity .18s ease, background .18s ease;
   box-shadow: none;
   white-space: normal;
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: anywhere;
 }
 
 .btn:hover,
@@ -457,8 +472,9 @@ small,
 
 .table td,
 .table th {
-  overflow-wrap: break-word;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: auto;
 }
 
 .table-responsive {
@@ -527,8 +543,8 @@ a:focus {
   min-width: 220px;
   width: max-content;
   white-space: normal;
-  word-break: break-word;
-  overflow-wrap: break-word;
+  word-break: normal;
+  overflow-wrap: anywhere;
   border: 1px solid var(--sapl-border) !important;
   border-radius: var(--sapl-radius-md) !important;
   box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08) !important;
@@ -543,7 +559,8 @@ a:focus {
   border-radius: 10px;
   color: var(--sapl-text) !important;
   white-space: normal;
-  word-break: break-word;
+  word-break: normal;
+  overflow-wrap: anywhere;
   padding: .58rem .75rem;
 }
 
@@ -592,8 +609,8 @@ pre,
 code,
 kbd {
   max-width: 100%;
-  overflow-wrap: break-word;
-  word-break: break-word;
+  overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 pre {
@@ -648,6 +665,7 @@ fieldset a,
 td a,
 th a {
   overflow-wrap: anywhere;
+  word-break: normal;
 }
 
 .form-horizontal .form-group::before,
@@ -668,6 +686,10 @@ th a {
    ========================= */
 
 @media (max-width: 991.98px) {
+  :root {
+    --sapl-content-gutter: 18px;
+  }
+
   .table {
     display: block;
     overflow-x: auto;
@@ -685,6 +707,18 @@ th a {
 
   .dropdown-menu {
     max-width: 100%;
+    width: 100%;
+  }
+
+  .context-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch !important;
+  }
+
+  .context-actions .actions,
+  .context-actions .btn-group,
+  .context-actions .editons {
     width: 100%;
   }
 }
@@ -765,7 +799,8 @@ th a {
    ========================================= */
 
 .sapl-form-shell {
-  max-width: 1280px;
+  width: 100%;
+  max-width: var(--sapl-form-max);
   margin: 0 auto;
   padding: 1.25rem 0 2rem;
 }
@@ -810,7 +845,7 @@ th a {
   width: 100%;
   max-width: 100%;
   min-width: 0;
-  padding: 1.25rem 1.25rem 1.1rem;
+  padding: 1.35rem 1.35rem 1.15rem;
 }
 
 /* fieldsets do crispy */
@@ -966,6 +1001,84 @@ th a {
 
 .sapl-form-card .table {
   margin-top: .35rem;
+}
+
+.context-actions,
+.container-detail,
+.container-table,
+.container-home,
+.container-tabaux {
+  width: 100%;
+  max-width: var(--sapl-reading-max);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.context-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.context-actions .actions.search {
+  min-width: 0;
+}
+
+.context-actions .btn-group {
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.container-detail .row,
+.container-tabaux.row {
+  margin-left: -12px;
+  margin-right: -12px;
+}
+
+.container-detail .row > [class*="col-"],
+.container-tabaux.row > [class*="col-"] {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.container-detail .legend {
+  margin: 1.2rem 0 .85rem;
+  font-size: 1.05rem;
+  font-weight: 900;
+  color: var(--sapl-text);
+}
+
+.container-detail .form-control-static,
+.dont-break-out {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: normal;
+  hyphens: auto;
+}
+
+.container-table {
+  overflow: visible;
+}
+
+.container-table > .table-responsive {
+  width: 100%;
+  border-radius: 16px;
+}
+
+.container-table .table {
+  margin-bottom: 0;
+  min-width: 100%;
+}
+
+.result-count {
+  margin-bottom: .75rem;
+  color: var(--sapl-text-soft);
+  font-size: .94rem;
+  line-height: 1.5;
 }
 
 /* layout responsivo */
