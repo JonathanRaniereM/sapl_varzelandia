@@ -2,7 +2,7 @@ from math import ceil
 
 from crispy_forms.bootstrap import FormActions
 from crispy_forms.helper import FormHelper
-from crispy_forms.layout import HTML, Div, Fieldset, Layout, Submit
+from crispy_forms.layout import BaseInput, HTML, Div, Fieldset, Layout, Submit
 from django import template
 from django.contrib.contenttypes.models import ContentType
 from django.urls import reverse, reverse_lazy
@@ -19,7 +19,20 @@ def heads_and_tails(list_of_lists):
 
 def to_column(name_span):
     fieldname, span = name_span
-    return Div(fieldname, css_class='col-md-%d' % span)
+    classes = ['sapl-col']
+
+    if span > 0:
+        classes.extend([
+            'col-md-%d' % span,
+            'sapl-col--span-%d' % span,
+        ])
+    else:
+        classes.extend(['sapl-col--hidden', 'd-none'])
+
+    if isinstance(fieldname, BaseInput):
+        classes.append('sapl-col--action')
+
+    return Div(fieldname, css_class=' '.join(classes))
 
 
 def to_row(names_spans):
@@ -36,9 +49,12 @@ def to_fieldsets(fields):
             yield field
 
 
-def form_actions(more=[Div(css_class='clearfix')],
+def form_actions(more=None,
                  label=_('Salvar'), name='salvar',
-                 css_class='float-right', disabled=True):
+                 css_class='sapl-form-actions__submit',
+                 disabled=True):
+
+    more = [item for item in (more or []) if item]
 
     if disabled and force_text(label) != 'Pesquisar':
         doubleclick = 'this.form.submit();this.disabled=true;'
@@ -50,7 +66,7 @@ def form_actions(more=[Div(css_class='clearfix')],
         Submit(name, label, css_class=css_class,
                # para impedir resubmissão do form
                onclick=doubleclick),
-        css_class='form-group row justify-content-between'
+        css_class='form-group sapl-form-actions'
     )
 
 

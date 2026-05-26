@@ -3,7 +3,7 @@
 
 {% load crispy_forms_tags %}  
 {% block actions %}
-<div class="btn-toolbar justify-content-between align-items-start" role="toolbar">
+<div class="context-actions sapl-toolbar-actions" role="toolbar">
     {% block action_newsearch %}
       <div class="actions btn-group mb-3" role="group">
         <a href="{% url 'sapl.protocoloadm:protocolo' %}" class="btn btn-outline-primary">{% trans 'Fazer nova pesquisa' %}</a>

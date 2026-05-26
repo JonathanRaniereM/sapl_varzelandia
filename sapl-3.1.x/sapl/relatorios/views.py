@@ -33,7 +33,7 @@ from sapl.relatorios.forms import RelatorioNormasPorAutorFilterSet, RelatorioHis
     RelatorioReuniaoFilterSet, RelatorioDataFimPrazoTramitacaoFilterSet, RelatorioHistoricoTramitacaoFilterSet, \
     RelatorioPresencaSessaoFilterSet, RelatorioAtasFilterSet, RelatorioDocumentosAcessoriosFilterSet
 from sapl.sessao.models import (ExpedienteMateria, ExpedienteSessao,
-                                IntegranteMesa, JustificativaAusencia,
+                                JustificativaAusencia,
                                 Orador, OradorExpediente,
                                 OrdemDia, PresencaOrdemDia, SessaoPlenaria,
                                 SessaoPlenariaPresenca, OcorrenciaSessao,
@@ -46,6 +46,7 @@ from sapl.sessao.views import (get_identificacao_basica, get_mesa_diretora,
                                get_oradores_ordemdia,
                                get_oradores_explicacoes_pessoais, get_consideracoes_finais,
                                get_ocorrencias_da_sessao, get_assinaturas,
+                               deve_exibir_ocorrencias_da_sessao_extra,
                                get_correspondencias)
 from sapl.settings import MEDIA_URL
 from sapl.settings import STATIC_ROOT
@@ -546,16 +547,12 @@ def get_sessao_plenaria(sessao, casa, user):
 
     # Lista da composicao da mesa diretora
     lst_mesa = []
-    for composicao in IntegranteMesa.objects.select_related('parlamentar', 'cargo') \
-            .filter(sessao_plenaria=sessao) \
-            .order_by('cargo_id'):
-        partido_sigla = Filiacao.objects.filter(
-            parlamentar=composicao.parlamentar).first()
-        sigla = '' if not partido_sigla else partido_sigla.partido.sigla
+    for composicao in get_mesa_diretora(sessao)['mesa']:
         lst_mesa.append({
-            'nom_parlamentar': composicao.parlamentar.nome_parlamentar,
-            'sgl_partido': sigla,
-            'des_cargo': composicao.cargo.descricao
+            'nom_parlamentar': composicao['parlamentar'].nome_parlamentar,
+            'sgl_partido': filiacao_data(
+                composicao['parlamentar'], sessao.data_inicio),
+            'des_cargo': composicao['cargo'].descricao
         })
 
     # Lista de presença na sessão
@@ -1456,6 +1453,11 @@ def resumo_ata_pdf(request, pk):
             'decimo_quinto_ordenacao': 'ocorrencias_da_sessao.html',
             'decimo_sexto_ordenacao': 'consideracoes_finais.html'
         })
+
+    context.update({
+        'exibir_ocorrencias_da_sessao_extra':
+            deve_exibir_ocorrencias_da_sessao_extra(context)
+    })
     header_context = {"casa": casa,
                       'logotipo': casa.logotipo, 'MEDIA_URL': MEDIA_URL}
 

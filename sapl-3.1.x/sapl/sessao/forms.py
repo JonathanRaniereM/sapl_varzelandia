@@ -656,6 +656,8 @@ class OradorForm(ModelForm):
                 mandato__data_fim_mandato__gte=sessao.data_inicio,
                 ativo=True
             ).distinct().order_by('nome_parlamentar')
+        self.fields['observacao'].max_length = None
+        self.fields['observacao'].widget.attrs.pop('maxlength', None)
 
     def clean(self):
         super(OradorForm, self).clean()
@@ -702,6 +704,8 @@ class OradorExpedienteForm(ModelForm):
                 mandato__data_fim_mandato__gte=sessao.data_inicio,
                 ativo=True
             ).distinct().order_by('nome_parlamentar')
+        self.fields['observacao'].max_length = None
+        self.fields['observacao'].widget.attrs.pop('maxlength', None)
 
     def clean(self):
         super(OradorExpedienteForm, self).clean()
@@ -739,6 +743,8 @@ class OradorOrdemDiaForm(ModelForm):
         self.fields['parlamentar'].queryset = \
             Parlamentar.objects.filter(
                 mandato__legislatura__sessaoplenaria=self.initial['id_sessao'], ativo=True).order_by('nome_parlamentar')
+        self.fields['observacao'].max_length = None
+        self.fields['observacao'].widget.attrs.pop('maxlength', None)
 
     def clean(self):
         super(OradorOrdemDiaForm, self).clean()

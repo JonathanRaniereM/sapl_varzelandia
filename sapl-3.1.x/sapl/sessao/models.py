@@ -505,8 +505,8 @@ class AbstractOrador(models.Model):  # Oradores
         verbose_name=_('Ordem de pronunciamento'))
     url_discurso = models.URLField(
         max_length=150, blank=True, verbose_name=_('URL Vídeo'))
-    observacao = models.CharField(
-        max_length=150, blank=True, verbose_name=_('Observação'))
+    observacao = models.TextField(
+        blank=True, verbose_name=_('Observação'))
     upload_anexo = models.FileField(
         max_length=300,
         blank=True,

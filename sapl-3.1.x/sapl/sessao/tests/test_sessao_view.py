@@ -3,7 +3,8 @@ from django.urls import reverse
 from django.utils.translation import ugettext_lazy as _
 from model_bakery import baker
 
-from sapl.parlamentares.models import Legislatura, SessaoLegislativa
+from sapl.parlamentares.models import (ComposicaoMesa, Legislatura,
+                                       MesaDiretora, SessaoLegislativa)
 from sapl.sessao.models import (SessaoPlenaria, TipoSessaoPlenaria,
                                  IntegranteMesa, SessaoPlenariaPresenca,
                                  JustificativaAusencia, ExpedienteSessao,
@@ -103,6 +104,29 @@ class TestResumoView():
     def test_get_mesa_diretora(self):
         mesa = get_mesa_diretora(self.sessao_plenaria)
         assert mesa == {'mesa':[{ 
+            'cargo': self.cargo_mesa,
+            'parlamentar': self.parlamentar
+        }]}
+
+    def test_get_mesa_diretora_usa_mesa_atual_quando_sessao_nao_tem_mesa(self):
+        IntegranteMesa.objects.filter(sessao_plenaria=self.sessao_plenaria).delete()
+
+        mesa_diretora = baker.make(
+            MesaDiretora,
+            sessao_legislativa=self.sessao_plenaria.sessao_legislativa,
+            data_inicio=self.sessao_plenaria.data_inicio,
+            data_fim=self.sessao_plenaria.data_inicio
+        )
+        baker.make(
+            ComposicaoMesa,
+            mesa_diretora=mesa_diretora,
+            parlamentar=self.parlamentar,
+            cargo=self.cargo_mesa
+        )
+
+        mesa = get_mesa_diretora(self.sessao_plenaria)
+
+        assert mesa == {'mesa': [{
             'cargo': self.cargo_mesa,
             'parlamentar': self.parlamentar
         }]}

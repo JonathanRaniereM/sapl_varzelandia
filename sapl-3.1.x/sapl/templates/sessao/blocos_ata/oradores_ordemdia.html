@@ -1,18 +1,26 @@
 {% load common_tags %}
 
 {% if oradores_ordemdia %}
-    <fieldset>
-        <p style="text-align: justify;margin-top: 0">
-            <strong>Oradores da Ordem do Dia: </strong>
-            {% for o in oradores_ordemdia %}
-                <b>{{ o.numero_ordem }}</b> - {{ o.parlamentar.nome_parlamentar }} /
-                {% if o.parlamentar|filiacao_data_filter:object.data_inicio %}
-                    {{ o.parlamentar|filiacao_data_filter:object.data_inicio }} {% else %} Sem partido {% endif %}
-                {% if o.url_discurso %} - <b>URL Vídeo:</b> <a href={{ o.url_discurso }}>{{ o.url_discurso }}</a>
-                {% endif %}
-                {% if o.observacao %} - <b>Observação:</b> {{ o.observacao }} {% endif %}
-                {% if not forloop.last %} ; {% endif %}
-            {% endfor %}
+    <fieldset class="sapl-ata-section">
+        <p class="sapl-ata-heading">
+            <strong>Oradores da Ordem do Dia</strong>
         </p>
+        <div class="sapl-ata-inline-list">
+            {% for o in oradores_ordemdia %}
+                <div class="sapl-ata-inline-list__item">
+                    <span class="sapl-ata-inline-list__index">{{ o.numero_ordem }}</span>
+                    <span>
+                        <strong>{{ o.parlamentar.nome_parlamentar }}</strong> /
+                        {% if o.parlamentar|filiacao_data_filter:object.data_inicio %}
+                            {{ o.parlamentar|filiacao_data_filter:object.data_inicio }}
+                        {% else %}
+                            Sem partido
+                        {% endif %}
+                        {% if o.url_discurso %} - <b>URL Vídeo:</b> <a href={{ o.url_discurso }}>{{ o.url_discurso }}</a>{% endif %}
+                        {% if o.observacao %} - <b>Observação:</b> {{ o.observacao }}{% endif %}
+                    </span>
+                </div>
+            {% endfor %}
+        </div>
     </fieldset>
 {% endif %}

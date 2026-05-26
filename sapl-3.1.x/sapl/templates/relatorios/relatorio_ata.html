@@ -19,6 +19,9 @@
     {% include 'sessao/blocos_ata/'|add:decimo_quarto_ordenacao %}
     {% include 'sessao/blocos_ata/'|add:decimo_quinto_ordenacao %}
     {% include 'sessao/blocos_ata/'|add:decimo_sexto_ordenacao %}
+    {% if exibir_ocorrencias_da_sessao_extra %}
+        {% include 'sessao/blocos_ata/ocorrencias_da_sessao.html' %}
+    {% endif %}
 
     {% if assinatura_mesa or assinatura_presentes %}
 

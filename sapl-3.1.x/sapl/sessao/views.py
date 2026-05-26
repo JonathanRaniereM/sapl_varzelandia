@@ -36,8 +36,9 @@ from sapl.materia.forms import filtra_tramitacao_status
 from sapl.materia.models import (Autoria, TipoMateriaLegislativa,
                                  Tramitacao, MateriaEmTramitacao, Numeracao)
 from sapl.materia.views import MateriaLegislativaPesquisaView
-from sapl.parlamentares.models import (Filiacao, Legislatura, Mandato,
-                                       Parlamentar, SessaoLegislativa)
+from sapl.parlamentares.models import (ComposicaoMesa, Filiacao, Legislatura,
+                                       Mandato, MesaDiretora, Parlamentar,
+                                       SessaoLegislativa)
 from sapl.protocoloadm.models import TipoDocumentoAdministrativo, \
     DocumentoAdministrativo
 from sapl.sessao.apps import AppConfig
@@ -1972,11 +1973,51 @@ def get_conteudo_multimidia(sessao_plenaria):
     return context
 
 
+def _get_mesa_diretora_atual(sessao_plenaria):
+    data_referencia = sessao_plenaria.data_inicio or sessao_plenaria.data_fim
+
+    mesas = MesaDiretora.objects.filter(
+        sessao_legislativa=sessao_plenaria.sessao_legislativa
+    )
+
+    if data_referencia:
+        mesas = mesas.filter(
+            Q(data_inicio__isnull=True) | Q(data_inicio__lte=data_referencia),
+            Q(data_fim__isnull=True) | Q(data_fim__gte=data_referencia)
+        )
+
+    mesa_diretora = mesas.order_by('-data_inicio', '-id').first()
+
+    if not mesa_diretora:
+        mesa_diretora = MesaDiretora.objects.filter(
+            sessao_legislativa=sessao_plenaria.sessao_legislativa
+        ).order_by('-data_inicio', '-id').first()
+
+    if not mesa_diretora:
+        return []
+
+    composicao = ComposicaoMesa.objects.select_related(
+        'parlamentar', 'cargo'
+    ).filter(
+        mesa_diretora=mesa_diretora
+    ).order_by('cargo__id_ordenacao', 'cargo_id')
+
+    return [{'parlamentar': m.parlamentar, 'cargo': m.cargo}
+            for m in composicao]
+
+
 def get_mesa_diretora(sessao_plenaria):
-    mesa = IntegranteMesa.objects.filter(
-        sessao_plenaria=sessao_plenaria).order_by('cargo_id')
+    mesa = IntegranteMesa.objects.select_related(
+        'parlamentar', 'cargo'
+    ).filter(
+        sessao_plenaria=sessao_plenaria
+    ).order_by('cargo__id_ordenacao', 'cargo_id')
     integrantes = [{'parlamentar': m.parlamentar,
                     'cargo': m.cargo} for m in mesa]
+
+    if not integrantes:
+        integrantes = _get_mesa_diretora_atual(sessao_plenaria)
+
     return {'mesa': integrantes}
 
 
@@ -2312,6 +2353,26 @@ def get_ocorrencias_da_sessao(sessao_plenaria):
     return context
 
 
+def deve_exibir_ocorrencias_da_sessao_extra(context):
+    chaves_ordenacao = [
+        'primeiro_ordenacao', 'segundo_ordenacao', 'terceiro_ordenacao',
+        'quarto_ordenacao', 'quinto_ordenacao', 'sexto_ordenacao',
+        'setimo_ordenacao', 'oitavo_ordenacao', 'nono_ordenacao',
+        'decimo_ordenacao', 'decimo_primeiro_ordenacao',
+        'decimo_segundo_ordenacao', 'decimo_terceiro_ordenacao',
+        'decimo_quarto_ordenacao', 'decimo_quinto_ordenacao',
+        'decimo_sexto_ordenacao'
+    ]
+
+    ocorrencias = context.get('ocorrencias_da_sessao')
+    tem_ocorrencias = ocorrencias.exists() if hasattr(
+        ocorrencias, 'exists') else bool(ocorrencias)
+
+    return tem_ocorrencias and 'ocorrencias_da_sessao.html' not in [
+        context.get(chave) for chave in chaves_ordenacao
+    ]
+
+
 def get_consideracoes_finais(sessao_plenaria):
     consideracoes_finais = ConsideracoesFinais.objects.filter(
         sessao_plenaria_id=sessao_plenaria.id)
@@ -2470,6 +2531,11 @@ class ResumoView(DetailView):
                 'decimo_quinto_ordenacao': 'ocorrencias_da_sessao.html',
                 'decimo_sexto_ordenacao': 'consideracoes_finais.html'
             })
+
+        context.update({
+            'exibir_ocorrencias_da_sessao_extra':
+                deve_exibir_ocorrencias_da_sessao_extra(context)
+        })
 
         sessao = context['object']
         tipo_sessao = sessao.tipo
