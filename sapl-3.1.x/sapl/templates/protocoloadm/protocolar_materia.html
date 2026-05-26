@@ -43,9 +43,56 @@
             })
           }
         };
+
+        function resolveAnoMateria() {
+          var anoMateria = $("#id_ano_materia").val();
+          if (anoMateria) {
+            return anoMateria;
+          }
+
+          var dataProtocolo = $("#id_data").val();
+          if (dataProtocolo) {
+            var partes = dataProtocolo.split("/");
+            if (partes.length === 3 && partes[2]) {
+              return partes[2];
+            }
+          }
+
+          return String(new Date().getFullYear());
+        }
+
+        function atualizarNumeroAnoMateria() {
+          var tipoMateria = $("#id_tipo_materia").val();
+          if (!tipoMateria) {
+            return;
+          }
+
+          var anoMateria = resolveAnoMateria();
+          $("#id_ano_materia").val(anoMateria);
+
+          $.getJSON("/materia/recuperar-materia", {
+            tipo: tipoMateria,
+            ano: anoMateria
+          }, function(data){
+            if (data) {
+              if (data['numero'] !== undefined && data['numero'] !== null) {
+                $("#id_numero_materia").val(data['numero']);
+              }
+              if (data['ano']) {
+                $("#id_ano_materia").val(data['ano']);
+              }
+            }
+          });
+        }
+
         $("#id_ano_materia").blur(busca_ementa);
         $("#id_numero_materia").blur(busca_ementa);
-        $("#id_tipo_materia").change(busca_ementa);
+        $("#id_tipo_materia").change(function() {
+          atualizarNumeroAnoMateria();
+          busca_ementa();
+        });
+        $("#id_data").change(atualizarNumeroAnoMateria);
+        $("#id_tipo_materia").trigger('change');
 
           $("#id_tipo_autor").change(function() {
               var tipo_selecionado = $("#id_tipo_autor").val();

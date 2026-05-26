@@ -1,6 +1,8 @@
 
 from datetime import datetime
 from io import BytesIO
+import base64
+import json
 import logging
 import os
 from random import choice
@@ -16,6 +18,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
 from django.contrib.auth.mixins import PermissionRequiredMixin
 from django.core.exceptions import ObjectDoesNotExist, MultipleObjectsReturned, ValidationError
+from django.core.files.base import ContentFile
 from django.db.models import Max, Q
 from django.http import HttpResponse, JsonResponse
 from django.http.response import Http404, HttpResponseRedirect
@@ -178,7 +181,7 @@ class AdicionarVariasAutorias(PermissionRequiredForAppCrudMixin, FilterView):
 
 
 class CriarProtocoloMateriaView(CreateView):
-    template_name = "crud/form.html"
+    template_name = "materia/materialegislativa_simplificada_form.html"
     form_class = MateriaSimplificadaForm
     form_valid_message = _('Matéria cadastrada com sucesso!')
     logger = logging.getLogger(__name__)
@@ -227,11 +230,59 @@ class CriarProtocoloMateriaView(CreateView):
                 context['form'].fields['data_apresentacao'].initial = protocolo.data
         context['form'].fields['numero_protocolo'].initial = protocolo.numero
         context['form'].fields['ementa'].initial = protocolo.assunto_ementa
+        context['protocolo'] = protocolo
+        context['protocolo_autor_nome'] = str(protocolo.autor) if protocolo.autor else ''
+        context['tipo_materia_label'] = (
+            str(protocolo.tipo_materia.descricao)
+            if protocolo.tipo_materia else ''
+        )
 
         return context
 
     def form_valid(self, form):
-        materia = form.save()
+        materia = form.save(commit=False)
+
+        editor_mode = (form.cleaned_data.get('editor_mode') or '').strip()
+        editor_state_raw = (form.cleaned_data.get('editor_state') or '').strip()
+        if editor_mode == 'editor' and editor_state_raw:
+            try:
+                from sapl.materia.views_ai import _render_pdf_from_editor_state
+
+                protocolo = Protocolo.objects.filter(pk=self.kwargs['pk']).first()
+                try:
+                    editor_state = json.loads(editor_state_raw)
+                except Exception:
+                    editor_state = {}
+
+                tipo_materia = form.cleaned_data.get('tipo')
+                tipo_label = str(
+                    getattr(tipo_materia, 'descricao', None) or tipo_materia or ''
+                ).strip()
+                data_doc = (
+                    form.cleaned_data.get('data_apresentacao') or
+                    timezone.localdate()
+                )
+                autor_nome = str(protocolo.autor) if protocolo and protocolo.autor else ''
+
+                resultado = _render_pdf_from_editor_state(
+                    tipo_materia=tipo_label,
+                    numero=str(form.cleaned_data.get('numero') or ''),
+                    ano=str(form.cleaned_data.get('ano') or ''),
+                    data_doc=data_doc,
+                    autor_nome=autor_nome,
+                    editor_state=editor_state,
+                )
+                pdf_bytes = base64.b64decode(resultado['pdf_base64'])
+                materia.texto_original.save(
+                    resultado['filename'],
+                    ContentFile(pdf_bytes),
+                    save=False
+                )
+                if resultado.get('ementa'):
+                    materia.ementa = resultado['ementa']
+            except Exception as e:
+                form.add_error(None, str(e))
+                return self.form_invalid(form)
 
         materia.user = self.request.user
         materia.ip = get_client_ip(self.request)

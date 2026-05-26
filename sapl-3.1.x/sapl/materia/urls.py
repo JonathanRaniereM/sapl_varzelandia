@@ -37,7 +37,7 @@ from sapl.protocoloadm.views import (
     FichaPesquisaAdmView, FichaSelecionaAdmView
 )
 from sapl.materia.views_integracao import ExportarResultadosView
-from sapl.materia.views_ai import GerarDocumentoIAView, ConfirmarDocumentoIAView, PreviewDocumentoIAView,ProposicaoNextNumeroView, AssinaturaValidarSenhaView, AssinaturaAplicarView,ICPBrasilStartView, ICPBrasilCompleteView, ICPBrasilStartView,ICPBrasilCompleteView, ICPBrasilStartView, ICPBrasilCompleteView, PublicQrResolveView, PreviewTextoOriginalUploadView, PreviewDocumentoIADocxView, ProposicaoSignatureStatusView
+from sapl.materia.views_ai import GerarDocumentoIAView, ConfirmarDocumentoIAView, PreviewDocumentoIAView,ProposicaoNextNumeroView, AssinaturaValidarSenhaView, AssinaturaAplicarView,ICPBrasilStartView, ICPBrasilCompleteView, ICPBrasilStartView,ICPBrasilCompleteView, ICPBrasilStartView, ICPBrasilCompleteView, PublicQrResolveView, PreviewTextoOriginalUploadView, PreviewDocumentoIADocxView, ProposicaoSignatureStatusView, RenderDocumentoMateriaView
 from .apps import AppConfig
 from .views_docx import DocxConvertView, DocxPreviewView, DocxConfirmView
 from sapl.materia.views_site import IntegracaoSaplFeedView
@@ -218,6 +218,7 @@ urlpatterns += [
 
 urlpatterns += [
     url(r"^materia/gerar-documento-ia$", GerarDocumentoIAView.as_view(), name="gerar_documento_ia"),
+    url(r"^materia/render-documento-editor$", RenderDocumentoMateriaView.as_view(), name="render_documento_editor"),
     
     url(r"^materia/ai/proposicao/next-numero/$", 
         ProposicaoNextNumeroView.as_view(), 

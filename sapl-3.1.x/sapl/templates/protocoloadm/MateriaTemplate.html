@@ -1,29 +1,34 @@
 {% extends "base.html" %}
-{% load i18n common_tags%}
+{% load i18n common_tags %}
 
 {% block base_content %}
-<div class="alert alert-success alert-dismissible " role="alert">
-	Matéria protocolada com sucesso!
-</div>
+<section class="sapl-success-shell">
+  <div class="alert alert-success alert-dismissible" role="alert">
+    Mat&eacute;ria protocolada com sucesso!
+  </div>
 
-<div align="center">
+  <div class="sapl-success-card">
+    <div class="sapl-success-card__header">
+      <h2 class="sapl-success-card__title">Pr&oacute;ximos passos do protocolo</h2>
+      <p class="sapl-success-card__subtitle">
+        Protocolo {{ protocolo.numero|stringformat:'06d' }}/{{ protocolo.ano }} pronto para impress&atilde;o ou cria&ccedil;&atilde;o da mat&eacute;ria.
+      </p>
+    </div>
 
-	<div class="row mb-3" style="width:50%;">
-		<div class="col-md-6">
-			<span onclick="window.open('{% url 'sapl.relatorios:relatorio_etiqueta_protocolo' protocolo.numero protocolo.ano %}','Comprovante','width=400, height=200')"class="btn btn-secondary">Imprimir Etiqueta</span>
-		</div>
-		<div class="col-md-6">
-			<span target="popup" class="btn btn-secondary" onclick="window.open('{% url 'sapl.protocoloadm:comprovante_protocolo' protocolo.pk %}','Comprovante','width=800, height=700')">Imprimir Comprovante</span>
-		</div>
-	</div>
-
-	<div class="row" style="width:50%;">
-		<div class="col-md-6">
-			<a href="{% url 'sapl.materia:materia_create_simplificado' protocolo.pk %}" class="btn btn-warning">Criar Matéria</a>
-		</div>
-		<div class="col-md-6">
-			<a href="{% url 'sapl.protocoloadm:protocolo_mostrar' protocolo.pk %}" class="btn btn-primary">Continuar</a>
-		</div>
-	</div>
-</div>
+    <div class="sapl-success-grid">
+      <span onclick="window.open('{% url 'sapl.relatorios:relatorio_etiqueta_protocolo' protocolo.numero protocolo.ano %}','Comprovante','width=400, height=200')" class="btn btn-secondary sapl-success-btn">
+        Imprimir Etiqueta
+      </span>
+      <span target="popup" class="btn btn-secondary sapl-success-btn" onclick="window.open('{% url 'sapl.protocoloadm:comprovante_protocolo' protocolo.pk %}','Comprovante','width=800, height=700')">
+        Imprimir Comprovante
+      </span>
+      <a href="{% url 'sapl.materia:materia_create_simplificado' protocolo.pk %}" class="btn btn-warning sapl-success-btn">
+        Criar Mat&eacute;ria
+      </a>
+      <a href="{% url 'sapl.protocoloadm:protocolo_mostrar' protocolo.pk %}" class="btn btn-primary sapl-success-btn">
+        Continuar
+      </a>
+    </div>
+  </div>
+</section>
 {% endblock base_content %}

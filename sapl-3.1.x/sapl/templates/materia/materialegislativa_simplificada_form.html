@@ -1,0 +1,1222 @@
+﻿{% extends "crud/form.html" %}
+{% load i18n %}
+
+{% block extra_msg %}
+<style>
+  .msf-card {
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 18px;
+    background: linear-gradient(180deg, rgba(21, 94, 239, .06), rgba(255,255,255,.96));
+    padding: 18px;
+    margin-bottom: 18px;
+  }
+  .msf-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+  .msf-head h3 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 900;
+  }
+  .msf-head p {
+    margin: 6px 0 0;
+    color: var(--sapl-text-soft);
+  }
+  .msf-tabs {
+    display: inline-flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .msf-tab {
+    border: 1px solid rgba(21, 94, 239, .18);
+    background: #fff;
+    color: var(--sapl-text);
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .msf-tab.is-active {
+    background: var(--sapl-primary);
+    color: #fff;
+    border-color: var(--sapl-primary);
+  }
+  .msf-note {
+    margin-top: 12px;
+    color: var(--sapl-text-soft);
+    font-size: .92rem;
+  }
+  .msf-editor-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(320px, .95fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .msf-pane {
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 18px;
+    background: #fff;
+    padding: 16px;
+  }
+  .msf-pane__title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .msf-pane__title h4 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 900;
+  }
+  .msf-inline-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .msf-btn-soft {
+    border: 1px solid rgba(21, 94, 239, .16);
+    background: rgba(21, 94, 239, .08);
+    color: var(--sapl-primary);
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .msf-btn-soft--alt {
+    color: #7c4d00;
+    background: rgba(183, 121, 31, .10);
+    border-color: rgba(183, 121, 31, .18);
+  }
+  .msf-btn-soft__icon {
+    display: inline-grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    margin-right: 6px;
+    background: rgba(255, 255, 255, .75);
+    font-size: .95rem;
+    line-height: 1;
+  }
+  .msf-switch {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .msf-switch button {
+    border-radius: 999px;
+    border: 1px solid rgba(15, 23, 42, .08);
+    background: #fff;
+    padding: 8px 14px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .msf-switch button.is-active {
+    background: #0f9f62;
+    border-color: #0f9f62;
+    color: #fff;
+  }
+  .msf-field {
+    margin-bottom: 14px;
+  }
+  .msf-field label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 800;
+  }
+  .msf-field input,
+  .msf-field textarea {
+    width: 100%;
+    border: 1px solid rgba(15, 23, 42, .12);
+    border-radius: 12px;
+    padding: 10px 12px;
+    outline: 0;
+  }
+  .msf-articles {
+    display: grid;
+    gap: 12px;
+  }
+  .msf-article {
+    border: 1px solid rgba(15, 23, 42, .08);
+    border-radius: 14px;
+    background: #f8fbff;
+    padding: 12px;
+  }
+  .msf-article__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .msf-article__head strong {
+    font-size: .95rem;
+  }
+  .msf-article__remove {
+    background: transparent;
+    border: 0;
+    color: var(--sapl-danger);
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .msf-add-article-inline {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin: 14px auto 0;
+    border: 0;
+    border-radius: 999px;
+    color: #fff;
+    background:
+      radial-gradient(circle at 30% 25%, rgba(255,255,255,.45), transparent 34%),
+      linear-gradient(135deg, #0f9f62, #155eef);
+    box-shadow: 0 14px 28px rgba(21, 94, 239, .22);
+    cursor: pointer;
+    font-size: 1.75rem;
+    font-weight: 900;
+    line-height: 1;
+    transition: transform .16s ease, box-shadow .16s ease;
+  }
+  .msf-add-article-inline:hover {
+    transform: translateY(-2px) scale(1.03);
+    box-shadow: 0 18px 34px rgba(21, 94, 239, .28);
+  }
+  .msf-preview {
+    min-height: 100%;
+    background: linear-gradient(180deg, rgba(248, 250, 252, .98), rgba(255,255,255,.98));
+  }
+  .msf-pdf-frame {
+    width: 100%;
+    min-height: 72vh;
+    border: 1px solid rgba(15, 23, 42, .12);
+    border-radius: 12px;
+    background: #f8fafc;
+  }
+  .msf-pdf-empty {
+    display: grid;
+    min-height: 360px;
+    place-items: center;
+    border: 1px dashed rgba(15, 23, 42, .18);
+    border-radius: 12px;
+    color: var(--sapl-text-soft);
+    text-align: center;
+    padding: 24px;
+  }
+  .msf-pdf-status {
+    margin-top: 8px;
+    color: var(--sapl-text-soft);
+    font-size: .9rem;
+  }
+  .msf-preview-download {
+    display: none;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .msf-ai-audio-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .msf-ai-recording {
+    color: var(--sapl-danger);
+    font-weight: 800;
+  }
+  .msf-ai-loading {
+    position: relative;
+    overflow: hidden;
+    display: none;
+    border: 1px solid rgba(21, 94, 239, .16);
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 14px;
+    color: #08285f;
+    background:
+      radial-gradient(circle at 10% 20%, rgba(21, 94, 239, .16), transparent 28%),
+      radial-gradient(circle at 92% 12%, rgba(201, 127, 0, .18), transparent 24%),
+      linear-gradient(135deg, rgba(8, 40, 95, .06), rgba(255, 255, 255, .98));
+    box-shadow: 0 18px 42px rgba(8, 40, 95, .10);
+  }
+  .msf-ai-loading::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,.72) 45%, transparent 70%);
+    transform: translateX(-100%);
+    animation: msfAiSweep 1.8s ease-in-out infinite;
+  }
+  .msf-ai-loading__row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .msf-ai-loading__orb {
+    position: relative;
+    flex: 0 0 auto;
+    width: 48px;
+    height: 48px;
+    border-radius: 999px;
+    background: conic-gradient(from 0deg, #155eef, #0f9f62, #c97f00, #155eef);
+    animation: msfAiSpin 1.1s linear infinite;
+    box-shadow: 0 10px 26px rgba(21, 94, 239, .24);
+  }
+  .msf-ai-loading__orb::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border-radius: inherit;
+    background: #fff;
+  }
+  .msf-ai-loading__spark {
+    position: absolute;
+    inset: 15px;
+    z-index: 1;
+    border-radius: 999px;
+    background: #155eef;
+    box-shadow: 0 0 0 7px rgba(21, 94, 239, .12);
+    animation: msfAiPulse 1.2s ease-in-out infinite;
+  }
+  .msf-ai-loading__title {
+    margin: 0;
+    font-weight: 900;
+    letter-spacing: -.01em;
+  }
+  .msf-ai-loading__text {
+    margin: 4px 0 0;
+    color: #475569;
+    font-size: .93rem;
+  }
+  .msf-ai-loading__dots span {
+    display: inline-block;
+    animation: msfAiDot 1.15s ease-in-out infinite;
+  }
+  .msf-ai-loading__dots span:nth-child(2) {
+    animation-delay: .16s;
+  }
+  .msf-ai-loading__dots span:nth-child(3) {
+    animation-delay: .32s;
+  }
+  .msf-ai-loading__bar {
+    position: relative;
+    overflow: hidden;
+    height: 6px;
+    margin-top: 14px;
+    border-radius: 999px;
+    background: rgba(8, 40, 95, .10);
+  }
+  .msf-ai-loading__bar::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -35%;
+    width: 35%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #155eef, #0f9f62, #c97f00);
+    animation: msfAiBar 1.35s ease-in-out infinite;
+  }
+  @keyframes msfAiSpin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes msfAiPulse {
+    0%, 100% { transform: scale(.82); opacity: .72; }
+    50% { transform: scale(1.05); opacity: 1; }
+  }
+  @keyframes msfAiSweep {
+    0% { transform: translateX(-100%); }
+    55%, 100% { transform: translateX(120%); }
+  }
+  @keyframes msfAiDot {
+    0%, 80%, 100% { transform: translateY(0); opacity: .45; }
+    40% { transform: translateY(-3px); opacity: 1; }
+  }
+  @keyframes msfAiBar {
+    0% { left: -35%; width: 35%; }
+    55% { left: 45%; width: 48%; }
+    100% { left: 105%; width: 35%; }
+  }
+  @media (max-width: 991.98px) {
+    .msf-editor-shell {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<template id="tpl-materia-editor-card">
+  <div id="msfCard" class="msf-card">
+    <div class="msf-head">
+      <div>
+        <h3>Texto original com anexo, editor manual ou IA</h3>
+        <p>Voc&ecirc; pode anexar um arquivo pronto, montar o texto aqui na tela ou pedir uma primeira minuta por resumo/&aacute;udio.</p>
+      </div>
+      <div class="msf-tabs">
+        <button type="button" class="msf-tab" data-msf-mode="editor">Editor / IA</button>
+        <button type="button" class="msf-tab" data-msf-mode="upload">Anexar arquivo</button>
+      </div>
+    </div>
+
+    <div id="msfUploadInfo" class="msf-note" style="display:none;">
+      Use o campo tradicional de <strong>Texto Original</strong> logo abaixo para anexar PDF, DOCX ou outro arquivo permitido.
+    </div>
+
+    <div id="msfEditorArea" class="msf-editor-shell">
+      <div class="msf-pane">
+        <div class="msf-pane__title">
+          <h4>Montagem do documento</h4>
+          <div class="msf-inline-actions">
+            <button type="button" class="msf-btn-soft" id="msfOpenAiBtn">
+              <span class="msf-btn-soft__icon" aria-hidden="true"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+              Gerar com IA
+            </button>
+          </div>
+        </div>
+
+        <div class="msf-switch">
+          <button type="button" data-editor-kind="articulado">Estrutura com artigos</button>
+          <button type="button" data-editor-kind="livre">Texto livre</button>
+        </div>
+
+        <div class="msf-field">
+          <label for="msfTituloInput">T&iacute;tulo interno</label>
+          <input type="text" id="msfTituloInput" placeholder="Ex.: Institui programa municipal de arboriza&ccedil;&atilde;o urbana">
+        </div>
+
+        <div class="msf-field">
+          <label for="msfResumoInput">Ementa</label>
+          <textarea id="msfResumoInput" rows="3" placeholder="Ementa curta da mat&eacute;ria. Quando a IA gerar uma ementa, ela aparece aqui automaticamente."></textarea>
+        </div>
+
+        <div class="msf-field">
+          <label for="msfIntroInput">Texto introdut&oacute;rio</label>
+          <textarea id="msfIntroInput" rows="3" placeholder="Ex.: A C&acirc;mara Municipal decreta:"></textarea>
+        </div>
+
+        <div id="msfArticlesWrap" class="msf-field">
+          <label>Artigos</label>
+          <div id="msfArticlesList" class="msf-articles"></div>
+          <button type="button" class="msf-add-article-inline" id="msfAddArticleBtn" aria-label="Adicionar artigo" title="Adicionar artigo">+</button>
+        </div>
+
+        <div id="msfFreeTextWrap" class="msf-field">
+          <label for="msfFreeTextInput">Texto do documento</label>
+          <textarea id="msfFreeTextInput" rows="12" placeholder="Escreva aqui o conte&uacute;do integral do requerimento, mo&ccedil;&atilde;o, indica&ccedil;&atilde;o ou outro texto n&atilde;o articulado."></textarea>
+        </div>
+
+        <div id="msfEditorError" class="alert alert-danger" style="display:none; margin:0;"></div>
+        <div class="msf-note">Ao salvar, o PDF final &eacute; gerado automaticamente e anexado em <strong>Texto Original</strong>.</div>
+      </div>
+
+      <div class="msf-pane msf-preview">
+        <div class="msf-pane__title">
+          <h4>Preview do PDF</h4>
+          <div class="msf-inline-actions">
+            <a id="msfDownloadPreviewBtn" class="msf-btn-soft msf-preview-download" href="#" download>Baixar PDF</a>
+            <div class="msf-note" id="msfPreviewModeLabel">Template oficial</div>
+          </div>
+        </div>
+        <div id="msfPdfEmpty" class="msf-pdf-empty">
+          O preview aparece aqui usando o mesmo modelo de PDF da tela de proposi&ccedil;&otilde;es.
+        </div>
+        <iframe id="msfPdfFrame" class="msf-pdf-frame" title="Preview do PDF" style="display:none;"></iframe>
+        <div id="msfPdfStatus" class="msf-pdf-status"></div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<div class="modal fade" id="modalGerarMateriaIA" tabindex="-1" role="dialog" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-content" style="border-radius:16px; overflow:hidden;">
+      <div class="modal-header">
+        <div>
+          <h4 style="margin:0; font-weight:900;">Gerar minuta com IA</h4>
+          <div style="font-size:12px; color:var(--sapl-text-soft);">Resumo ou &aacute;udio entram aqui; a IA devolve uma base edit&aacute;vel no editor.</div>
+        </div>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="msf-field">
+          <label for="msfAiPrompt">Resumo</label>
+          <textarea id="msfAiPrompt" rows="4" placeholder="Ex.: Projeto para criar programa de incentivo &agrave; coleta seletiva no munic&iacute;pio."></textarea>
+        </div>
+
+        <div class="msf-field">
+          <label>&Aacute;udio</label>
+          <div class="msf-ai-audio-row">
+            <button type="button" class="msf-btn-soft" id="msfAiRecordBtn">Gravar &aacute;udio</button>
+            <span id="msfAiRecordState">Nenhum &aacute;udio gravado.</span>
+          </div>
+          <div style="margin-top:10px; display:none;" id="msfAiAudioPreviewWrap">
+            <audio id="msfAiAudioPreview" controls style="width:100%;"></audio>
+          </div>
+        </div>
+
+        <div id="msfAiLoading" class="msf-ai-loading" aria-live="polite" aria-busy="true">
+          <div class="msf-ai-loading__row">
+            <div class="msf-ai-loading__orb" aria-hidden="true">
+              <span class="msf-ai-loading__spark"></span>
+            </div>
+            <div>
+              <p class="msf-ai-loading__title">
+                Gerando minuta com IA<span class="msf-ai-loading__dots"><span>.</span><span>.</span><span>.</span></span>
+              </p>
+              <p class="msf-ai-loading__text">Analisando o resumo, organizando a ementa e montando uma base edit&aacute;vel para o editor.</p>
+            </div>
+          </div>
+          <div class="msf-ai-loading__bar" aria-hidden="true"></div>
+        </div>
+        <div id="msfAiError" class="alert alert-danger" style="display:none; margin-bottom:0;"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-default" data-dismiss="modal">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="msfAiGenerateBtn">Gerar no editor</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock extra_msg %}
+
+{% block extra_js %}
+{{ block.super }}
+<script>
+(function(){
+  const ENDPOINT_GERAR = "/materia/gerar-documento-ia";
+  const ENDPOINT_RENDER = "/materia/render-documento-editor";
+  const ENDPOINT_RECUPERAR = "/materia/recuperar-materia";
+  const initialAuthorName = "{{ protocolo_autor_nome|escapejs }}";
+
+  let state = null;
+  let submitUnlocked = false;
+  let audioBlob = null;
+  let mediaRecorder = null;
+  let mediaStream = null;
+  let audioChunks = [];
+  let audioPreviewUrl = null;
+  let pdfPreviewUrl = null;
+  let pdfPreviewTimer = null;
+  let pdfPreviewSeq = 0;
+
+  function getCookie(name){
+    const v = `; ${document.cookie}`;
+    const parts = v.split(`; ${name}=`);
+    if (parts.length === 2) return parts.pop().split(';').shift();
+    return '';
+  }
+
+  function escapeHtml(value){
+    return String(value || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function getForm(){
+    return document.querySelector(".sapl-form-card form") || document.querySelector("form");
+  }
+
+  function getTipoLabel(){
+    const select = document.getElementById("id_tipo");
+    if (!select) return "";
+    const option = select.options[select.selectedIndex];
+    return option ? option.text.trim() : "";
+  }
+
+  function looksLikeArticulatedType(tipo){
+    const normalized = String(tipo || "").toLowerCase();
+    return ["projeto", "emenda", "lei", "resolu", "decreto", "estatuto", "codigo", "c\u00f3digo"]
+      .some((item) => normalized.includes(item));
+  }
+
+  function defaultArticles(){
+    return [
+      { texto: "" },
+      { texto: "Esta Lei entra em vigor na data de sua publica\u00e7\u00e3o." }
+    ];
+  }
+
+  function getDefaultState(){
+    const tipoLabel = getTipoLabel();
+    const articulado = looksLikeArticulatedType(tipoLabel);
+    return {
+      titulo: "",
+      resumo: document.getElementById("id_ementa")?.value || "",
+      texto_introdutorio: articulado ? "A C\u00e2mara Municipal decreta:" : "",
+      articulado: articulado,
+      artigos: articulado ? defaultArticles() : [],
+      texto_livre: ""
+    };
+  }
+
+  function getEditorModeField(){
+    return document.getElementById("id_editor_mode");
+  }
+
+  function getEditorStateField(){
+    return document.getElementById("id_editor_state");
+  }
+
+  function setMode(mode){
+    const editorModeField = getEditorModeField();
+    if (editorModeField) {
+      editorModeField.value = mode;
+    }
+
+    document.querySelectorAll("[data-msf-mode]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.getAttribute("data-msf-mode") === mode);
+    });
+
+    const isEditor = mode === "editor";
+    const editorArea = document.getElementById("msfEditorArea");
+    const uploadInfo = document.getElementById("msfUploadInfo");
+    const textoOriginalDiv = document.getElementById("div_id_texto_original");
+    const ementaDiv = document.getElementById("div_id_ementa");
+
+    if (editorArea) editorArea.style.display = isEditor ? "grid" : "none";
+    if (uploadInfo) uploadInfo.style.display = isEditor ? "none" : "block";
+    if (textoOriginalDiv) textoOriginalDiv.style.display = isEditor ? "none" : "";
+    if (ementaDiv) ementaDiv.style.display = isEditor ? "none" : "";
+  }
+
+  function persistState(){
+    const field = getEditorStateField();
+    if (field) {
+      field.value = JSON.stringify(state || {});
+    }
+  }
+
+  function updateKindButtons(){
+    document.querySelectorAll("[data-editor-kind]").forEach((btn) => {
+      const kind = btn.getAttribute("data-editor-kind");
+      const isActive = (kind === "articulado" && state.articulado) || (kind === "livre" && !state.articulado);
+      btn.classList.toggle("is-active", isActive);
+    });
+    document.getElementById("msfArticlesWrap").style.display = state.articulado ? "block" : "none";
+    document.getElementById("msfFreeTextWrap").style.display = state.articulado ? "none" : "block";
+    document.getElementById("msfPreviewModeLabel").textContent = state.articulado ? "Modelo oficial de projeto" : "Modelo oficial de requerimento";
+  }
+
+  function renderArticles(){
+    const list = document.getElementById("msfArticlesList");
+    if (!list) return;
+    list.innerHTML = "";
+
+    state.artigos.forEach((artigo, index) => {
+      const wrapper = document.createElement("div");
+      wrapper.className = "msf-article";
+      wrapper.innerHTML = `
+        <div class="msf-article__head">
+          <strong>Art. ${index + 1}</strong>
+          <button type="button" class="msf-article__remove" data-remove-article="${index}">Remover</button>
+        </div>
+        <textarea rows="4" data-article-input="${index}" placeholder="Descreva o conteudo do artigo.">${escapeHtml((artigo && artigo.texto) || "")}</textarea>
+      `;
+      list.appendChild(wrapper);
+    });
+  }
+
+  function syncEmentaField(){
+    const ementa = document.getElementById("id_ementa");
+    if (ementa) {
+      ementa.value = state.resumo || "";
+    }
+  }
+
+  function clearPdfPreview(message){
+    if (pdfPreviewUrl) {
+      try { URL.revokeObjectURL(pdfPreviewUrl); } catch (e) {}
+      pdfPreviewUrl = null;
+    }
+    const frame = document.getElementById("msfPdfFrame");
+    const empty = document.getElementById("msfPdfEmpty");
+    const status = document.getElementById("msfPdfStatus");
+    const downloadBtn = document.getElementById("msfDownloadPreviewBtn");
+    if (frame) {
+      frame.removeAttribute("src");
+      frame.style.display = "none";
+    }
+    if (empty) empty.style.display = "grid";
+    if (status) status.textContent = message || "";
+    if (downloadBtn) {
+      downloadBtn.removeAttribute("href");
+      downloadBtn.removeAttribute("download");
+      downloadBtn.style.display = "none";
+    }
+  }
+
+  function setPdfStatus(message){
+    const status = document.getElementById("msfPdfStatus");
+    if (status) status.textContent = message || "";
+  }
+
+  function hasEditorPdfContent(){
+    return Boolean(
+      (state.titulo || "").trim() ||
+      (state.resumo || "").trim() ||
+      (state.texto_introdutorio || "").trim() ||
+      (state.texto_livre || "").trim() ||
+      (state.artigos || []).some((artigo) => String((artigo && artigo.texto) || "").trim())
+    );
+  }
+
+  async function fetchEditorPdf(){
+    const resp = await fetch(ENDPOINT_RENDER, {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": getCookie("csrftoken"),
+        "Content-Type": "application/json"
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        tipo_materia: getTipoLabel(),
+        editor_state: JSON.stringify(state),
+        form_state: JSON.stringify(getFormStatePayload())
+      })
+    });
+
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) {
+      throw new Error(data.error || "Nao foi possivel gerar o preview do PDF.");
+    }
+    return data;
+  }
+
+  function showPdfPreview(data){
+    const file = decodeBase64ToFile(data.pdf_base64, data.filename || "documento.pdf");
+    if (pdfPreviewUrl) {
+      try { URL.revokeObjectURL(pdfPreviewUrl); } catch (e) {}
+    }
+    pdfPreviewUrl = URL.createObjectURL(file);
+
+    const frame = document.getElementById("msfPdfFrame");
+    const empty = document.getElementById("msfPdfEmpty");
+    const downloadBtn = document.getElementById("msfDownloadPreviewBtn");
+    if (empty) empty.style.display = "none";
+    if (frame) {
+      frame.src = pdfPreviewUrl;
+      frame.style.display = "block";
+    }
+    if (downloadBtn) {
+      downloadBtn.href = pdfPreviewUrl;
+      downloadBtn.download = data.filename || "documento.pdf";
+      downloadBtn.style.display = "inline-flex";
+    }
+    setPdfStatus("Preview atualizado pelo template oficial.");
+  }
+
+  async function refreshPdfPreview(){
+    const seq = ++pdfPreviewSeq;
+    if (!hasEditorPdfContent()) {
+      clearPdfPreview("");
+      return;
+    }
+
+    const numero = document.getElementById("id_numero")?.value || "";
+    const ano = document.getElementById("id_ano")?.value || "";
+    if (!numero || !ano || !getTipoLabel()) {
+      clearPdfPreview("Preencha tipo, numero e ano para ver o PDF.");
+      return;
+    }
+
+    setPdfStatus("Atualizando preview...");
+    try {
+      const data = await fetchEditorPdf();
+      if (seq !== pdfPreviewSeq) return;
+      showPdfPreview(data);
+    } catch (error) {
+      if (seq !== pdfPreviewSeq) return;
+      clearPdfPreview(error.message || "Nao foi possivel atualizar o preview.");
+    }
+  }
+
+  function schedulePdfPreview(){
+    syncEmentaField();
+    if (pdfPreviewTimer) {
+      clearTimeout(pdfPreviewTimer);
+    }
+    pdfPreviewTimer = setTimeout(refreshPdfPreview, 750);
+  }
+
+  function renderState(){
+    document.getElementById("msfTituloInput").value = state.titulo || "";
+    document.getElementById("msfResumoInput").value = state.resumo || "";
+    document.getElementById("msfIntroInput").value = state.texto_introdutorio || "";
+    document.getElementById("msfFreeTextInput").value = state.texto_livre || "";
+    updateKindButtons();
+    renderArticles();
+    schedulePdfPreview();
+    persistState();
+  }
+
+  function showEditorError(message){
+    const box = document.getElementById("msfEditorError");
+    box.textContent = message;
+    box.style.display = "block";
+  }
+
+  function clearEditorError(){
+    const box = document.getElementById("msfEditorError");
+    box.style.display = "none";
+    box.textContent = "";
+  }
+
+  function hasMeaningfulContent(){
+    return Boolean(
+      (state.titulo || "").trim() ||
+      (state.resumo || "").trim() ||
+      (state.texto_introdutorio || "").trim() ||
+      (state.texto_livre || "").trim() ||
+      (state.artigos || []).some((artigo) => String((artigo && artigo.texto) || "").trim())
+    );
+  }
+
+  function syncStateFromInputs(){
+    state.titulo = document.getElementById("msfTituloInput").value || "";
+    state.resumo = document.getElementById("msfResumoInput").value || "";
+    state.texto_introdutorio = document.getElementById("msfIntroInput").value || "";
+    state.texto_livre = document.getElementById("msfFreeTextInput").value || "";
+    syncEmentaField();
+    schedulePdfPreview();
+    persistState();
+  }
+
+  function addArticle(text = ""){
+    state.artigos.push({ texto: text });
+    state.articulado = true;
+    renderState();
+  }
+
+  function switchEditorKind(kind){
+    const shouldBeArticulated = kind === "articulado";
+    if (shouldBeArticulated === state.articulado) {
+      renderState();
+      refreshPdfPreview();
+      return;
+    }
+
+    if (shouldBeArticulated) {
+      const freeText = (state.texto_livre || "").trim();
+      state.articulado = true;
+      if (!(state.artigos || []).length) {
+        state.artigos = freeText ? [{ texto: freeText }] : defaultArticles();
+      }
+      if (!state.texto_introdutorio) {
+        state.texto_introdutorio = "A C\u00e2mara Municipal decreta:";
+      }
+      state.texto_livre = "";
+    } else {
+      const articleText = (state.artigos || [])
+        .map((artigo, index) => {
+          const texto = String((artigo && artigo.texto) || "").trim();
+          return texto ? `Art. ${index + 1}\u00ba ${texto}` : "";
+        })
+        .filter(Boolean)
+        .join("\n\n");
+      state.articulado = false;
+      state.texto_livre = articleText;
+      state.artigos = [];
+    }
+
+    renderState();
+    refreshPdfPreview();
+  }
+
+  function decodeBase64ToFile(base64Value, filename){
+    const binary = atob(base64Value);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new File([bytes], filename, { type: "application/pdf" });
+  }
+
+  function setGeneratedFileOnInput(file){
+    const input = document.getElementById("id_texto_original");
+    if (!input) {
+      throw new Error("Campo de Texto Original nao encontrado.");
+    }
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    input.files = dt.files;
+  }
+
+  function showGeneratedFileInTextoOriginal(file){
+    const editorArea = document.getElementById("msfEditorArea");
+    const uploadInfo = document.getElementById("msfUploadInfo");
+    const textoOriginalDiv = document.getElementById("div_id_texto_original");
+    const ementaDiv = document.getElementById("div_id_ementa");
+
+    if (editorArea) editorArea.style.display = "none";
+    if (textoOriginalDiv) textoOriginalDiv.style.display = "";
+    if (ementaDiv) ementaDiv.style.display = "";
+    if (uploadInfo) {
+      uploadInfo.style.display = "block";
+      uploadInfo.innerHTML = `<strong>PDF gerado e anexado em Texto Original:</strong> ${escapeHtml(file.name)}`;
+    }
+
+    document.querySelectorAll("[data-msf-mode]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.getAttribute("data-msf-mode") === "upload");
+    });
+  }
+
+  function getFormStatePayload(){
+    return {
+      numero: document.getElementById("id_numero")?.value || "",
+      ano: document.getElementById("id_ano")?.value || "",
+      data_apresentacao: document.getElementById("id_data_apresentacao")?.value || "",
+      autor_nome: initialAuthorName
+    };
+  }
+
+  async function ensureNumeroAnoByTipo(){
+    const tipoSelect = document.getElementById("id_tipo");
+    const anoInput = document.getElementById("id_ano");
+    const numeroInput = document.getElementById("id_numero");
+    if (!tipoSelect || !anoInput || !numeroInput || !tipoSelect.value) {
+      return;
+    }
+
+    const ano = anoInput.value || String(new Date().getFullYear());
+    anoInput.value = ano;
+
+    const resp = await fetch(`${ENDPOINT_RECUPERAR}?tipo=${encodeURIComponent(tipoSelect.value)}&ano=${encodeURIComponent(ano)}`, {
+      credentials: "include",
+      headers: { "X-Requested-With": "XMLHttpRequest" }
+    });
+    const data = await resp.json();
+    if (resp.ok && data && data.numero) {
+      numeroInput.value = data.numero;
+      if (data.ano) {
+        anoInput.value = data.ano;
+      }
+    }
+  }
+
+  function applyStateFromAiResponse(data){
+    const textoIntegral = String(data.texto_integral || "").trim();
+    const resumo = String(data.ementa || "").trim();
+    const tipoLabel = getTipoLabel();
+    const matches = textoIntegral.match(/Art\.\s*\d+[\u00ba\u00b0o]?\s*[\s\S]*?(?=(?:\n\s*Art\.\s*\d+[\u00ba\u00b0o]?\s*)|$)/g);
+    const hasArticles = Array.isArray(matches) && matches.length > 0;
+
+    state.resumo = resumo || state.resumo || "";
+    state.titulo = state.titulo || "";
+
+    if (hasArticles) {
+      const firstArticle = textoIntegral.indexOf(matches[0]);
+      const intro = firstArticle > -1 ? textoIntegral.slice(0, firstArticle).trim() : "";
+      state.articulado = true;
+      state.texto_introdutorio = intro || state.texto_introdutorio || (looksLikeArticulatedType(tipoLabel) ? "A C\u00e2mara Municipal decreta:" : "");
+      state.artigos = matches.map((chunk) => ({
+        texto: chunk.replace(/^\s*Art\.\s*\d+[\u00ba\u00b0o]?\s*/i, "").trim()
+      }));
+      state.texto_livre = "";
+    } else {
+      state.articulado = looksLikeArticulatedType(tipoLabel);
+      if (state.articulado) {
+        state.artigos = textoIntegral ? [{ texto: textoIntegral }] : defaultArticles();
+        state.texto_introdutorio = state.texto_introdutorio || "A C\u00e2mara Municipal decreta:";
+        state.texto_livre = "";
+      } else {
+        state.texto_livre = textoIntegral || state.texto_livre || "";
+      }
+    }
+
+    renderState();
+    setMode("editor");
+  }
+
+  async function submitEditorPdf(form){
+    clearEditorError();
+    persistState();
+    document.getElementById("id_ementa").value = state.resumo || document.getElementById("id_ementa").value;
+
+    const resp = await fetch(ENDPOINT_RENDER, {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": getCookie("csrftoken"),
+        "Content-Type": "application/json"
+      },
+      credentials: "include",
+      body: JSON.stringify({
+        tipo_materia: getTipoLabel(),
+        editor_state: JSON.stringify(state),
+        form_state: JSON.stringify(getFormStatePayload())
+      })
+    });
+
+    const data = await resp.json();
+    if (!resp.ok || !data.ok) {
+      throw new Error(data.error || "Nao foi possivel gerar o PDF final.");
+    }
+
+    const file = decodeBase64ToFile(data.pdf_base64, data.filename || "documento.pdf");
+    setGeneratedFileOnInput(file);
+    showGeneratedFileInTextoOriginal(file);
+    submitUnlocked = true;
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    form.submit();
+  }
+
+  function resetAudioState(){
+    audioBlob = null;
+    audioChunks = [];
+    if (audioPreviewUrl) {
+      try { URL.revokeObjectURL(audioPreviewUrl); } catch (e) {}
+      audioPreviewUrl = null;
+    }
+    const previewWrap = document.getElementById("msfAiAudioPreviewWrap");
+    const preview = document.getElementById("msfAiAudioPreview");
+    if (previewWrap) previewWrap.style.display = "none";
+    if (preview) preview.removeAttribute("src");
+  }
+
+  async function toggleRecording(){
+    const btn = document.getElementById("msfAiRecordBtn");
+    const label = document.getElementById("msfAiRecordState");
+
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      mediaRecorder.stop();
+      btn.textContent = "Gravar audio";
+      label.textContent = "Finalizando gravacao...";
+      return;
+    }
+
+    resetAudioState();
+    mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaRecorder = new MediaRecorder(mediaStream);
+    audioChunks = [];
+    mediaRecorder.ondataavailable = (event) => {
+      if (event.data && event.data.size > 0) {
+        audioChunks.push(event.data);
+      }
+    };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+      audioBlob = blob.size ? blob : null;
+      if (mediaStream) {
+        mediaStream.getTracks().forEach((track) => track.stop());
+      }
+      if (audioBlob) {
+        audioPreviewUrl = URL.createObjectURL(audioBlob);
+        const previewWrap = document.getElementById("msfAiAudioPreviewWrap");
+        const preview = document.getElementById("msfAiAudioPreview");
+        preview.src = audioPreviewUrl;
+        previewWrap.style.display = "block";
+        label.textContent = "Audio pronto para envio.";
+      } else {
+        label.textContent = "Nenhum audio gravado.";
+      }
+    };
+    mediaRecorder.start();
+    btn.textContent = "Parar gravacao";
+    label.innerHTML = '<span class="msf-ai-recording">Gravando...</span>';
+  }
+
+  async function generateWithAi(){
+    const errorBox = document.getElementById("msfAiError");
+    const loading = document.getElementById("msfAiLoading");
+    const generateBtn = document.getElementById("msfAiGenerateBtn");
+    errorBox.style.display = "none";
+    errorBox.textContent = "";
+
+    try {
+      await ensureNumeroAnoByTipo();
+
+      const prompt = document.getElementById("msfAiPrompt").value.trim();
+      if (!prompt && !audioBlob) {
+        throw new Error("Digite um resumo ou grave um audio.");
+      }
+
+      loading.style.display = "block";
+      if (generateBtn) {
+        generateBtn.disabled = true;
+        generateBtn.textContent = "Gerando...";
+      }
+
+      const fd = new FormData();
+      fd.append("prompt", prompt);
+      fd.append("tipo_materia", getTipoLabel());
+      fd.append("form_state", JSON.stringify(getFormStatePayload()));
+      if (audioBlob) {
+        fd.append("audio", audioBlob, "audio_materia.webm");
+      }
+
+      const resp = await fetch(ENDPOINT_GERAR, {
+        method: "POST",
+        headers: {
+          "X-CSRFToken": getCookie("csrftoken")
+        },
+        credentials: "include",
+        body: fd
+      });
+      const data = await resp.json();
+      if (!resp.ok || !data.ok) {
+        throw new Error(data.error || "Falha ao gerar minuta com IA.");
+      }
+
+      applyStateFromAiResponse(data);
+      document.getElementById("msfAiPrompt").value = "";
+      resetAudioState();
+      document.getElementById("msfAiRecordState").textContent = "Nenhum audio gravado.";
+      $("#modalGerarMateriaIA").modal("hide");
+    } catch (error) {
+      errorBox.textContent = error.message || String(error);
+      errorBox.style.display = "block";
+    } finally {
+      loading.style.display = "none";
+      if (generateBtn) {
+        generateBtn.disabled = false;
+        generateBtn.textContent = "Gerar no editor";
+      }
+    }
+  }
+
+  function mountCard(){
+    const template = document.getElementById("tpl-materia-editor-card");
+    const target = document.getElementById("div_id_texto_original");
+    if (!template || !target || document.getElementById("msfCard")) {
+      return;
+    }
+    target.parentNode.insertBefore(template.content.cloneNode(true), target);
+  }
+
+  function bindEvents(){
+    document.addEventListener("click", (event) => {
+      const modeBtn = event.target.closest("[data-msf-mode]");
+      if (modeBtn) {
+        setMode(modeBtn.getAttribute("data-msf-mode"));
+        persistState();
+        return;
+      }
+
+      const kindBtn = event.target.closest("[data-editor-kind]");
+      if (kindBtn) {
+        switchEditorKind(kindBtn.getAttribute("data-editor-kind"));
+        return;
+      }
+
+      if (event.target.closest("#msfOpenAiBtn")) {
+        $("#modalGerarMateriaIA").modal({ backdrop: "static", keyboard: false });
+        return;
+      }
+
+      if (event.target.closest("#msfAddArticleBtn")) {
+        addArticle("");
+        return;
+      }
+
+      if (event.target.closest("#msfAiRecordBtn")) {
+        toggleRecording().catch((error) => {
+          const errorBox = document.getElementById("msfAiError");
+          errorBox.textContent = error.message || "Nao foi possivel iniciar a gravacao.";
+          errorBox.style.display = "block";
+        });
+        return;
+      }
+
+      if (event.target.closest("#msfAiGenerateBtn")) {
+        generateWithAi();
+        return;
+      }
+
+      const removeBtn = event.target.closest("[data-remove-article]");
+      if (removeBtn) {
+        const index = Number(removeBtn.getAttribute("data-remove-article"));
+        state.artigos.splice(index, 1);
+        renderState();
+      }
+    });
+
+    document.addEventListener("input", (event) => {
+      if (event.target.matches("#msfTituloInput, #msfResumoInput, #msfIntroInput, #msfFreeTextInput")) {
+        syncStateFromInputs();
+      }
+      if (event.target.matches("[data-article-input]")) {
+        const index = Number(event.target.getAttribute("data-article-input"));
+        state.artigos[index].texto = event.target.value;
+        schedulePdfPreview();
+        persistState();
+      }
+    });
+
+    const tipoSelect = document.getElementById("id_tipo");
+    if (tipoSelect) {
+      tipoSelect.addEventListener("change", async function(){
+        await ensureNumeroAnoByTipo();
+        if (!hasMeaningfulContent()) {
+          state = getDefaultState();
+          renderState();
+        }
+      });
+    }
+
+    const form = getForm();
+    if (form) {
+      form.addEventListener("submit", async function(event){
+        if (submitUnlocked) {
+          return;
+        }
+
+        const mode = (getEditorModeField()?.value || "").trim();
+        if (mode !== "editor") {
+          return;
+        }
+
+        event.preventDefault();
+        syncStateFromInputs();
+        if (!hasMeaningfulContent()) {
+          showEditorError("Preencha o editor ou troque para o modo de anexo tradicional.");
+          return;
+        }
+
+        try {
+          await submitEditorPdf(form);
+        } catch (error) {
+          showEditorError(error.message || "Nao foi possivel gerar o PDF do texto original.");
+          submitUnlocked = false;
+        }
+      });
+    }
+  }
+
+  function restoreState(){
+    const storedState = getEditorStateField()?.value || "";
+    const storedMode = getEditorModeField()?.value || "editor";
+
+    if (storedState) {
+      try {
+        state = Object.assign(getDefaultState(), JSON.parse(storedState));
+      } catch (error) {
+        state = getDefaultState();
+      }
+    } else {
+      state = getDefaultState();
+    }
+
+    renderState();
+    setMode(storedMode || "editor");
+  }
+
+  $(document).ready(function(){
+    mountCard();
+    restoreState();
+    bindEvents();
+  });
+})();
+</script>
+{% endblock extra_js %}
+
+

@@ -15,6 +15,8 @@ from .ai_geracao import (
     save_preview,
     load_preview,
     delete_preview,
+    sanitize_body_text,
+    _branding_from_sapl_db,
 )
 
 import json
@@ -57,6 +59,9 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from .ai_geracao import load_preview, update_preview  # você já tem
 from .restpki_utils import get_rest_pki_client, get_security_context_id
+from .pdf_templates.base import DocMeta
+from .pdf_templates import projeto as tpl_projeto
+from .pdf_templates import requerimento as tpl_requerimento
 
 
 
@@ -809,6 +814,139 @@ except Exception:
     Autor = None
 
 
+def _looks_like_articulated_type(tipo_materia: str) -> bool:
+    tipo = (tipo_materia or "").strip().lower()
+    marcadores = (
+        "projeto",
+        "emenda",
+        "lei",
+        "resolu",
+        "decreto",
+        "estatuto",
+        "c\u00f3digo",
+        "codigo",
+    )
+    return any(item in tipo for item in marcadores)
+
+
+def _clean_editor_article_text(texto: str) -> str:
+    texto = sanitize_body_text(texto or "").strip()
+    texto = re.sub(r"(?im)^\s*art\.?\s*\d+[\u00ba\u00b0o]*\s*[-\u2013:]?\s*", "", texto)
+    return texto.strip()
+
+
+def _format_article_number(numero: int) -> str:
+    return f"{numero}\u00ba" if 0 < numero < 10 else str(numero)
+
+
+def _compose_body_from_editor_state(editor_state: dict, tipo_materia: str) -> dict:
+    editor_state = editor_state or {}
+
+    titulo = sanitize_body_text(editor_state.get("titulo") or "").strip()
+    resumo = sanitize_body_text(
+        editor_state.get("resumo") or editor_state.get("ementa") or ""
+    ).strip()
+    texto_introdutorio = sanitize_body_text(
+        editor_state.get("texto_introdutorio") or ""
+    ).strip()
+    texto_livre = sanitize_body_text(editor_state.get("texto_livre") or "").strip()
+
+    artigos = []
+    for item in editor_state.get("artigos") or []:
+        if not isinstance(item, dict):
+            continue
+        conteudo = _clean_editor_article_text(item.get("texto") or "")
+        if conteudo:
+            artigos.append(conteudo)
+
+    articulado = bool(editor_state.get("articulado"))
+    if not articulado and not texto_livre and artigos and _looks_like_articulated_type(tipo_materia):
+        articulado = True
+
+    blocos = []
+    if titulo:
+        blocos.append(f"[[TITULO_INTERNO]] {titulo}")
+    if resumo:
+        blocos.append(f"[[EMENTA]] {resumo}")
+
+    if articulado:
+        if texto_introdutorio:
+            blocos.append(texto_introdutorio)
+        elif artigos:
+            blocos.append("A C\u00e2mara Municipal decreta:")
+
+        for idx, artigo in enumerate(artigos, start=1):
+            blocos.append(f"Art. {_format_article_number(idx)} {artigo}")
+    else:
+        if texto_introdutorio:
+            blocos.append(texto_introdutorio)
+        if texto_livre:
+            blocos.append(texto_livre)
+
+    corpo_documento = "\n\n".join([b for b in blocos if (b or "").strip()]).strip()
+
+    return {
+        "titulo": titulo,
+        "ementa": resumo,
+        "corpo_documento": corpo_documento,
+        "articulado": articulado,
+        "artigos": artigos,
+        "texto_livre": texto_livre,
+        "texto_introdutorio": texto_introdutorio,
+    }
+
+
+def _render_pdf_from_editor_state(
+    *,
+    tipo_materia: str,
+    numero: str,
+    ano: str,
+    data_doc: dt.date,
+    autor_nome: str,
+    editor_state: dict,
+) -> dict:
+    preview = _compose_body_from_editor_state(editor_state, tipo_materia)
+    corpo_documento = (preview.get("corpo_documento") or "").strip()
+    if not corpo_documento:
+        raise AIError("Preencha o conteudo do documento antes de gerar o PDF.")
+
+    titulo_doc = f"{tipo_materia} N\u00ba {numero} DE {ano}".upper()
+    filename = _safe_filename(titulo_doc)
+    if not filename.lower().endswith(".pdf"):
+        filename += ".pdf"
+
+    branding = _branding_from_sapl_db()
+    meta = DocMeta(
+        titulo=titulo_doc,
+        autor_nome=autor_nome,
+        data_doc=data_doc,
+        template_name="Projeto" if preview["articulado"] else "Requerimento/Outros",
+        public_url=None,
+    )
+
+    pdf_bytes = (
+        tpl_projeto.render(meta, branding, corpo_documento)
+        if preview["articulado"]
+        else tpl_requerimento.render(meta, branding, corpo_documento)
+    )
+
+    if not pdf_bytes.startswith(b"%PDF"):
+        raise AIError("PDF gerado invalido.")
+
+    return {
+        "filename": filename,
+        "titulo_doc": titulo_doc,
+        "pdf_base64": base64.b64encode(pdf_bytes).decode("ascii"),
+        "corpo_documento": corpo_documento,
+        "ementa": preview["ementa"],
+        "articulado": preview["articulado"],
+        "texto_introdutorio": preview["texto_introdutorio"],
+        "artigos": preview["artigos"],
+        "texto_livre": preview["texto_livre"],
+        "titulo": preview["titulo"],
+    }
+
+
 def _resolve_autor_nome(*, request, form_state: dict) -> tuple[str, int | None]:
     """
     Retorna (autor_nome, autor_id_ou_None)
@@ -1162,7 +1300,69 @@ class GerarDocumentoIAView(LoginRequiredMixin, View):
             return JsonResponse({"ok": False, "error": str(e)}, status=400)
         except Exception as e:
             return JsonResponse({"ok": False, "error": f"Erro inesperado: {e}"}, status=500)
-        
+
+
+class RenderDocumentoMateriaView(LoginRequiredMixin, View):
+    def post(self, request, *args, **kwargs):
+        try:
+            if request.content_type and "application/json" in request.content_type:
+                payload = json.loads(request.body.decode("utf-8") or "{}")
+            else:
+                payload = request.POST.dict()
+
+            tipo_materia = (payload.get("tipo_materia") or "").strip()
+            editor_state_raw = payload.get("editor_state") or "{}"
+            form_state_raw = payload.get("form_state") or "{}"
+
+            if not tipo_materia:
+                return JsonResponse({"ok": False, "error": "Tipo da materia e obrigatorio."}, status=400)
+
+            try:
+                editor_state = json.loads(editor_state_raw)
+            except Exception:
+                editor_state = {}
+
+            try:
+                form_state = json.loads(form_state_raw)
+            except Exception:
+                form_state = {}
+
+            numero = str(form_state.get("numero") or "").strip()
+            ano = str(form_state.get("ano") or "").strip()
+            data_ap = _parse_data_br(str(form_state.get("data_apresentacao") or "")) or dt.date.today()
+
+            if not numero or not ano:
+                return JsonResponse({"ok": False, "error": "Numero e Ano sao obrigatorios."}, status=400)
+
+            autor_nome, _ = _resolve_autor_nome(request=request, form_state=form_state)
+            resultado = _render_pdf_from_editor_state(
+                tipo_materia=tipo_materia,
+                numero=numero,
+                ano=ano,
+                data_doc=data_ap,
+                autor_nome=autor_nome,
+                editor_state=editor_state,
+            )
+
+            return JsonResponse({
+                "ok": True,
+                "filename": resultado["filename"],
+                "titulo_doc": resultado["titulo_doc"],
+                "pdf_base64": resultado["pdf_base64"],
+                "corpo_documento": resultado["corpo_documento"],
+                "ementa": resultado["ementa"],
+                "articulado": resultado["articulado"],
+                "titulo": resultado["titulo"],
+                "texto_introdutorio": resultado["texto_introdutorio"],
+                "artigos": resultado["artigos"],
+                "texto_livre": resultado["texto_livre"],
+            })
+        except AIError as e:
+            return JsonResponse({"ok": False, "error": str(e)}, status=400)
+        except Exception as e:
+            return JsonResponse({"ok": False, "error": f"Erro inesperado: {e}"}, status=500)
+
+
 class ConfirmarDocumentoIAView(LoginRequiredMixin, View):
     """
     Só gerenciamento de cache do preview:

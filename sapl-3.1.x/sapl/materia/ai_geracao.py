@@ -919,11 +919,12 @@ def _build_fundamentacao_legal_from_payload(payload: dict) -> str:
 def _build_pdf_body_from_payload(payload: dict) -> str:
     texto_integral = sanitize_body_text(payload.get("texto_integral") or "")
     justificativa_materia = sanitize_body_text(payload.get("justificativa_materia") or "")
+    ementa = sanitize_body_text(payload.get("ementa") or "")
 
-    if texto_integral and justificativa_materia:
-        return f"{texto_integral}\n\n{justificativa_materia}".strip()
+    if texto_integral:
+        return texto_integral.strip()
 
-    return (texto_integral or justificativa_materia or "").strip()
+    return (ementa or justificativa_materia or "").strip()
 
 
 def split_resposta_agente(payload: dict) -> tuple[str, str, dict]:

@@ -24,10 +24,16 @@
 
 html,
 body {
+  min-height: 100vh;
   background: var(--sapl-bg);
   color: var(--sapl-text);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
 }
 
 *,
@@ -61,6 +67,17 @@ main#content,
 .content,
 main#content {
   background: transparent;
+}
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+}
+
+main#content.content.page__row {
+  flex: 1 0 auto;
 }
 
 main#content > .container,
@@ -2441,10 +2458,53 @@ html {
   font-size: .86rem;
 }
 
+.sapl-success-shell {
+  width: min(100%, 920px);
+  margin: 0 auto;
+  padding: 0 0 2.5rem;
+}
+
+.sapl-success-card {
+  background: var(--sapl-surface);
+  border: 1px solid var(--sapl-border);
+  border-radius: var(--sapl-radius-lg);
+  box-shadow: var(--sapl-shadow-sm);
+  padding: 1.5rem;
+}
+
+.sapl-success-card__header {
+  margin-bottom: 1.25rem;
+}
+
+.sapl-success-card__title {
+  margin: 0;
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-weight: 900;
+}
+
+.sapl-success-card__subtitle {
+  margin: .45rem 0 0;
+  color: var(--sapl-text-soft);
+}
+
+.sapl-success-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.sapl-success-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  width: 100%;
+}
+
 .footer {
   position: relative;
   width: 100%;
-  margin-top: 0;
+  margin-top: auto;
   padding: 22px 0;
   color: #fff;
   background: linear-gradient(180deg, #06489a 0%, #003174 100%);
@@ -2499,6 +2559,12 @@ html {
 
   .homeCards {
     grid-template-columns: repeat(3, minmax(230px, 1fr));
+  }
+}
+
+@media (max-width: 767.98px) {
+  .sapl-success-grid {
+    grid-template-columns: 1fr;
   }
 }
 

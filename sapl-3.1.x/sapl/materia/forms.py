@@ -139,6 +139,8 @@ class ReceberProposicaoForm(Form):
 class MateriaSimplificadaForm(FileFieldCheckMixin, ModelForm):
 
     logger = logging.getLogger(__name__)
+    editor_mode = forms.CharField(required=False, widget=forms.HiddenInput())
+    editor_state = forms.CharField(required=False, widget=forms.HiddenInput())
 
     class Meta:
         model = MateriaLegislativa
@@ -164,11 +166,12 @@ class MateriaSimplificadaForm(FileFieldCheckMixin, ModelForm):
             Fieldset(
                 _('Formulário Simplificado'),
                 row1, row2, row3, row4, row5,
+                Field('editor_mode'),
+                Field('editor_state'),
                 form_actions(label='Salvar')
             )
         )
         super(MateriaSimplificadaForm, self).__init__(*args, **kwargs)
-
 
 class MateriaLegislativaForm(FileFieldCheckMixin, ModelForm):
 
