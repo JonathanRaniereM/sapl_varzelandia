@@ -3,183 +3,207 @@
 
 {% block title %}{% endblock title %}
 
-{% block base_content%}
-  <div class="container-home">
-    <div id="homeIndex">
-      <div class="homeBlock">
+{% block base_content %}
+  <section class="container-home" aria-label="Acesso principal do Legislativo">
+    <div class="homeSearch">
+      <form class="homeSearch__form" method="get" action="{% url 'sapl.base:haystack_search' %}">
+        <label class="sr-only" for="home-search-q">Buscar no SAPL</label>
+        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+        <input id="home-search-q" name="q" type="search" placeholder="Buscar matérias, normas, sessões, parlamentares...">
+        <button type="submit">Buscar</button>
+      </form>
+
+      <nav class="homeSearch__actions" aria-label="Atalhos principais">
+        <a class="homeAction homeAction--primary" href="{% url 'sapl.materia:pesquisar_materia' %}">
+          <i class="fa-regular fa-rectangle-list" aria-hidden="true"></i>
+          <span>Consultar Matérias</span>
+        </a>
+        <a class="homeAction" href="{% url 'sapl.sessao:pauta_sessao' %}">
+          <i class="fa-regular fa-calendar-days" aria-hidden="true"></i>
+          <span>Ver Pautas</span>
+        </a>
+        <a class="homeAction" href="{% url 'sapl.norma:norma_pesquisa' %}">
+          <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+          <span>Acessar Normas</span>
+        </a>
+      </nav>
+    </div>
+
+    <div id="homeIndex" class="homeCards">
+      <article class="homeBlock">
         <div class="homeFront">
-          
-            <i class="fas fa-users" aria-hidden="true"></i>
-          
+          <i class="fas fa-users" aria-hidden="true"></i>
           <h2>Mesa Diretora</h2>
         </div>
         <div class="homeContent">
-          <div class="homeTitle">
-            <i class="fas fa-users" aria-hidden="true"></i>
-            <h2>Mesa Diretora</h2>
-          </div>
-          <p>
-            Órgão colegiado, composto de no mínimo três membros efetivos - Presidente e 1° e 2° Secretários - a
-            quem cabe a direção dos trabalhos legislativos.
-          </p>
+          <p>Conheça a composição da Mesa Diretora e as atribuições de seus membros.</p>
+          <span>Acessar</span>
         </div>
-        <a href="{% url 'sapl.parlamentares:mesa_diretora' %}"></a>
-      </div>
+        <a href="{% url 'sapl.parlamentares:mesa_diretora' %}" aria-label="Acessar Mesa Diretora"></a>
+      </article>
 
-      <div class="homeBlock">
+      <article class="homeBlock">
         <div class="homeFront">
-       
-            <i class="fas fa-project-diagram" aria-hidden="true"></i>
+          <i class="fas fa-project-diagram" aria-hidden="true"></i>
           <h2>Comissões</h2>
         </div>
         <div class="homeContent">
-          <div class="homeTitle">
-            <i class="fas fa-project-diagram" aria-hidden="true"></i>
-            <h2>Comissões</h2>
-          </div>
-          <p>
-            Órgãos da Casa Legislativa, de natureza técnica especializada e que têm por objetivo prestar
-            melhores
-            esclarecimentos aos parlamentares para a tomada de decisões.
-          </p>
+          <p>Acompanhe as comissões permanentes e especiais e suas atividades.</p>
+          <span>Acessar</span>
         </div>
-        <a href="{% url 'sapl.comissoes:comissao_list' %}"></a>
-      </div>
+        <a href="{% url 'sapl.comissoes:comissao_list' %}" aria-label="Acessar Comissões"></a>
+      </article>
 
-      <div class="homeBlock">
+      <article class="homeBlock">
         <div class="homeFront">
-       
-            <i class="fas fa-user-friends" aria-hidden="true"></i>
-          
+          <i class="fas fa-user" aria-hidden="true"></i>
           <h2>Parlamentares</h2>
         </div>
         <div class="homeContent">
-          <div class="homeTitle">
-            <i class="fas fa-user-friends" aria-hidden="true"></i>
-            <h2>Parlamentares</h2>
-          </div>
-          <p>
-            Devem transformar os anseios de seus representados em ações diretas, na forma de leis ou
-            buscando junto do Executivo obras e atos que beneficiem a sua comunidade.
-          </p>
+          <p>Conheça os vereadores, suas biografias, contatos e atividades legislativas.</p>
+          <span>Acessar</span>
         </div>
-        <a href="{% url 'sapl.parlamentares:parlamentar_list' %}"></a>
-      </div>
+        <a href="{% url 'sapl.parlamentares:parlamentar_list' %}" aria-label="Acessar Parlamentares"></a>
+      </article>
 
-      <div class="homeBlock">
+      <article class="homeBlock">
         <div class="homeFront">
-        
-            <i class="fas fa-list-alt" aria-hidden="true"></i>
-      
+          <i class="fas fa-list" aria-hidden="true"></i>
           <h2>Pautas das Sessões</h2>
         </div>
         <div class="homeContent">
-          <div class="homeTitle">
-            <i class="fas fa-list-alt" aria-hidden="true"></i>
-            <h2>Pautas das<br>Sessões</h2>
-          </div>
-          <p>
-            Utilizadas para se determinar quais matérias serão discutidas e votadas. A responsabilidade pela
-            elaboração das Pautas, que incluem Expediente e Ordem do Dia.
-          </p>
+          <p>Consulte as pautas das sessões ordinárias e extraordinárias em ordem do dia.</p>
+          <span>Acessar</span>
         </div>
-        <a href="{% url 'sapl.sessao:pauta_sessao' %}"></a>
-      </div>
+        <a href="{% url 'sapl.sessao:pauta_sessao' %}" aria-label="Acessar Pautas das Sessões"></a>
+      </article>
 
-      <div class="homeBlock">
+      <article class="homeBlock homeBlock--teal">
         <div class="homeFront">
-        
-            <i class="fas fa-landmark" aria-hidden="true"></i>
-        
+          <i class="fas fa-landmark" aria-hidden="true"></i>
           <h2>Sessão Plenária</h2>
         </div>
         <div class="homeContent">
-          <div class="homeTitle">
-            <i class="fas fa-landmark" aria-hidden="true"></i>
-            <h2>Sessão Plenária</h2>
-          </div>
-          <p>
-            Foro apropriado para a tomada de decisões sobre os projetos de lei e outras matérias legislativas
-            ou
-            administrativas, aprovadas ou rejeitadas em votação pelos parlamentares. 
-          </p>
+          <p>Acompanhe as sessões plenárias, transmissões ao vivo e registros gravados.</p>
+          <span>Acessar</span>
         </div>
-        <a href="{% url 'sapl.sessao:pesquisar_sessao' %}"></a>
-      </div>
+        <a href="{% url 'sapl.sessao:pesquisar_sessao' %}" aria-label="Acessar Sessão Plenária"></a>
+      </article>
 
-      <div class="homeBlock">
+      <article class="homeBlock homeBlock--teal">
         <div class="homeFront">
-        
-            <i class="fas fa-file-signature" aria-hidden="true"></i>
-          
+          <i class="fas fa-file-signature" aria-hidden="true"></i>
           <h2>Matérias Legislativas</h2>
         </div>
         <div class="homeContent">
-          <div class="homeTitle">
-            <i class="fas fa-file-signature" aria-hidden="true"></i>
-            <h2>Matérias<br>Legislativas</h2>
-          </div>
-          <p>
-            Na
-            apreciação de matérias, podem haver eventuais conflitos de interpretação ou de entendimento entre o
-            que
-            estabelece o Regimento Interno da Casa e a Lei Orgânica do Município. 
-          </p>
+          <p>Pesquise projetos, requerimentos, indicações e demais proposições legislativas.</p>
+          <span>Acessar</span>
         </div>
-        <a href="{% url 'sapl.materia:pesquisar_materia' %}"></a>
-      </div>
+        <a href="{% url 'sapl.materia:pesquisar_materia' %}" aria-label="Acessar Matérias Legislativas"></a>
+      </article>
 
-      <div class="homeBlock">
+      <article class="homeBlock homeBlock--purple">
         <div class="homeFront">
-   
-            <i class="fas fa-gavel" aria-hidden="true"></i>
-
+          <i class="fas fa-gavel" aria-hidden="true"></i>
           <h2>Normas Jurídicas</h2>
         </div>
         <div class="homeContent">
-          <div class="homeTitle">
-            <i class="fas fa-gavel" aria-hidden="true"></i>
-            <h2>Normas Jurídicas</h2>
-          </div>
-          <p>
-            Nos Municípios, referem-se às emendas à Lei Orgânica, às leis complementares, às leis ordinárias,
-            aos
-            decretos legislativos e às resoluções.
-          </p>
+          <p>Consulte leis, decretos, resoluções e demais normas do município.</p>
+          <span>Acessar</span>
         </div>
-        <a href="{% url 'sapl.norma:norma_pesquisa'%}"></a>
-      </div>
+        <a href="{% url 'sapl.norma:norma_pesquisa' %}" aria-label="Acessar Normas Jurídicas"></a>
+      </article>
 
-      <div class="homeBlock">
+      <article class="homeBlock">
         <div class="homeFront">
-         
-            <i class="fas fa-chart-line" aria-hidden="true"></i>
-       
+          <i class="fas fa-chart-line" aria-hidden="true"></i>
           <h2>Relatórios</h2>
         </div>
         <div class="homeContent">
-          <div class="homeTitle">
-            <i class="fas fa-chart-line" aria-hidden="true"></i>
-            <h2>Relatórios</h2>
-          </div>
-          <p>
-            Contém informações estatísticas sobre a produção legislativa dos parlamentares e da Casa, dispostas
-            e
-            agrupadas de diferentes formas de acordo com parâmetros fornecidos.
-          </p>
+          <p>Acesse dados e informações estatísticas sobre a produção legislativa da Casa.</p>
+          <span>Acessar</span>
         </div>
-        <a href="/sistema/relatorios/"></a>
-      </div>
+        <a href="{% url 'sapl.relatorios:relatorios_list' %}" aria-label="Acessar Relatórios"></a>
+      </article>
     </div>
-  </div>
+
+    <div class="homePanels">
+      <section class="homePanel homePanel--session">
+        <div class="homePanel__head">
+          <h2><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Próxima Sessão</h2>
+          {% if proximas_sessoes %}<span>Ao vivo em breve</span>{% endif %}
+        </div>
+        {% if proximas_sessoes %}
+          {% with next_session=proximas_sessoes.0 %}
+            <h3>{{ next_session.titulo }}</h3>
+            <dl class="homeSessionInfo">
+              <div>
+                <dt><i class="fa-regular fa-calendar-days" aria-hidden="true"></i> Data</dt>
+                <dd>{{ next_session.data_hora }}</dd>
+              </div>
+              <div>
+                <dt><i class="fa-solid fa-location-dot" aria-hidden="true"></i> Local</dt>
+                <dd>{% firstof next_session.local "Plenário da Câmara Municipal" %}</dd>
+              </div>
+            </dl>
+            <a class="homePanel__button" href="{{ next_session.pauta_url }}">Ver Pauta da Sessão <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+          {% endwith %}
+        {% else %}
+          <p class="homeEmpty">Nenhuma sessão futura cadastrada no momento.</p>
+        {% endif %}
+      </section>
+
+      <section class="homePanel homePanel--matters">
+        <div class="homePanel__head">
+          <h2><i class="fa-regular fa-file-lines" aria-hidden="true"></i> Últimas Matérias</h2>
+          <a href="{% url 'sapl.materia:pesquisar_materia' %}">Ver todas</a>
+        </div>
+        <div class="homeCompactList">
+          {% for item in materias_recentes|slice:":3" %}
+            <a class="homeCompactItem" href="{{ item.url }}">
+              <strong>{{ item.tipo_sigla }}<br>{{ item.numero }}/{{ item.ano }}</strong>
+              <span>
+                <b>{{ item.label }}</b>
+                <small>{{ item.ementa|truncatechars:112 }}</small>
+              </span>
+              <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </a>
+          {% empty %}
+            <p class="homeEmpty">Nenhuma matéria recente encontrada.</p>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="homePanel homePanel--rules">
+        <div class="homePanel__head">
+          <h2><i class="fa-solid fa-scale-balanced" aria-hidden="true"></i> Normas Recentes</h2>
+          <a href="{% url 'sapl.norma:norma_pesquisa' %}">Ver todas</a>
+        </div>
+        <div class="homeCompactList">
+          {% for item in normas_recentes|slice:":3" %}
+            <a class="homeCompactItem" href="{{ item.url }}">
+              <strong>{{ item.tipo_sigla }}<br>{{ item.numero }}/{{ item.ano }}</strong>
+              <span>
+                <b>{{ item.label }}</b>
+                <small>{{ item.ementa|truncatechars:112 }}</small>
+              </span>
+              <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+            </a>
+          {% empty %}
+            <p class="homeEmpty">Nenhuma norma recente encontrada.</p>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </section>
 {% endblock %}
 
 {% block extra_js %}
   <script>
     $(document).on('keyup', (e) => {
-      if (e.keyCode == 86){
-        window.open("{% url 'sapl.painel:voto_individual' %}",'Voto Individual','width=1000, height=800, scrollbars=yes');
-      };
+      if (e.keyCode == 86) {
+        window.open("{% url 'sapl.painel:voto_individual' %}", 'Voto Individual', 'width=1000, height=800, scrollbars=yes');
+      }
     });
   </script>
 {% endblock %}

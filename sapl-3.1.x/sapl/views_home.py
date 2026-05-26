@@ -8,6 +8,7 @@ from django.views.generic import TemplateView
 
 from sapl.base.models import Autor
 from sapl.materia.models import MateriaLegislativa, Autoria, Proposicao
+from sapl.norma.models import NormaJuridica
 from sapl.parlamentares.models import Parlamentar
 from sapl.sessao.models import (
     SessaoPlenaria,
@@ -283,6 +284,36 @@ class HomeDashboardView(TemplateView):
                 ) if sessao.data_inicio else "",
             })
 
+        normas_recentes = []
+        for norma in (
+            NormaJuridica.objects
+            .select_related("tipo")
+            .order_by("-data", "-id")[:6]
+        ):
+            normas_recentes.append({
+                "label": str(norma),
+                "url": reverse("sapl.norma:normajuridica_detail", kwargs={"pk": norma.pk}),
+                "tipo_sigla": getattr(norma.tipo, "sigla", "") if getattr(norma, "tipo", None) else "",
+                "numero": norma.numero,
+                "ano": norma.ano,
+                "ementa": getattr(norma, "ementa", "") or "",
+            })
+
+        materias_recentes = []
+        for materia in (
+            MateriaLegislativa.objects
+            .select_related("tipo")
+            .order_by("-data_apresentacao", "-id")[:6]
+        ):
+            materias_recentes.append({
+                "label": str(materia),
+                "url": self._materia_url(materia),
+                "tipo_sigla": getattr(materia.tipo, "sigla", "") if getattr(materia, "tipo", None) else "",
+                "numero": getattr(materia, "numero", ""),
+                "ano": getattr(materia, "ano", ""),
+                "ementa": getattr(materia, "ementa", "") or "",
+            })
+
         context.update({
             "home_stats": {
                 "votadas_30d": len(ultimas_votadas),
@@ -291,8 +322,10 @@ class HomeDashboardView(TemplateView):
                 "autores_ativos": len(autores_atividade_30d),
             },
             "ultimas_votadas": ultimas_votadas,
+            "materias_recentes": materias_recentes,
             "proximas_votacoes": proximas_votacoes,
             "autores_atividade_30d": autores_atividade_30d,
             "proximas_sessoes": proximas_sessoes,
+            "normas_recentes": normas_recentes,
         })
         return context

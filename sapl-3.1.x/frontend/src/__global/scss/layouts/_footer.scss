@@ -1,45 +1,62 @@
-
 body {
-  font-family: 'Montserrat', sans-serif;
-  margin-bottom: 160px;
+  margin-bottom: 0;
 }
+
 .footer {
-  font-family: 'Montserrat', sans-serif;
-  background: #eaf2f5;
-  color: white;
-  text-align: center;
-  align-items: center;
-  position: absolute;
+  position: relative;
   width: 100%;
-  bottom: 0px;
-  
-  display: flex;
-  justify-content: center; /* Centraliza horizontalmente */
-  padding: 20px 0;
+  margin-top: 0;
+  padding: 22px 0;
+  color: #fff;
+  background: linear-gradient(180deg, #06489a 0%, #003174 100%);
+  border-top: 1px solid rgba(255, 255, 255, .14);
+  font-family: 'Inter', 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
-/* Para centralizar corretamente dentro da .container */
 .footer .container {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  place-items: center;
 }
 
-/* Garante que a row também fique centralizada */
 .footer .row {
-  width: 100%;
+  width: auto;
+  margin: 0;
   display: flex;
   justify-content: center;
 }
 
-/* Centraliza o conteúdo do endereço */
 .footer .col-md-4 {
+  width: auto;
+  max-width: 760px;
+  flex: 0 1 auto;
   text-align: center;
+  margin: 0 auto;
+  padding: 0;
 }
 
-/* Ajuste para mobile */
-@media (max-width: 991px) {
-  .footer {
-    position: relative;
+.footer address {
+  margin: 0;
+}
+
+.footer small,
+.footer a {
+  color: rgba(255, 255, 255, .86);
+}
+
+.footer strong,
+.footer .org {
+  color: #fff;
+  font-size: .98rem;
+}
+
+.footer a:hover,
+.footer a:focus {
+  color: #fff;
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .footer .col-md-4 {
+    text-align: center;
   }
 }
-

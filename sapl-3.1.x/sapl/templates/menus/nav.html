@@ -5,9 +5,9 @@
     {% for item in menu %}
       {% if item.children %}
         <li class="nav-item dropdown">
-          <a class="nav-link dropdown-toggle"href="#fakeLink"  data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+          <a class="nav-link dropdown-toggle" href="#fakeLink" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
             {{ item.title }}
-             <span class="caret"></span>
+            <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
           </a>
           <ul class="dropdown-menu" role="menu">
             {% for subitem in item.children %}
@@ -19,7 +19,7 @@
         </li>
       {% else %}
         {% if item.url %}
-          <li class="nav-item"><a class="nav-link" href="{{ item.url }}">{% trans item.title %}</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ item.url }}">{% if item.url == '/' %}<i class="fa-solid fa-house" aria-hidden="true"></i>{% endif %}{% trans item.title %}</a></li>
         {% endif %}
       {% endif %}
     {% endfor %}

@@ -45,7 +45,7 @@
       {% if not sapl_as_sapn or user.is_authenticated%}
         {% if not request|has_iframe %}
           {% block navigation %}
-          <nav class="navbar navbar-expand-lg">
+          <nav class="navbar navbar-expand-lg site-navbar">
             <div class="container sapl-shell-container">
               <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
@@ -59,15 +59,16 @@
 
                   {% if not user.is_authenticated %}
                     <li class="nav-item">
-                      <a class="nav-link" href="{% url 'sapl.base:login' %}">
-                        <img src="{% webpack_static 'img/user.png' %}">
+                      <a class="nav-link nav-link--restricted" href="{% url 'sapl.base:login' %}">
+                        <i class="fa-solid fa-lock" aria-hidden="true"></i>
+                        <span>&Aacute;rea Restrita</span>
                       </a>
                     </li>
                   {% else %}
                     <li class="nav-item dropdown">
-                      <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
+                      <a href="#" class="nav-link nav-link--restricted dropdown-toggle" data-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="false">
                         <img height="30" width="30" src="{% webpack_static 'img/authenticated.png' %}">
-                        <span class="caret"></span>
+                        <span>{{ user.username }}</span>
                       </a>
                       <ul class="dropdown-menu">
                         <li class="dropdown-item"><a>{{ user.username }}</a></li>
@@ -114,7 +115,7 @@
       {% if not request|has_iframe %}
         {# Header #}
         {% block main_header %}
-        <header class="masthead">
+        <header class="masthead" style="--sapl-subheader-bg: url('/static/sapl/frontend/img/subheader-bg-varzelandia.jpg');">
           <div class="container sapl-shell-container">
             <div class="navbar-header">
               <a class="navbar-brand" href="/">
@@ -122,10 +123,11 @@
                 alt="Logo" class="img-responsive" >
                 <span class="vcenter">{% if nome %}{{ nome }}{% else %}{% trans 'Câmara/Assembléia não configurada'%}{% endif %}
                   <br/><small>{{nome_sistema}}</small>
+                  <em>Transpar&ecirc;ncia, participa&ccedil;&atilde;o e compromisso com a nossa cidade.</em>
                 </span>
               </a>
             </div>
-            <div class="hidden-print">
+            <div class="hidden-print site-subnav">
               {% block sections_nav %} {% subnav %} {% endblock sections_nav %}
             </div>
           </div>
